@@ -10,3 +10,23 @@ export const rawJobSchema = z.strictObject({
 });
 
 export type RawJob = z.infer<typeof rawJobSchema>;
+
+const text = z.string().trim().min(1);
+
+// Attributes extracted from a posting; all optional because sources omit them.
+export const jobFactsSchema = z.strictObject({
+  seniority: z.enum(["pleno", "senior", "lead", "staff", "unknown"]).optional(),
+  workMode: z.enum(["remote", "hybrid", "onsite"]).optional(),
+  location: text.optional(),
+  mainStack: text.optional(),
+  salaryMax: z
+    .strictObject({
+      amount: z.number().positive(),
+      currency: text,
+      period: z.enum(["month", "year"]),
+    })
+    .optional(),
+  postedAt: z.iso.datetime({ offset: true }).optional(),
+});
+
+export type JobFacts = z.infer<typeof jobFactsSchema>;
