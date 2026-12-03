@@ -1,6 +1,6 @@
 # Fontes de vagas ativas
 
-Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao vivo com `node scripts/smoke_sources.ts` (via `scripts/task_runner.py`). O smoke não persiste dados e não roda em CI; informa por fonte `no_facts` (itens aceitos sem nenhum fato) e falha se houver rejeições ou itens sem fatos.
+Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao vivo com `node scripts/smoke_sources.ts` (via `scripts/task_runner.py`). O smoke não persiste dados e não roda em CI; informa por fonte `no_facts` (itens aceitos sem nenhum fato) e falha se houver rejeições ou itens sem fatos. Nos agregadores só-remotos (himalayas, remoteok, workingnomads) `workMode` é sempre preenchido, então `no_facts` não detecta campo renomeado; nesses, conferir data e local na saída. Argumentos limitam os conectores (`node scripts/smoke_sources.ts himalayas remoteok`); nome desconhecido falha.
 
 ## Execução única
 

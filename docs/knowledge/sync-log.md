@@ -6,6 +6,7 @@
 - delta: novos packages/discovery/src/{himalayas,remoteok,workingnomads}.ts, tests/aggregators.test.ts, tests/fixtures/{himalayas,remoteok,workingnomads}.json (capturadas em 03/12/2026, descricoes truncadas, sem PII); alterados common.ts, index.ts, scripts/run_once.ts, scripts/smoke_sources.ts, config/sources.json, docs/sources.md, docs/knowledge/index.md, manifesto. Sem renomes ou deleções.
 - local_sync: task e41731bf5ffc43c883e1118e59c35a8f SUCCEEDED/0; unittest 8ee6364fd5cb4b9996d102882e1c901b SUCCEEDED/0 (17 testes); recall contract OK.
 - gates: pnpm verify 188 testes, task dc17ebc6984e4c83a432eba2681b8d60 SUCCEEDED/0 (1a tentativa 6c0e8433ad484b90ba495dd944568e2f falhou so por nome de empresa errado na asserção, corrigido); install --frozen-lockfile 96f2e6cda3ed48c09b6a21e0a990b694; smoke ao vivo dos 3 conectores, task 657af23ed19d4aa183bea03af3b0318b: himalayas fetched=60, remoteok 100, workingnomads 39, rejected=0, no_facts=0.
+- revisão Opus: APROVADO com 2 riscos baixos, ambos aplicados (smoke falha com conector desconhecido; docs: no_facts não se aplica a agregadores só-remotos).
 
 ## ci-promotion-macos-gate-2026-12-03
 

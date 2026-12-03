@@ -23,6 +23,8 @@ const FETCHERS = {
 
 const raw = readFileSync(new URL("../config/sources.json", import.meta.url), "utf8");
 const only = process.argv.slice(2);
+const unknown = only.filter((c) => !(c in FETCHERS));
+if (unknown.length > 0) throw new Error(`conector desconhecido: ${unknown.join(", ")}`);
 const sources = validateSources(JSON.parse(raw), Object.keys(FETCHERS));
 for (const s of sources.filter((x) => only.length === 0 || only.includes(x.connector))) {
   const label = `${s.connector}/${s.board}`.padEnd(28);

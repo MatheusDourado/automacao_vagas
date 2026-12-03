@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/source-remote-json",
   "target_ref": "working-tree",
-  "base_ref": "db0e85edfaebeb598461156a23c96633d56ebb5c",
+  "base_ref": "538f9ed3c9d32b4a33cbbb7eaee76f64c095ab53",
   "confidence": "verified",
   "sources": [
     {
@@ -87,7 +87,7 @@
     },
     {
       "path": "docs/sources.md",
-      "sha256": "c13f3f373ff8181d7507f7eb7e085abf5a70dd32c10e39545d92ac0775b36919"
+      "sha256": "5adb9c92f0a19c4c9a15f887af98148c55a5668f5c09ebbd2a36c22578e50a0b"
     },
     {
       "path": "docs/superpowers/plans/2026-12-03-environment-ready.md",
