@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss">
+  <channel>
+    <title>We Work Remotely: Full-Stack Programming Jobs</title>
+    <link>https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss</link>
+    <language>en-US</language>
+    <item>
+      <title>Celonis: Senior Value Engineer</title>
+      <region>Anywhere in the World</region>
+      <country>🇫🇮 Finland</country>
+      <state></state>
+      <skills></skills>
+      <category>Full-Stack Programming</category>
+      <type>Full-Time</type>
+      <description>&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; Remote, Finland
+&lt;/p&gt;
+
+&lt;div class="content-intro"&gt;&lt;p&gt;Celonis is the trusted platform to industrialize Enterprise AI. At our core is the Celonis Context Model — which combines process data, business knowledge, and intelligence into a living digital twin of the enterprise that AI can actually understand, turning AI's operational blind spots into operational clarity. World's leading companies trust Celonis and its global ecosys</description>
+      <pubDate>Thu, 03 Dec 2026 18:32:50 +0000</pubDate>
+      <expires_at>Sat, 02 Jan 2027 18:32:50 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/celonis-senior-value-engineer</guid>
+      <link>https://weworkremotely.com/remote-jobs/celonis-senior-value-engineer</link>
+    </item>
+    <item>
+      <title>Kit: Senior Software Engineer II, Agentic Apps</title>
+      <region>USA Only</region>
+      <country></country>
+      <state></state>
+      <skills></skills>
+      <category>Full-Stack Programming</category>
+      <type>Full-Time</type>
+      <description>&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; Remote
+&lt;/p&gt;
+
+&lt;p&gt;&lt;a href="https://kit.com/"&gt;Kit&lt;/a&gt; is the email marketing platform experts choose to grow their audience, deepen their relationships, and build a business around the work they love. For coaches, YouTubers, authors, podcasters, and other creatives, there isn't a better marketing hub to rely on to grow audiences, automate email marketing, and sell digital products — all within one platform. &lt;br&gt;</description>
+      <pubDate>Thu, 03 Dec 2026 16:20:33 +0000</pubDate>
+      <expires_at>Sat, 02 Jan 2027 16:20:01 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/kit-senior-software-engineer-ii-agentic-apps</guid>
+      <link>https://weworkremotely.com/remote-jobs/kit-senior-software-engineer-ii-agentic-apps</link>
+    </item>
+    <item>
+      <title>Docker: Manager, Engineering, Infrastructure &amp; Platform (West Coast Preferred)</title>
+      <region>Canada Only</region>
+      <country></country>
+      <state></state>
+      <skills></skills>
+      <category>Full-Stack Programming</category>
+      <type>Full-Time</type>
+      <description>&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; Canada
+&lt;/p&gt;
+
+&lt;h2&gt;&lt;strong&gt;About Docker&lt;/strong&gt;&lt;/h2&gt;&lt;p&gt;Docker is the platform at the center of how intelligent software gets built. For more than a decade, Docker has helped millions of developers and thousands of organizations build, ship, and run software consistently across any environment. Today, Docker extends that same trust to the AI era. &lt;a href="https://www.docker.com/resources/containers-are-th</description>
+      <pubDate>Thu, 03 Dec 2026 13:20:25 +0000</pubDate>
+      <expires_at>Sat, 02 Jan 2027 13:20:22 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/docker-manager-engineering-infrastructure-platform-west-coast-preferred</guid>
+      <link>https://weworkremotely.com/remote-jobs/docker-manager-engineering-infrastructure-platform-west-coast-preferred</link>
+    </item>
+    <item>
+      <media:content url="https://wwr-pro.s3.amazonaws.com/logos/0171/7303/logo.gif" type="image/png"/>
+      <title>SafelyYou: Senior API Engineer</title>
+      <region>USA Only</region>
+      <country></country>
+      <state></state>
+      <skills>AWS, Python, Kubernetes, Kafka, Terraform, System Architecture, and Microservices</skills>
+      <category>Full-Stack Programming</category>
+      <type>Full-Time</type>
+      <description>&lt;img src="https://we-work-remotely.imgix.net/logos/0171/7303/logo.gif?ixlib=rails-4.0.0&amp;w=50&amp;h=50&amp;dpr=2&amp;fit=fill&amp;auto=compress" /&gt;
+
+&lt;p&gt;
+  &lt;strong&gt;Headquarters:&lt;/strong&gt; United States
+    &lt;br /&gt;&lt;strong&gt;URL:&lt;/strong&gt; &lt;a href="https://careers.safely-you.com"&gt;https://careers.safely-you.com&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;*CANDIDATES MUST BE LOCATED IN THE UNITED STATES**&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Ab</description>
+      <pubDate>Wed, 02 Dec 2026 13:40:20 +0000</pubDate>
+      <expires_at>Fri, 01 Jan 2027 13:40:14 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/safelyyou-senior-api-engineer</guid>
+      <link>https://weworkremotely.com/remote-jobs/safelyyou-senior-api-engineer</link>
+    </item>
+  </channel>
+</rss>

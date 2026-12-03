@@ -1,5 +1,13 @@
 # Auditoria KNOW-01
 
+## source-rss-2026-12-03
+
+- escopo: conectores `programathor` (jobs.rss) e `weworkremotely` (3 categorias RSS) com parser RSS 2.0 minimo compartilhado (sem dependencia) e helper `getText`; registrados em run_once, smoke, validateSources (via lista de fetchers) e config/sources.json; WWR grava `<region>` em location sem eliminar por regiao.
+- delta: novos packages/discovery/src/{rss,programathor,weworkremotely}.ts, tests/rss.test.ts, tests/fixtures/{programathor,weworkremotely}.xml; alterados common.ts, index.ts, scripts/run_once.ts, scripts/smoke_sources.ts, config/sources.json, docs/sources.md, docs/knowledge/index.md, manifesto. Sem renomes ou deleções.
+- gates (pós-revisão, rebase em dev): pnpm verify 211 testes, task 6462f57139bc4ddcb7c707d5c67a21de SUCCEEDED/0 (anterior 811bf6eb2ec44866adb02cf2d51e94ee falhou só por import duplicado do rebase); smoke ao vivo task 5d564f2a3f4545159189b2262d2ea5ff (`node scripts/smoke_sources.ts programathor weworkremotely`). Gates originais: pnpm verify 199 testes, task 0a860bb8dea14d65a95f12ab1161ce6e SUCCEEDED/0; install --frozen-lockfile 90cf836d6ab748888dec34decfd1e89b; smoke ao vivo (task 047226be4f284ae29073fdf9082f764f): programathor/jobs 41 aceitas/0 rejeitadas/0 sem fatos, wwr full-stack 347/0/0, back-end 33/0/0, front-end 47/0/0.
+- revisão Opus REPROVADO: ReDoS em programathor, rss quadrático; corrigidos (corte linear por search, parser por indexOf; testes com 30 hashtags e item sem fechamento; nota sobre vagas não-programação do WWR full-stack). Rebase sobre dev com #21 (himalayas/remoteok/workingnomads), getText reutiliza USER_AGENT, smoke por argumento.
+- re-revisão Opus: APROVADO; aplicados: tag filha sem fechamento encerra o item (fim da varredura quadrática), manifesto ressincronizado sobre a base rebaseada; verify 3ef89a4a15564bb485bfc568280da253 (212 testes); smoke fecb4d18c43a42569f337abcf6594595 (programathor 41, wwr 346/33/47, 0 erros).
+
 ## source-remote-json-2026-12-03
 
 - escopo: conectores de agregadores 100% remotos com API JSON publica (himalayas, remoteok, workingnomads; board unico `all`); `getJson` passa a enviar User-Agent `careerops-bot (+https://github.com/MatheusDourado/automacao_vagas)` em todas as fontes; `assertAllBoard`; smoke aceita lista de conectores como argumentos. Himalayas pagina por cursor (max 3 paginas x 20); Remote OK ignora o aviso legal e mantem a URL original; salario so quando o periodo e explicito (Himalayas annual/monthly; Remote OK e Working Nomads sem fato).

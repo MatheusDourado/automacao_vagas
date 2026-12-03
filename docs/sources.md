@@ -4,7 +4,7 @@ Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao v
 
 ## Execução única
 
-`node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>]` (via `scripts/task_runner.py`, 25 fontes com pausa de 1 s) busca todas as fontes, persiste e aplica os filtros em SQLite (padrão `.local/careerops.sqlite`, ignorado pelo Git; preferências em `profile/preferences.json`). Somente GETs públicos e banco local; sem e-mail/Telegram. Imprime uma tabela de contagens por fonte e totais (nunca preferências); uma fonte com erro não interrompe as demais e o código de saída é 1. Rodar de novo não duplica vagas (contadas em `duplicates`). Lógica em `packages/ingest/src/run.ts`.
+`node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>]` (via `scripts/task_runner.py`, 29 fontes com pausa de 1 s) busca todas as fontes, persiste e aplica os filtros em SQLite (padrão `.local/careerops.sqlite`, ignorado pelo Git; preferências em `profile/preferences.json`). Somente GETs públicos e banco local; sem e-mail/Telegram. Imprime uma tabela de contagens por fonte e totais (nunca preferências); uma fonte com erro não interrompe as demais e o código de saída é 1. Rodar de novo não duplica vagas (contadas em `duplicates`). Lógica em `packages/ingest/src/run.ts`.
 
 ## Método e termos
 
@@ -16,6 +16,9 @@ Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao v
 - Remote OK: `GET remoteok.com/api` (um JSON; o 1º elemento é o aviso legal e é ignorado). Termos no aviso: linkar de volta (com follow) para a URL no Remote OK e citar o Remote OK como fonte, senão suspendem o acesso; não usar a logo sem permissão. `job.url` é a URL original do Remote OK e o nome da fonte aparece em toda saída. Ferramenta pessoal, sem republicação. `salary_min/max` não declaram período (ex.: 960-1200 ao lado de 100000-125000), então o salário não vira fato. Tags entram na descrição ("Tags: ...") para a inferência de stack. robots.txt permite (`search=yes, ai-train=no, use=reference`): sem treino de modelos com esse conteúdo.
 - Working Nomads: `GET www.workingnomads.com/api/exposed_jobs/` (JSON único, todas as categorias; os filtros decidem). Sem termos ou robots restritivos encontrados (`/terms` retornou 404; robots sem Disallow); sem limite declarado. Sem id próprio: `externalId` é a URL `/job/go/<id>/`. Categoria e tags entram na descrição.
 - Agregadores (himalayas, remoteok, workingnomads): board único `all`; empresa vem de cada item; todas as vagas são remotas (`workMode` remote) e a restrição de região vai para `location`, nunca elimina no conector. User-Agent `careerops-bot (+https://github.com/MatheusDourado/automacao_vagas)` em todas as requisições.
+- ProgramaThor (agregador): `GET programathor.com.br/jobs.rss` (board `jobs`, único permitido). Feed RSS 2.0 público, uma requisição por execução, sem autenticação; robots.txt (03/12/2026) não bloqueia o caminho. O feed não informa empresa, local nem modalidade em campos estruturados: empresa = fallback `ProgramaThor`, título sem o prefixo "Vaga:" e sem as hashtags finais (que divergem do título e não são usadas), senioridade e modalidade por `inferFacts`, `postedAt` = `pubDate` de cada item (a data do canal é antiga). `externalId` = link sem `utm_*`. Termos de uso do site NÃO revisados.
+- We Work Remotely (agregador): `GET weworkremotely.com/categories/{board}.rss`; boards permitidos: `remote-full-stack-programming-jobs`, `remote-back-end-programming-jobs`, `remote-front-end-programming-jobs`. RSS 2.0 público, uma requisição por board e execução (o feed full-stack tem ~3 MB); robots.txt (03/12/2026) não bloqueia `/categories/`. Título "Empresa: Cargo" separado no primeiro ": "; `workMode` = remote (quadro só de vagas remotas); `<region>` vai para `location`. A categoria full-stack mistura vagas que não são de programação (ex.: analista de negócio, professor); o conector não filtra por cargo, então só os filtros e a pontuação posteriores as removem. O conector não elimina por região: itens "USA Only", "Canada Only", "Asia Only" etc. passam pelos filtros atuais (o usuário aceita remoto de qualquer lugar). Um futuro filtro de restrição geográfica pode usar `location` para isso. Termos de uso do site NÃO revisados.
+- Parser RSS compartilhado em `packages/discovery/src/rss.ts` (sem dependência): CDATA, entidades e itens múltiplos; tag repetida mantém a primeira. Os feeds são enviados com `accept: application/rss+xml, application/xml` e User-Agent `careerops-bot`.
 - Verificado em 03/12/2026: somente a documentação técnica pública das três APIs (autenticação e limites). Os Termos de Serviço de Greenhouse, Lever e Ashby e os termos de cada site de carreiras das empresas NÃO foram revisados; fazê-lo é pendência antes de uso contínuo. A documentação não declara termos específicos de uso para leitura; as chamadas são espaçadas (1 s) e com timeout. Reverificar se um provedor mudar a documentação.
 - Contagem de vagas é do smoke de 03/12/2026 (todas aceitas, 0 rejeitadas, 0 sem fatos); varia no tempo e não indica vagas remotas no Brasil, que dependem dos filtros.
 
@@ -50,6 +53,10 @@ A data por empresa é a da leitura da documentação do provedor (campo `termsCh
 | Himalayas | himalayas | all | 60 (3 páginas) | 2026-12-03 |
 | Remote OK | remoteok | all | 100 | 2026-12-03 |
 | Working Nomads | workingnomads | all | 39 | 2026-12-03 |
+| ProgramaThor | programathor | jobs | 41 | 2026-12-03 |
+| We Work Remotely (full-stack) | weworkremotely | remote-full-stack-programming-jobs | 347 | 2026-12-03 |
+| We Work Remotely (back-end) | weworkremotely | remote-back-end-programming-jobs | 33 | 2026-12-03 |
+| We Work Remotely (front-end) | weworkremotely | remote-front-end-programming-jobs | 47 | 2026-12-03 |
 
 ## Evals e recaptura
 

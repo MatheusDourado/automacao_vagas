@@ -37,6 +37,20 @@ export async function getJson(url: string, options: ConnectorOptions): Promise<u
   return response.json();
 }
 
+/** GET de feed RSS/XML público (texto); mesmas regras de timeout e erro de getJson. */
+export async function getText(url: string, options: ConnectorOptions): Promise<string> {
+  const doFetch = options.fetch ?? globalThis.fetch;
+  const response = await doFetch(url, {
+    headers: {
+      accept: "application/rss+xml, application/xml",
+      "user-agent": USER_AGENT,
+    },
+    signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status} em ${url}`);
+  return response.text();
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
