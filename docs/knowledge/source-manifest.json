@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/source-remote-json",
+  "branch": "feat/source-rss",
   "target_ref": "working-tree",
-  "base_ref": "538f9ed3c9d32b4a33cbbb7eaee76f64c095ab53",
+  "base_ref": "81a09e8536eeb4730c8f75f93ad814b5b612cfe2",
   "confidence": "verified",
   "sources": [
     {
@@ -59,7 +59,7 @@
     },
     {
       "path": "docs/knowledge/index.md",
-      "sha256": "d165a6c7a9c0b466d6c57d0c49b482487600d332610830983202e580ee648c2a"
+      "sha256": "c046e8b88bfb7f473bc4111fc9f71647491bb33ed943c42d7c99576127da7537"
     },
     {
       "path": "docs/knowledge/memory.json",
@@ -87,7 +87,7 @@
     },
     {
       "path": "docs/sources.md",
-      "sha256": "5adb9c92f0a19c4c9a15f887af98148c55a5668f5c09ebbd2a36c22578e50a0b"
+      "sha256": "8f563ad44412b0ca6a6a988d2a2e17564ecb270a193d8604bfb477aa51f38579"
     },
     {
       "path": "docs/superpowers/plans/2026-12-03-environment-ready.md",

@@ -10,7 +10,9 @@ import {
   fetchGreenhouse,
   fetchHimalayas,
   fetchLever,
+  fetchProgramathor,
   fetchRemoteOk,
+  fetchWeworkremotely,
   fetchWorkingNomads,
 } from "../packages/discovery/src/index.ts";
 import { type Fetcher, runOnce, validateSources } from "../packages/ingest/src/index.ts";
@@ -40,6 +42,8 @@ const fetchers = {
   himalayas: polite(fetchHimalayas),
   remoteok: polite(fetchRemoteOk),
   workingnomads: polite(fetchWorkingNomads),
+  programathor: polite(fetchProgramathor),
+  weworkremotely: polite(fetchWeworkremotely),
 };
 
 const raw = readFileSync(new URL("../config/sources.json", import.meta.url), "utf8");

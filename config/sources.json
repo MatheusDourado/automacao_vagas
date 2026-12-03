@@ -173,5 +173,33 @@
     "company": "Working Nomads",
     "why": "Agregador de vagas 100% remotas (API publica de vagas expostas); todas as categorias",
     "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "programathor",
+    "board": "jobs",
+    "company": "ProgramaThor",
+    "why": "Agregador brasileiro de vagas de tecnologia; a empresa de cada vaga nao vem no feed",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "weworkremotely",
+    "board": "remote-full-stack-programming-jobs",
+    "company": "We Work Remotely",
+    "why": "Agregador de vagas 100% remotas globais; categoria full-stack",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "weworkremotely",
+    "board": "remote-back-end-programming-jobs",
+    "company": "We Work Remotely",
+    "why": "Agregador de vagas 100% remotas globais; categoria back-end",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "weworkremotely",
+    "board": "remote-front-end-programming-jobs",
+    "company": "We Work Remotely",
+    "why": "Agregador de vagas 100% remotas globais; categoria front-end",
+    "termsCheckedAt": "2026-12-03"
   }
 ]

@@ -7,7 +7,9 @@ import {
   fetchGreenhouse,
   fetchHimalayas,
   fetchLever,
+  fetchProgramathor,
   fetchRemoteOk,
+  fetchWeworkremotely,
   fetchWorkingNomads,
 } from "../packages/discovery/src/index.ts";
 import { validateSources } from "../packages/ingest/src/index.ts";
@@ -19,6 +21,8 @@ const FETCHERS = {
   himalayas: fetchHimalayas,
   remoteok: fetchRemoteOk,
   workingnomads: fetchWorkingNomads,
+  programathor: fetchProgramathor,
+  weworkremotely: fetchWeworkremotely,
 } as const;
 
 const raw = readFileSync(new URL("../config/sources.json", import.meta.url), "utf8");
