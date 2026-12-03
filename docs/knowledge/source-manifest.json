@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/offline-foundation",
   "target_ref": "working-tree",
-  "base_ref": "c01ac2e4bddb2c7771702fdb62cef359ac7ff3da",
+  "base_ref": "16690e72dc61421ddb6acc25395803e850dc2a6c",
   "confidence": "verified",
   "sources": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "f81e0e5db08a276b445c110fb09a1a3e5cbf9d6039defe62d267ae18214461e5"
+      "sha256": "7b1f7a2a3f94776a3c0b5620920ea0e560bf0d89c699225925512e45a60ddd5e"
     },
     {
       "path": "CLAUDE.md",
@@ -51,7 +51,7 @@
     },
     {
       "path": "docs/knowledge/memory.json",
-      "sha256": "be3ea4204534c87037880fb1310673fd274ab31bcbfe1f92f183c6179cf1c8e6"
+      "sha256": "87c6b2088534b7866fbdc4ef5861ef478075a838e9f98a42f466ee7bc1dc9cdb"
     },
     {
       "path": "docs/knowledge/project.json",
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/runbooks/delivery.md",
-      "sha256": "091b45259d710f997d7d6ff08eb9cb269f46ac3e91fd4ee99e58834935804cd9"
+      "sha256": "a1e32a3872b1c20cda4c54c82725eb56c55f4500f52992ecb4d2bb9d6e3c846d"
     },
     {
       "path": "docs/runbooks/development.md",
@@ -83,7 +83,7 @@
     },
     {
       "path": "scripts/delivery_gate.py",
-      "sha256": "4281609bb00979aab7dc4346437763e2529506320a0a378bbf2b378c899d4276"
+      "sha256": "8934f5ab29849136f5fccd7720fed08f75f1ec467413613980adc2939e4c5e06"
     },
     {
       "path": "scripts/knowledge.py",
@@ -99,7 +99,7 @@
     },
     {
       "path": "tests/test_delivery_gate.py",
-      "sha256": "b2d68b5bc6ef15bfcc7ff81643e9d4d2d8bf6413492dbb22b2ed1e51f469342a"
+      "sha256": "9e26956c1014543a5a456b116c7498ac03b827b648bb4e5da047937a3fb5e7f6"
     },
     {
       "path": "tests/test_knowledge.py",

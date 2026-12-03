@@ -28,7 +28,7 @@ Instruções do sistema e do usuário prevalecem. Este arquivo é o contrato com
 
 ## Entrega GitHub
 
-Fluxo `feature → dev → homol → prod`, só por PR, conforme [runbook de entrega](docs/runbooks/delivery.md). Checks obrigatórios `ci` e `governance`; título em Conventional Commits; seções Motivo, Critérios de aceite, Evidências, Conflitos e Revisão preenchidas; revisão do Copilot no HEAD atual. Promoção a homol/prod bloqueia enquanto houver suíte `pending` em `.github/promotion-gates.json` (hoje `evals` e `ords`). Nunca simular aprovação nem marcar suíte como `ci` sem job real.
+Fluxo `feature → dev → homol → prod`, só por PR, conforme [runbook de entrega](docs/runbooks/delivery.md). Checks obrigatórios `ci` e `governance`; título em Conventional Commits; seções Motivo, Critérios de aceite, Evidências, Conflitos e Revisão preenchidas; revisão de IA no HEAD atual (Copilot ou revisão de agente local com marcador `agent-review: <sha> APROVADO`, autorizada pelo usuário). Promoção a homol/prod bloqueia enquanto houver suíte `pending` em `.github/promotion-gates.json` (hoje `evals`). Nunca simular aprovação nem marcar suíte como `ci` sem job real.
 
 ## Comandos confirmados
 

@@ -9,7 +9,9 @@
 - audit: candidatos sem segredos/tokens/dados pessoais por padrões; RFC contém só design e nome do autor; caminhos locais C:/Users/Dourado mantidos.
 - gates: tests Python 16 PASS, task ca5f903dc82946968f3c3a93aaab64c4 SUCCEEDED/0. Resultados de CI registrados no PR.
 - local_sync: task d5b186e6911345f3bafdbb793dbe2dd5 SUCCEEDED/0, 26 fontes; recall contract com hash novo de AGENTS.md.
-- pendências: significado de `ords` aguarda usuário; evals inexistentes; disponibilidade do Copilot code review a confirmar no primeiro PR.
+- decisões posteriores: Copilot ignorou pedidos de revisão no PR #1 (sem licença/cota aparente); usuário autorizou revisão de agente local marcada no HEAD. `ords` era erro de digitação: removido dos gates. CI do PR #1: ci, infra, product Windows/macOS PASS.
+- revisão de gates: 17 testes Python PASS, task 95efca7990f04319a9b5259d0a3d79eb; sync task 989b5e929ca64d479e5eecce97a83d70 SUCCEEDED/0; recall contract OK.
+- pendências: evals inexistentes (bloqueiam promoção); suíte pretendida no lugar de `ords` não informada.
 
 ## offline-foundation-2026-12-03
 

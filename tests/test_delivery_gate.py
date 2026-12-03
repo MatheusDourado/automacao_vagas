@@ -40,6 +40,16 @@ class DeliveryGateTests(unittest.TestCase):
         self.assertTrue(check(reviews=[{**REVIEW[0], 'commit_id': 'old'}]))
         self.assertTrue(check(reviews=[{'user': {'login': 'someone'}, 'commit_id': HEAD}]))
 
+    def test_agent_review_needs_trusted_author_head_and_approval(self):
+        ok = {'user': {'login': 'owner'}, 'commit_id': HEAD, 'author_association': 'OWNER',
+              'body': f'agent-review: {HEAD} APROVADO'}
+        self.assertEqual(check(reviews=[ok]), [])
+        self.assertTrue(check(reviews=[{**ok, 'author_association': 'NONE'}]))
+        self.assertTrue(check(reviews=[{**ok, 'body': f'agent-review: {HEAD} REPROVADO'}]))
+        self.assertTrue(check(reviews=[{**ok, 'body': 'agent-review: old APROVADO'}]))
+        self.assertTrue(check(reviews=[{**ok, 'commit_id': 'old'}]))
+        self.assertTrue(check(reviews=[ok, {**ok, 'body': f'agent-review: {HEAD} REPROVADO'}]))
+
     def test_promotion_order_is_dev_homol_prod(self):
         self.assertEqual(check(base='homol', head='dev'), [])
         self.assertEqual(check(base='prod', head='homol'), [])

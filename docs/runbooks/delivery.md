@@ -13,17 +13,26 @@ Repositório público `MatheusDourado/automacao_vagas`, configurado em 03/12/202
 | Check | O que garante |
 |---|---|
 | `ci` | `pnpm verify` (lint, tipos, unitários, contratos, regressivos) em Windows e macOS; infraestrutura Python e `tests/` em Windows |
-| `governance` | `scripts/delivery_gate.py`: título Conventional Commits, seções com conteúdo, revisão do Copilot no HEAD atual, ordem de promoção, nenhuma suíte `pending` para homol/prod |
+| `governance` | `scripts/delivery_gate.py`: título Conventional Commits, seções com conteúdo, revisão de IA no HEAD atual, ordem de promoção, nenhuma suíte `pending` para homol/prod |
 
-Rulesets também exigem PR, branch atualizada, threads resolvidas, histórico sem force-push e proíbem deleção. Aprovações exigidas = 0, porque conta única não aprova o próprio PR; a revisão independente é a do Copilot, exigida pelo `governance`.
+Rulesets também exigem PR, branch atualizada, threads resolvidas, histórico sem force-push e proíbem deleção. Aprovações exigidas = 0, porque conta única não aprova o próprio PR; a revisão de IA é exigida pelo `governance`.
 
 ## Revisão por IA
 
-Copilot code review nativo: solicitado ao abrir o PR; não revisa a cada push nem rascunhos (economia de cota). Após novo push, solicite nova revisão do Copilot; o gate falha enquanto a última revisão não for do HEAD atual. Sem licença ou cota, o PR fica bloqueado: não há aprovação substituta.
+Aceitas no HEAD atual:
+
+- Copilot code review nativo (ruleset o solicita ao abrir o PR, sem revisar a cada push nem rascunhos). Em 03/12/2026 a conta não obteve revisão do Copilot: pedidos foram ignorados, indicando falta de licença/cota.
+- Revisão de agente local (Claude/Codex), autorizada pelo usuário em 03/12/2026: o agente revisa o diff e publica um review do PR no commit HEAD contendo `agent-review: <sha-completo> APROVADO` (ou `REPROVADO`, que bloqueia). Só conta se o autor for OWNER/MEMBER/COLLABORATOR. Limitação: é publicado pela mesma conta do autor, portanto é evidência declarada, mais fraca que um revisor independente.
+
+```powershell
+gh pr review <n> --comment --body "agent-review: <sha> APROVADO`n<achados e verificações>"
+```
+
+Após novo push, a revisão precisa ser refeita para o novo HEAD.
 
 ## Suítes pendentes
 
-`.github/promotion-gates.json` lista as suítes exigidas para promoção. `evals` e `ords` estão `pending`: bloqueiam homol/prod até existirem jobs reais no CI. O significado de `ords` aguarda confirmação do usuário.
+`.github/promotion-gates.json` lista as suítes exigidas para promoção. `evals` está `pending`: bloqueia homol/prod até existir job real no CI. `ords` foi removido: o usuário confirmou erro de digitação (suíte pretendida ainda não informada).
 
 ## Segurança
 

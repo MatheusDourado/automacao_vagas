@@ -1,4 +1,4 @@
-"""PR governance gate: Conventional Commits title, evidence sections, Copilot review on HEAD, promotion order."""
+"""PR governance gate: Conventional Commits title, evidence sections, AI review on HEAD, promotion order."""
 import json
 import os
 from pathlib import Path
@@ -9,6 +9,7 @@ import urllib.request
 SECTIONS = ('Motivo', 'Critérios de aceite', 'Evidências', 'Conflitos', 'Revisão')
 TITLE = re.compile(r'^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([\w./-]+\))?!?: \S')
 REVIEWERS = {'copilot-pull-request-reviewer[bot]', 'Copilot'}
+TRUSTED = {'OWNER', 'MEMBER', 'COLLABORATOR'}  # repo publico: ninguem de fora valida revisao
 FLOW = {'homol': 'dev', 'prod': 'homol'}  # base -> only allowed head
 GATES = Path(__file__).resolve().parents[1] / '.github/promotion-gates.json'
 
@@ -18,13 +19,25 @@ def section(body, name):
     return match and re.sub(r'<!--.*?-->', '', match.group(1), flags=re.S).strip()
 
 
+def reviewed(review, head_sha):
+    if review['commit_id'] != head_sha:
+        return False
+    if review['user']['login'] in REVIEWERS:
+        return True
+    return (review.get('author_association') in TRUSTED
+            and f'agent-review: {head_sha} APROVADO' in (review.get('body') or ''))
+
+
 def problems(title, body, base, head, head_sha, reviews, gates):
     found = []
     if not TITLE.match(title or ''):
         found.append('titulo fora de Conventional Commits (vira a mensagem do squash)')
     found += [f'secao vazia ou ausente: ## {s}' for s in SECTIONS if not section(body or '', s)]
-    if not any(r['user']['login'] in REVIEWERS and r['commit_id'] == head_sha for r in reviews):
-        found.append(f'sem revisao do Copilot no HEAD {head_sha}; solicite nova revisao')
+    if any(f'agent-review: {head_sha} REPROVADO' in (r.get('body') or '') and r.get('author_association') in TRUSTED
+           for r in reviews):
+        found.append(f'agent-review REPROVADO no HEAD {head_sha}')
+    elif not any(reviewed(r, head_sha) for r in reviews):
+        found.append(f'sem revisao de IA (Copilot ou agent-review APROVADO) no HEAD {head_sha}')
     if base not in ('dev', *FLOW):
         found.append(f'base {base} fora do fluxo dev -> homol -> prod')
     elif base in FLOW and head != FLOW[base]:

@@ -13,4 +13,4 @@
 <!-- Analise de conflitos com a base: arquivos tocados em paralelo, rebase feito, decisoes. "Nenhum" exige justificar. -->
 
 ## Revisão
-<!-- Pontos que o revisor deve olhar; riscos; o que nao foi verificado. A revisao do Copilot no HEAD atual e exigida pelo gate. -->
+<!-- Pontos que o revisor deve olhar; riscos; o que nao foi verificado. O gate exige revisao do Copilot ou review com `agent-review: <sha> APROVADO` no HEAD atual. -->
