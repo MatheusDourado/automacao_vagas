@@ -3,14 +3,12 @@ on:
   pull_request:
     types: [opened, edited, synchronize, reopened, ready_for_review]
     branches: [dev, homol, prod]
-  pull_request_review:
-    types: [submitted, dismissed]
 permissions:
   contents: read
   pull-requests: read
 concurrency:
   group: governance-${{ github.event.pull_request.number }}
-  cancel-in-progress: false # um run de review nao pode cancelar o do push mais novo
+  cancel-in-progress: true
 jobs:
   governance:
     runs-on: ubuntu-latest

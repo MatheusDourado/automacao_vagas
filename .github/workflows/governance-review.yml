@@ -1,0 +1,25 @@
+name: governance-review
+# Uma revisao nova reexecuta o run "governance" do pull_request no HEAD; um run proprio ficaria
+# em outro check suite e o check vermelho original continuaria bloqueando o merge.
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+permissions:
+  actions: write
+concurrency:
+  group: governance-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          id=$(gh run list --workflow governance.yml --event pull_request --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$id" || { echo "::error::sem run governance para $HEAD_SHA"; exit 1; }
+          gh run watch "$id" --exit-status >/dev/null 2>&1 || true
+          gh run rerun "$id"

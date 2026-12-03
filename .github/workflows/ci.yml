@@ -10,7 +10,6 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # Jobs separados, nao matriz: needs.<matriz>.result nao propaga perna cancelada e o agregador passava.
   product-windows:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -49,6 +48,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - if: contains(join(needs.*.result, ','), 'failure') || contains(join(needs.*.result, ','), 'cancelled') || contains(join(needs.*.result, ','), 'skipped')
-        run: exit 1
-      - run: echo ci PASS
+      # Allowlist: job cancelado antes de pegar runner nao era barrado pela checagem por failure/cancelled.
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+          OK: ${{ needs.product-windows.result == 'success' && needs.product-macos.result == 'success' && needs.infra.result == 'success' }}
+        run: |
+          echo "$NEEDS"
+          test "$OK" = true && echo ci PASS
