@@ -15,6 +15,14 @@
 - gates: pnpm verify 102 testes PASS, task 928d5ea55be74ea998e0f442169f0b6e SUCCEEDED/0 (1ª tentativa b56ee9a21bb048ef80297ba905d8f41a falhou: teste de ingest usava presencial sem local, corrigido); python unittest OK; sync e recall OK.
 
 - revisão Opus: REPROVADO (hashes sobre CRLF, razões 1,3 e cidade real no repo público, piso anual sem teste, migração não documentada); corrigido: arquivos em LF e hashes recalculados, exemplos 1,5/2 e "Cidade Presencial", teste de piso anual, nota de migração na ADR 0003. verify 52e8530a11c7429eaa2c052bbee424c6, 103 testes.
+
+## evals-filters-2026-12-03
+
+- escopo: suite `evals` real (triagem deterministica v0.1: conectores + filtros sobre 39 vagas publicas congeladas, rotulos manuais, preferencias sinteticas); job `evals` no ci.yml e no agregador `ci`; `evals: "ci"` em promotion-gates.json; docs (delivery.md, sources.md). Evals falham nos limites de fatos workMode/seniority: achado real (conectores nao extraem seniority; Greenhouse nao extrai workMode), rotulos nao ajustados.
+- delta: novos evals/ (capture.ts, run.ts, cases.json, preferences.json, fixtures/*.json); alterados .github/workflows/ci.yml, .github/promotion-gates.json, package.json, tsconfig.json, biome.json, docs/runbooks/delivery.md, docs/sources.md, AGENTS.md (suite pending: hoje nenhuma), memory.json (resumo e hash de environment.contract; resumo reverificado verdadeiro), manifesto. Secao "Suites pendentes" renomeada para "Suites de promocao". Sem deletions.
+- gates: pnpm verify, python -m unittest discover -s tests, pnpm evals (falha esperada, ver tasks).
+- tasks: install 5ae6d4ac128c418c9cf0753f957a5cc3; evals b9dd5cd8b2de4d2899e765e24cbae49d; verify 574128a729654427a5ec7da357d1bc46; testes 0ec7d03238dd41869dbe4b473bee513f.
+
 ## governance-review-race-2026-12-03
 
 - escopo: governance-review aguarda até 2 min o run governance do HEAD antes de reexecutar; corrige corrida observada no PR #13 (review publicado segundos após o push falhou com "sem run governance").

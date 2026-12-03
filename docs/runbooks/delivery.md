@@ -32,9 +32,11 @@ Após novo push, a revisão precisa ser refeita para o novo HEAD. Reviews `DISMI
 
 Limitação conhecida: `pull_request` executa o gate e o `ci.yml` da própria PR, então uma PR pode alterar suas regras. Mitigação: só o dono faz merge, e toda mudança em `.github/` ou `scripts/delivery_gate.py` deve ser apontada na seção Revisão. CODEOWNERS com revisão obrigatória travaria a conta única.
 
-## Suítes pendentes
+## Suítes de promoção
 
-`.github/promotion-gates.json` lista as suítes exigidas para promoção. `evals` está `pending`: bloqueia homol/prod até existir job real no CI. `ords` foi removido: o usuário confirmou erro de digitação (suíte pretendida ainda não informada).
+`.github/promotion-gates.json` lista as suítes exigidas para promoção; qualquer valor diferente de `ci` bloqueia homol/prod. Só se marca `ci` no mesmo PR que adiciona o job real. Hoje todas estão `ci`, inclusive `evals` (job `evals` do `ci.yml`, agregado em `ci`).
+
+`evals` (`pnpm evals`, `evals/run.ts`) mede a qualidade da triagem determinística da v0.1: conectores (Greenhouse, Lever, Ashby) e filtros eliminatórios sobre ~40 vagas públicas reais congeladas em `evals/fixtures/`, rotuladas à mão em `evals/cases.json` (lendo o texto bruto, não a saída dos conectores) com preferências sintéticas em `evals/preferences.json`. Limites: falsas eliminações = 0 (esperado passa, obtido falha: a política é nunca eliminar sem prova); acurácia da decisão >= 0,9; acurácia de cada fato (workMode, seniority, location, salaryMax, postedAt) >= 0,9 quando há >= 5 rótulos presentes. Offline: fetch injetado, sem rede. Não faz parte de `pnpm test`/`pnpm verify`. Quando houver LLM, evals de prompt estendem esta suíte. Falha de limite é achado real: corrigir o conector/filtro; nunca ajustar rótulos para passar.
 
 ## Segurança
 

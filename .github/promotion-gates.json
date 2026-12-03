@@ -5,6 +5,6 @@
     "contratos": "ci",
     "regressivos": "ci",
     "lint-tipos": "ci",
-    "evals": "pending"
+    "evals": "ci"
   }
 }

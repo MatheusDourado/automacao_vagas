@@ -1,0 +1,15 @@
+{
+  "acceptedSeniorities": ["pleno", "senior"],
+  "workModes": {
+    "remote": true,
+    "hybridLocations": ["Toronto"]
+  },
+  "acceptedStacks": ["typescript"],
+  "blocklist": [],
+  "salaryFloor": {
+    "amount": 250000,
+    "currency": "USD",
+    "period": "year"
+  },
+  "maxAgeDays": 30
+}
