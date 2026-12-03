@@ -26,10 +26,12 @@ __pycache__/
 Thumbs.db
 
 # Dados privados e persistencia do produto
-profile/
-data/
-artifacts/
-backups/
+/profile/
+**/profile/preferences.*
+config/preferences.json
+/data/
+/artifacts/
+/backups/
 *.sqlite
 *.sqlite-*
 *.db

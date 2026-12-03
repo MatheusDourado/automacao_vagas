@@ -1,0 +1,15 @@
+{
+  "acceptedSeniorities": ["pleno", "senior"],
+  "workModes": {
+    "remote": true,
+    "hybridLocations": ["Cidade Exemplo"]
+  },
+  "acceptedStacks": ["typescript"],
+  "blocklist": [],
+  "salaryFloor": {
+    "amount": 1000,
+    "currency": "BRL",
+    "period": "month"
+  },
+  "maxAgeDays": 30
+}
