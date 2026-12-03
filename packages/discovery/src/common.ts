@@ -19,6 +19,8 @@ export interface DiscoveryResult {
 export interface ConnectorOptions {
   fetch?: typeof globalThis.fetch;
   timeoutMs?: number;
+  /** Nome de exibição (ex.: config/sources.json); tem precedência sobre o da API e o token do board. */
+  company?: string;
 }
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
@@ -43,6 +45,13 @@ export const str = (value: unknown): string | undefined =>
 
 export const num = (value: unknown): number | undefined =>
   typeof value === "number" && Number.isFinite(value) ? value : undefined;
+
+/** Local principal + extras, sem repetição, separados por " | "; undefined se não houver nenhum. */
+export function joinLocations(primary: unknown, others: unknown): string | undefined {
+  const extra = Array.isArray(others) ? others : [];
+  const all = [...new Set([primary, ...extra].map(str).filter((l) => l !== undefined))];
+  return all.length > 0 ? all.join(" | ") : undefined;
+}
 
 /** Remove chaves undefined (exactOptionalPropertyTypes). */
 export function compact<T extends object>(value: T): { [K in keyof T]?: Exclude<T[K], undefined> } {

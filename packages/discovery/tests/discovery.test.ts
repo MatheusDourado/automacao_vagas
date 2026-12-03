@@ -38,6 +38,34 @@ describe("Greenhouse", () => {
   });
 });
 
+describe("Greenhouse campos reais", () => {
+  const one = (extra: object) =>
+    JSON.stringify({
+      jobs: [{ id: 1, title: "T", absolute_url: "https://x.io/1", content: "c", ...extra }],
+    });
+
+  it("postedAt vem de first_published, não de updated_at; sem ele é omitido", async () => {
+    const old = new Date(Date.now() - 40 * 86_400_000).toISOString();
+    const body = one({ first_published: old, updated_at: new Date().toISOString() });
+    const r = await fetchGreenhouse("acme", { fetch: fakeFetch(body).impl });
+    expect(r.accepted[0]?.facts.postedAt).toBe(old);
+    const none = await fetchGreenhouse("acme", {
+      fetch: fakeFetch(one({ updated_at: new Date().toISOString() })).impl,
+    });
+    expect(none.accepted[0]?.facts.postedAt).toBeUndefined();
+  });
+
+  it("company: company_name da API, sobrescrito pela opção", async () => {
+    const body = one({ company_name: "C6 Bank SA" });
+    const api = await fetchGreenhouse("c6", { fetch: fakeFetch(body).impl });
+    expect(api.accepted[0]?.job.company).toBe("C6 Bank SA");
+    const opt = await fetchGreenhouse("c6", { fetch: fakeFetch(body).impl, company: "C6 Bank" });
+    expect(opt.accepted[0]?.job.company).toBe("C6 Bank");
+    const blank = await fetchGreenhouse("c6", { fetch: fakeFetch(body).impl, company: "  " });
+    expect(blank.accepted[0]?.job.company).toBe("C6 Bank SA");
+  });
+});
+
 describe("Lever", () => {
   it("mapeia workMode, local, salário, data e listas sem inventar campos", async () => {
     const { impl, calls } = fakeFetch(fixture("lever"));
@@ -61,6 +89,24 @@ describe("Lever", () => {
     expect(r.rejected[1]?.reason).toBe("item não é um objeto");
   });
 
+  it("company da opção e locais extras de allLocations", async () => {
+    const body = JSON.stringify([
+      {
+        id: "l-1",
+        text: "T",
+        hostedUrl: "https://jobs.lever.co/acme/l-1",
+        description: "d",
+        workplaceType: "hybrid",
+        categories: { location: "X", allLocations: ["X", "Y"] },
+      },
+    ]);
+    const r = await fetchLever("acme", { fetch: fakeFetch(body).impl, company: "Acme Inc" });
+    expect(r.accepted[0]?.job.company).toBe("Acme Inc");
+    expect(r.accepted[0]?.facts.location).toBe("X | Y");
+    const blank = await fetchLever("acme", { fetch: fakeFetch(body).impl, company: "  " });
+    expect(blank.accepted[0]?.job.company).toBe("acme");
+  });
+
   it("fato inválido é omitido e não derruba a vaga", async () => {
     const body = JSON.stringify([
       {
@@ -81,13 +127,13 @@ describe("Lever", () => {
 });
 
 describe("Ashby", () => {
-  it("deriva externalId da jobUrl e mapeia local, modo e data", async () => {
+  it("usa id e mapeia local, modo e data", async () => {
     const { impl, calls } = fakeFetch(fixture("ashby"));
     const r = await fetchAshby("acme", { fetch: impl });
     expect(calls).toEqual([
       "https://api.ashbyhq.com/posting-api/job-board/acme?includeCompensation=true",
     ]);
-    expect(r.accepted.map((a) => a.job.externalId)).toEqual(["b-1", "b-2", "b-3"]);
+    expect(r.accepted.map((a) => a.job.externalId)).toEqual(["uuid-b-1", "uuid-b-2", "uuid-b-3"]);
     expect(r.accepted[0]?.facts).toEqual({
       location: "Berlin",
       workMode: "remote",
@@ -99,6 +145,71 @@ describe("Ashby", () => {
     expect(r.accepted[2]?.facts).toEqual({ location: "Madrid" });
     expect(r.rejected.map((x) => x.index)).toEqual([3]);
     expect(r.rejected[0]?.reason).toContain("description");
+  });
+
+  const ashbyJob = (extra: object) =>
+    JSON.stringify({
+      jobs: [
+        {
+          title: "T",
+          jobUrl: "https://jobs.ashbyhq.com/acme/z-1",
+          descriptionPlain: "d",
+          ...extra,
+        },
+      ],
+    });
+  const salary = (interval: string, maxValue = 300000) => ({
+    compensationType: "Salary",
+    interval,
+    currencyCode: "BRL",
+    minValue: 100000,
+    maxValue,
+  });
+
+  it("company da opção, locais secundários e salário", async () => {
+    const body = ashbyJob({
+      id: "u-1",
+      location: "X",
+      secondaryLocations: [{ location: "Y" }, { location: "X" }],
+      compensation: { summaryComponents: [salary("1 YEAR"), { compensationType: "Bonus" }] },
+    });
+    const r = await fetchAshby("acme", { fetch: fakeFetch(body).impl, company: "Acme Inc" });
+    expect(r.accepted[0]?.job.company).toBe("Acme Inc");
+    expect(r.accepted[0]?.job.externalId).toBe("u-1");
+    expect(r.accepted[0]?.facts.location).toBe("X | Y");
+    expect(r.accepted[0]?.facts.salaryMax).toEqual({
+      amount: 300000,
+      currency: "BRL",
+      period: "year",
+    });
+  });
+
+  it("salário via compensationTiers mensal; ambíguo ou intervalo desconhecido é omitido", async () => {
+    const run = async (compensation: object) =>
+      (await fetchAshby("acme", { fetch: fakeFetch(ashbyJob({ compensation })).impl })).accepted[0]
+        ?.facts.salaryMax;
+    expect(await run({ compensationTiers: [{ components: [salary("1 MONTH", 9000)] }] })).toEqual({
+      amount: 9000,
+      currency: "BRL",
+      period: "month",
+    });
+    expect(
+      await run({ summaryComponents: [salary("1 YEAR"), salary("1 YEAR", 5)] }),
+    ).toBeUndefined();
+    expect(await run({ summaryComponents: [salary("1 HOUR")] })).toBeUndefined();
+    // summary vazio cai nos tiers
+    expect(
+      await run({ summaryComponents: [], compensationTiers: [{ components: [salary("1 YEAR")] }] }),
+    ).toEqual({ amount: 300000, currency: "BRL", period: "year" });
+    // tiers achatados com vários Salary: ambíguo
+    expect(
+      await run({
+        compensationTiers: [
+          { components: [salary("1 YEAR")] },
+          { components: [salary("1 YEAR", 400000)] },
+        ],
+      }),
+    ).toBeUndefined();
   });
 
   it("descrição vazia cai no fallback HTML", async () => {
@@ -114,6 +225,9 @@ describe("Ashby", () => {
     });
     const r = await fetchAshby("acme", { fetch: fakeFetch(body).impl });
     expect(r.accepted[0]?.job.description).toBe("<p>h</p>");
+    expect(r.accepted[0]?.job.externalId).toBe("z-1");
+    const blank = await fetchAshby("acme", { fetch: fakeFetch(body).impl, company: " " });
+    expect(blank.accepted[0]?.job.company).toBe("acme");
   });
 });
 

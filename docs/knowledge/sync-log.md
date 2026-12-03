@@ -17,6 +17,13 @@
 - delta: novos packages/profile (package.json, src/index.ts, tests/profile.test.ts), config/preferences.example.json; .gitignore; docs/product.md (yaml -> json); pnpm-lock.yaml (workspace packages/profile); docs/knowledge/source-manifest.json regenerado. Sem renomes ou deleções.
 - task ids: verify 8e45050a8f334976aad896486ae0adb7 FAILED/1 (formatação Biome; corrigida); verify d6309cab3e6049d8be45862384a2944c SUCCEEDED/0 (62 testes); sync 6b6301c70ab04f9887511d50fe3136bc e c07a55fef893473989f4361d1aa32784 SUCCEEDED/0; revisão: verify ffcb499041db41b8ab922f329f6da404 SUCCEEDED/0 (64 testes); sync 30f8c94d7c494aac95f583f84719170e SUCCEEDED/0.
 - git check-ignore: profile/preferences.json, packages/profile/profile/preferences.json, config/preferences.json, data/, artifacts/, backups/ ignorados; packages/profile/src/index.ts e config/preferences.example.json não ignorados; git ls-files -ci vazio.
+## discovery-real-fields-2026-12-03
+
+- escopo: conectores de descoberta passam a mapear campos reais (Greenhouse first_published e company_name, opção company nos três, locais extras Lever/Ashby, salário e id do Ashby); ADR 0002 atualizado.
+- delta: packages/discovery (src, tests, fixtures) e docs/adr/0002-discovery-connectors.md; manifesto regenerado. Nenhum renome ou deleção.
+- revisão Opus: ADR (seção Decisão) alinhada ao comportamento atual; company vazia cai no fallback; summaryComponents vazio usa tiers; testes de borda adicionados.
+- gates: pnpm verify 74 testes PASS, task d51c50d6e44043eaa4ae83b9a47c4ee6 (verify final; anterior e0e62fe3134b4037ba3e4836a449a099) SUCCEEDED/0 (tentativa anterior 3638e52d457c4ab1b9454bd3cdb8b350 falhou só por formatação biome, corrigida).
+- local_sync: task 633032b987594b748af9f9ca8f3c7811 (anterior 30b1cbf0cf74479fb916c1d7316912b3) SUCCEEDED/0 (manifesto regenerado após esta entrada).
 
 ## macos-on-promotion-2026-12-03
 

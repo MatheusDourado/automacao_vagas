@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/profile-loader",
+  "branch": "worktree-agent-a98a21cbd804444ae",
   "target_ref": "working-tree",
-  "base_ref": "7fe7f36e02954aa76b17e55391e0b8fe4079542e",
+  "base_ref": "9a42e631927023d17533dc58a6bf0db41a5ce88b",
   "confidence": "verified",
   "sources": [
     {
@@ -35,7 +35,7 @@
     },
     {
       "path": "docs/adr/0002-discovery-connectors.md",
-      "sha256": "7fe8664db53ff22a07ccb19388d629e48638a79ea827cad067276f58d6ff3d28"
+      "sha256": "71fd05b6c8f8310bb2661711b2f8e26fa4824302949bfdd1158b64b3b0ffecce"
     },
     {
       "path": "docs/adr/0003-scoring-filters.md",
