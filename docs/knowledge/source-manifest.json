@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "docs/fix-accents",
+  "branch": "feat/scoring-filters",
   "target_ref": "working-tree",
-  "base_ref": "e48919f2195bf57478d07004738193a8f39ed6a0",
+  "base_ref": "6b3bff7d9a172503a4f08242b5dd9cd1bc7f33bc",
   "confidence": "verified",
   "sources": [
     {
@@ -34,6 +34,10 @@
       "sha256": "ecf16aaaca2c5373e59286a4dc31d5f12b7996ff1871b2fbd3a0ef5660012d9e"
     },
     {
+      "path": "docs/adr/0003-scoring-filters.md",
+      "sha256": "a803f58e2ebcf898e8ebbc7143e8a4eaa42097efc2d145c0c79c852220a2dff6"
+    },
+    {
       "path": "docs/architecture.md",
       "sha256": "85e11b0d2a827edcb6a3b9612f748836eed800550fd04d25fe3b26df77665941"
     },
@@ -47,7 +51,7 @@
     },
     {
       "path": "docs/knowledge/index.md",
-      "sha256": "e8e7d9187664eb8b422c62db88df5f584a55d4681f87c8da6ca0a20076965258"
+      "sha256": "900d89fc15422231732e87b54ec9c8f88b8bd5b1562d1ba820ec695a289d24c6"
     },
     {
       "path": "docs/knowledge/memory.json",

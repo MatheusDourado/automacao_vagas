@@ -25,6 +25,7 @@ O estado foundation-only do bootstrap é histórico. A autorização posterior p
 | Primeiro incremento offline | [Plano](../superpowers/plans/2026-12-03-offline-foundation.md) |
 | Continuidade no Mac | [Migração](../runbooks/macos-migration.md) |
 | Stack do núcleo offline | [ADR 0001](../adr/0001-offline-foundation.md) |
+| Filtros eliminatórios (scoring) | [ADR 0003](../adr/0003-scoring-filters.md) |
 | Verificações do incremento | [Evidências](../acceptance/offline-foundation.md) |
 
 ## Consultas reais

@@ -13,6 +13,12 @@
 - delta: 4 docs (docs/bootstrap-report.md, docs/knowledge/index.md, docs/knowledge/sync-log.md, docs/runbooks/development.md) e docs/knowledge/source-manifest.json regenerado; nenhum renome ou deleção; memory.json sem fatos nessas fontes.
 - gates: tests Python task ef8f7966534e49f9bcb403725aa5f267 SUCCEEDED/0.
 - local_sync: task id do sync final registrado no relatório do commit; manifesto regenerado após esta entrada.
+## scoring-filters-2026-12-03
+
+- task_id: scoring-filters-2026-12-03; escopo: pacote packages/scoring com filtros eliminatórios determinísticos (sem LLM), correções da revisão.
+- delta: novos packages/scoring (package.json, src, tests), docs/adr/0003-scoring-filters.md, packages/contracts/tests/job-facts.test.ts; jobFactsSchema/JobFacts em packages/contracts/src/job.ts e index.ts; pnpm-lock.yaml; índice e source-manifest. Nenhum renome ou deleção.
+- gates: pnpm verify 58 testes PASS, task ad51dcd2ee8449d6b065801c5c1664e8 SUCCEEDED/0.
+- local_sync: tasks 4889ca5626c340e38932955bfd6563e5 e e5bd65a97b4f433bbce94830aa2d5135 (após editar índice) SUCCEEDED/0.
 
 ## github-delivery-2026-12-03
 
