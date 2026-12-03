@@ -6,12 +6,39 @@ import {
   type DiscoveryResult,
   getJson,
   isRecord,
+  joinLocations,
+  num,
   parseWorkMode,
   str,
   toIso,
 } from "./common.ts";
 
 export const ASHBY_SOURCE = "ashby";
+
+const INTERVALS: Record<string, "month" | "year"> = { "1 YEAR": "year", "1 MONTH": "month" };
+
+/** Só mapeia quando há exatamente um componente Salary com teto, moeda e intervalo conhecidos. */
+function salaryMax(compensation: unknown) {
+  if (!isRecord(compensation)) return undefined;
+  const tiers = Array.isArray(compensation.compensationTiers)
+    ? compensation.compensationTiers
+        .filter(isRecord)
+        .flatMap((t) => (Array.isArray(t.components) ? t.components : []))
+    : [];
+  const components = (
+    Array.isArray(compensation.summaryComponents) && compensation.summaryComponents.length > 0
+      ? compensation.summaryComponents
+      : tiers
+  ).filter(isRecord);
+  const salaries = components.filter(
+    (c) => c.compensationType === "Salary" && (num(c.maxValue) ?? 0) > 0,
+  );
+  const only = salaries.length === 1 ? salaries[0] : undefined;
+  const amount = num(only?.maxValue);
+  const currency = str(only?.currencyCode);
+  const period = typeof only?.interval === "string" ? INTERVALS[only.interval] : undefined;
+  return amount !== undefined && currency && period ? { amount, currency, period } : undefined;
+}
 
 export async function fetchAshby(
   board: string,
@@ -24,17 +51,23 @@ export async function fetchAshby(
     return {
       candidate: {
         sourceId: ASHBY_SOURCE,
-        // a API documentada não tem id; usa o último segmento da jobUrl
-        externalId: jobUrl?.split(/[?#]/)[0]?.split("/").filter(Boolean).pop(),
-        company: board,
+        // respostas reais trazem id (UUID); sem ele, cai no último segmento da jobUrl
+        externalId: str(item.id) ?? jobUrl?.split(/[?#]/)[0]?.split("/").filter(Boolean).pop(),
+        company: str(options.company) ?? board,
         title: item.title,
         url: jobUrl,
         description: str(item.descriptionPlain) ?? str(item.descriptionHtml),
       },
-      // isRemote não decide o modo (também é true em híbridas); salário não é estruturado
+      // isRemote não decide o modo (também é true em híbridas)
       facts: compact({
-        location: str(item.location),
+        location: joinLocations(
+          item.location,
+          Array.isArray(item.secondaryLocations)
+            ? item.secondaryLocations.map((l) => (isRecord(l) ? l.location : undefined))
+            : [],
+        ),
         workMode: parseWorkMode(item.workplaceType),
+        salaryMax: salaryMax(item.compensation),
         postedAt: toIso(item.publishedAt),
       }),
     };

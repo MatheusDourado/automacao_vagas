@@ -6,6 +6,7 @@ import {
   type DiscoveryResult,
   getJson,
   isRecord,
+  joinLocations,
   num,
   parseWorkMode,
   str,
@@ -51,13 +52,15 @@ export async function fetchLever(
     candidate: {
       sourceId: LEVER_SOURCE,
       externalId: item.id,
-      company,
+      company: str(options.company) ?? company,
       title: item.text,
       url: item.hostedUrl,
       description: describe(item),
     },
     facts: compact({
-      location: isRecord(item.categories) ? str(item.categories.location) : undefined,
+      location: isRecord(item.categories)
+        ? joinLocations(item.categories.location, item.categories.allLocations)
+        : undefined,
       workMode: parseWorkMode(item.workplaceType),
       salaryMax: salaryMax(item.salaryRange),
       postedAt: toIso(item.createdAt),

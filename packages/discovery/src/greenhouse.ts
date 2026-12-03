@@ -22,15 +22,15 @@ export async function fetchGreenhouse(
     candidate: {
       sourceId: GREENHOUSE_SOURCE,
       externalId: item.id === undefined ? undefined : String(item.id),
-      company: board, // a listagem não traz o nome da empresa; usa o token do board
+      company: str(options.company) ?? str(item.company_name) ?? board,
       title: item.title,
       url: item.absolute_url,
       description: item.content, // HTML escapado, preservado como veio
     },
     facts: compact({
       location: isRecord(item.location) ? str(item.location.name) : undefined,
-      // no Greenhouse é a data de atualização da vaga, não a de publicação
-      postedAt: toIso(item.updated_at),
+      // sem fallback para updated_at: vaga antiga editada pareceria recente
+      postedAt: toIso(item.first_published),
     }),
   }));
 }
