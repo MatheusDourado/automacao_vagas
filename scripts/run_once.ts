@@ -5,7 +5,14 @@ import { dirname } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { openDatabase } from "../packages/db/src/index.ts";
-import { fetchAshby, fetchGreenhouse, fetchLever } from "../packages/discovery/src/index.ts";
+import {
+  fetchAshby,
+  fetchGreenhouse,
+  fetchHimalayas,
+  fetchLever,
+  fetchRemoteOk,
+  fetchWorkingNomads,
+} from "../packages/discovery/src/index.ts";
 import { type Fetcher, runOnce, validateSources } from "../packages/ingest/src/index.ts";
 import { DEFAULT_PREFERENCES_PATH, loadPreferences } from "../packages/profile/src/index.ts";
 
@@ -30,6 +37,9 @@ const fetchers = {
   greenhouse: polite(fetchGreenhouse),
   lever: polite(fetchLever),
   ashby: polite(fetchAshby),
+  himalayas: polite(fetchHimalayas),
+  remoteok: polite(fetchRemoteOk),
+  workingnomads: polite(fetchWorkingNomads),
 };
 
 const raw = readFileSync(new URL("../config/sources.json", import.meta.url), "utf8");

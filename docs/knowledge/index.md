@@ -26,7 +26,7 @@ O estado foundation-only do bootstrap é histórico. A autorização posterior p
 | Continuidade no Mac | [Migração](../runbooks/macos-migration.md) |
 | Stack do núcleo offline | [ADR 0001](../adr/0001-offline-foundation.md) |
 | Filtros eliminatórios (scoring) | [ADR 0003](../adr/0003-scoring-filters.md) |
-| Conectores de descoberta (Greenhouse, Lever, Ashby) | [ADR 0002](../adr/0002-discovery-connectors.md) |
+| Conectores de descoberta (Greenhouse, Lever, Ashby; agregadores Himalayas, Remote OK, Working Nomads em Fontes) | [ADR 0002](../adr/0002-discovery-connectors.md) |
 | Ingestão e filtros (ingest) | [ADR 0004](../adr/0004-ingest-pipeline.md) |
 | Fontes de vagas ativas e termos | [Fontes](../sources.md) |
 | Verificações do incremento | [Evidências](../acceptance/offline-foundation.md) |

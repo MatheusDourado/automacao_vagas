@@ -4,7 +4,7 @@ Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao v
 
 ## Execução única
 
-`node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>]` (via `scripts/task_runner.py`, 22 fontes com pausa de 1 s) busca todas as fontes, persiste e aplica os filtros em SQLite (padrão `.local/careerops.sqlite`, ignorado pelo Git; preferências em `profile/preferences.json`). Somente GETs públicos e banco local; sem e-mail/Telegram. Imprime uma tabela de contagens por fonte e totais (nunca preferências); uma fonte com erro não interrompe as demais e o código de saída é 1. Rodar de novo não duplica vagas (contadas em `duplicates`). Lógica em `packages/ingest/src/run.ts`.
+`node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>]` (via `scripts/task_runner.py`, 25 fontes com pausa de 1 s) busca todas as fontes, persiste e aplica os filtros em SQLite (padrão `.local/careerops.sqlite`, ignorado pelo Git; preferências em `profile/preferences.json`). Somente GETs públicos e banco local; sem e-mail/Telegram. Imprime uma tabela de contagens por fonte e totais (nunca preferências); uma fonte com erro não interrompe as demais e o código de saída é 1. Rodar de novo não duplica vagas (contadas em `duplicates`). Lógica em `packages/ingest/src/run.ts`.
 
 ## Método e termos
 
@@ -12,8 +12,12 @@ Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao v
 - Greenhouse: `GET boards-api.greenhouse.io/v1/boards/{token}/jobs`. A documentação exige autenticação apenas no envio de candidaturas; menciona possível limitação de taxa sem valores.
 - Lever: `GET api.lever.co/v0/postings/{empresa}?mode=json`. Documentação sem chave para GET; sem limite declarado para leitura.
 - Ashby: `GET api.ashbyhq.com/posting-api/job-board/{board}`. Documentação exige apenas o nome da página de vagas; não declara chave nem limites.
+- Himalayas: `GET himalayas.app/jobs/api?limit=20[&cursor=...]`, paginação por cursor (`nextCursor`), no máximo 3 páginas (60 vagas) por execução; máximo documentado de 20 por requisição; sem chave (a chave grátis só eleva limites; sem chave o limite público é compartilhado). Termos da API (himalayas.app/terms, seção API, lidos em 03/12/2026): uso pessoal e comercial permitido; todo Apply deve usar o `applicationLink` fornecido (por isso `job.url` é ele); identificar o Himalayas como fonte com link visível; exibir só em sites/apps próprios, sem repassar a terceiros (agregadores, Google Jobs, LinkedIn); fazer cache, respeitar limites e remover vagas expiradas. Ferramenta pessoal privada: não republica; qualquer futura saída pública (e-mail/Telegram incluídos nos links) deve manter o link da vaga no Himalayas. Salário só com `salaryPeriod` annual/monthly (hourly/weekly sem fato); nível só quando há um único valor mapeável (Mid-level = pleno, Senior = senior); restrições de região vão para `location`, vazio = sem restrição declarada. robots.txt não bloqueia a API.
+- Remote OK: `GET remoteok.com/api` (um JSON; o 1º elemento é o aviso legal e é ignorado). Termos no aviso: linkar de volta (com follow) para a URL no Remote OK e citar o Remote OK como fonte, senão suspendem o acesso; não usar a logo sem permissão. `job.url` é a URL original do Remote OK e o nome da fonte aparece em toda saída. Ferramenta pessoal, sem republicação. `salary_min/max` não declaram período (ex.: 960-1200 ao lado de 100000-125000), então o salário não vira fato. Tags entram na descrição ("Tags: ...") para a inferência de stack. robots.txt permite (`search=yes, ai-train=no, use=reference`): sem treino de modelos com esse conteúdo.
+- Working Nomads: `GET www.workingnomads.com/api/exposed_jobs/` (JSON único, todas as categorias; os filtros decidem). Sem termos ou robots restritivos encontrados (`/terms` retornou 404; robots sem Disallow); sem limite declarado. Sem id próprio: `externalId` é a URL `/job/go/<id>/`. Categoria e tags entram na descrição.
+- Agregadores (himalayas, remoteok, workingnomads): board único `all`; empresa vem de cada item; todas as vagas são remotas (`workMode` remote) e a restrição de região vai para `location`, nunca elimina no conector. User-Agent `careerops-bot (+https://github.com/MatheusDourado/automacao_vagas)` em todas as requisições.
 - Verificado em 03/12/2026: somente a documentação técnica pública das três APIs (autenticação e limites). Os Termos de Serviço de Greenhouse, Lever e Ashby e os termos de cada site de carreiras das empresas NÃO foram revisados; fazê-lo é pendência antes de uso contínuo. A documentação não declara termos específicos de uso para leitura; as chamadas são espaçadas (1 s) e com timeout. Reverificar se um provedor mudar a documentação.
-- Contagem de vagas é do smoke de 03/12/2026 (todas aceitas, 0 rejeitadas); varia no tempo e não indica vagas remotas no Brasil, que dependem dos filtros.
+- Contagem de vagas é do smoke de 03/12/2026 (todas aceitas, 0 rejeitadas, 0 sem fatos); varia no tempo e não indica vagas remotas no Brasil, que dependem dos filtros.
 
 ## Fontes
 
@@ -43,6 +47,9 @@ A data por empresa é a da leitura da documentação do provedor (campo `termsCh
 | Sentry | ashby | sentry | 39 | 2026-12-03 |
 | Temporal | ashby | temporal | 96 | 2026-12-03 |
 | Zapier | ashby | zapier | 8 | 2026-12-03 |
+| Himalayas | himalayas | all | 60 (3 páginas) | 2026-12-03 |
+| Remote OK | remoteok | all | 100 | 2026-12-03 |
+| Working Nomads | workingnomads | all | 39 | 2026-12-03 |
 
 ## Evals e recaptura
 
