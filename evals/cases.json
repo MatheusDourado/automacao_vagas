@@ -1,0 +1,563 @@
+{
+  "now": "2026-12-03T00:00:00Z",
+  "cases": [
+    {
+      "id": "ashby-linear-0c7c2e26",
+      "facts": {
+        "workMode": "remote",
+        "location": "North America",
+        "salaryMax": {
+          "amount": 245000,
+          "currency": "USD",
+          "period": "year"
+        },
+        "postedAt": "2026-06-09T18:45:53.014+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "salary_below_floor"]
+      },
+      "note": "Sem nivel declarado (2-5 anos de experiencia); salario do texto: faixa US $174k-$245k."
+    },
+    {
+      "id": "ashby-linear-12f8f208",
+      "facts": {
+        "workMode": "remote",
+        "location": "North America",
+        "salaryMax": {
+          "amount": 320000,
+          "currency": "USD",
+          "period": "year"
+        },
+        "postedAt": "2026-03-04T02:08:44.483+00:00",
+        "seniority": "senior"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Decisão do revisor (Opus), 03/12: 'Senior / Staff' e faixa (a vaga aceita qualquer dos niveis); vale o menor, seniority=senior."
+    },
+    {
+      "id": "ashby-linear-d3bc1ced",
+      "facts": {
+        "workMode": "remote",
+        "location": "Europe",
+        "postedAt": "2021-04-27T20:13:45.158+00:00",
+        "seniority": "senior"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Decisão do revisor (Opus), 03/12: 'Senior / Staff' e faixa (a vaga aceita qualquer dos niveis); vale o menor, seniority=senior."
+    },
+    {
+      "id": "ashby-nubank-172964e6",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "lead",
+        "location": "São Paulo | Campinas | Belo Horizonte | Rio de Janeiro",
+        "postedAt": "2026-12-02T15:26:25.610+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["seniority_not_accepted", "work_mode_not_accepted"]
+      }
+    },
+    {
+      "id": "ashby-nubank-44354acb",
+      "facts": {
+        "workMode": "onsite",
+        "location": "Ciudad de México",
+        "postedAt": "2026-08-20T20:45:09.973+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      },
+      "note": "Titulo 'Expert' (+7 anos): sem nivel mapeavel."
+    },
+    {
+      "id": "ashby-nubank-5b9c4806",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "staff",
+        "location": "Ciudad de México",
+        "postedAt": "2026-11-23T16:45:33.484+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["seniority_not_accepted", "work_mode_not_accepted"]
+      }
+    },
+    {
+      "id": "ashby-nubank-9fbf56a9",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "senior",
+        "location": "Toronto",
+        "salaryMax": {
+          "amount": 185004,
+          "currency": "CAD",
+          "period": "year"
+        },
+        "postedAt": "2026-11-25T19:32:29.983+00:00"
+      },
+      "filter": {
+        "pass": true,
+        "reasons": []
+      },
+      "note": "Salario so em texto livre ('annual base salary range ... CA$147,996-CA$185,004'). Moeda diferente do piso: nao elimina."
+    },
+    {
+      "id": "ashby-nubank-fe6a3523",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "senior",
+        "location": "São Paulo",
+        "postedAt": "2026-08-31T14:04:22.263+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      },
+      "note": "Texto: 'MODELO DE TRABALHO ... Hibrido (2 a 3 vezes por semana)'."
+    },
+    {
+      "id": "ashby-posthog-1464036f",
+      "facts": {
+        "workMode": "remote",
+        "location": "Remote (US)",
+        "postedAt": "2026-11-26T07:57:44.631+00:00"
+      },
+      "filter": {
+        "pass": true,
+        "reasons": []
+      }
+    },
+    {
+      "id": "ashby-posthog-8dc3f33a",
+      "facts": {
+        "workMode": "hybrid",
+        "location": "Hybrid (UK)",
+        "postedAt": "2026-08-18T19:01:08.379+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      }
+    },
+    {
+      "id": "ashby-sentry-6eb8d5f2",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "senior",
+        "location": "San Francisco, California",
+        "salaryMax": {
+          "amount": 400000,
+          "currency": "USD",
+          "period": "year"
+        },
+        "postedAt": "2025-10-30T21:42:25.950+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      }
+    },
+    {
+      "id": "ashby-sentry-7ed2b263",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "staff",
+        "location": "San Francisco, California",
+        "salaryMax": {
+          "amount": 270000,
+          "currency": "USD",
+          "period": "year"
+        },
+        "postedAt": "2025-12-09T21:40:56.403+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": [
+          "job_too_old",
+          "salary_below_floor",
+          "seniority_not_accepted",
+          "work_mode_not_accepted"
+        ]
+      },
+      "note": "Salario apenas no campo estruturado de compensacao. Relabel por mudanca de regra (salary-floors): piso por senioridade (seniorMultiplier) passa a eliminar por salario abaixo do piso."
+    },
+    {
+      "id": "ashby-sentry-81f09568",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "staff",
+        "location": "San Francisco, California",
+        "salaryMax": {
+          "amount": 400000,
+          "currency": "USD",
+          "period": "year"
+        },
+        "postedAt": "2026-09-22T18:21:27.232+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "seniority_not_accepted", "work_mode_not_accepted"]
+      }
+    },
+    {
+      "id": "ashby-supabase-9073c0cd",
+      "facts": {
+        "workMode": "remote",
+        "location": "Remote, AMER",
+        "postedAt": "2026-10-09T17:17:39.437+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Sem nivel declarado (5+ anos)."
+    },
+    {
+      "id": "ashby-supabase-99a80436",
+      "facts": {
+        "workMode": "remote",
+        "location": "Remote, Global",
+        "postedAt": "2026-06-22T10:24:32.614+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Campo workplaceType ausente; modo remoto vem do local 'Remote, Global' e do texto 'remote-first'."
+    },
+    {
+      "id": "ashby-supabase-e569b7f7",
+      "facts": {
+        "workMode": "remote",
+        "location": "Remote, Global",
+        "postedAt": "2026-04-08T14:16:04.915+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Sem nivel declarado (4+ anos)."
+    },
+    {
+      "id": "ashby-supabase-ed6cedb1",
+      "facts": {
+        "workMode": "remote",
+        "location": "Remote, Global",
+        "postedAt": "2026-10-15T09:15:10.373+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Campo workplaceType ausente; modo remoto vem do local 'Remote, Global'. Sem nivel declarado (7+ anos)."
+    },
+    {
+      "id": "ashby-temporal-01e59346",
+      "facts": {
+        "workMode": "remote",
+        "seniority": "staff",
+        "location": "United States (Remote) | Vancouver, British Columbia | Toronto, Ontario | Ottawa, Ontario",
+        "salaryMax": {
+          "amount": 262500,
+          "currency": "USD",
+          "period": "year"
+        },
+        "postedAt": "2026-11-12T15:46:35.224+00:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["salary_below_floor", "seniority_not_accepted"]
+      },
+      "note": "Relabel por mudanca de regra (salary-floors): piso por senioridade (seniorMultiplier) passa a eliminar por salario abaixo do piso."
+    },
+    {
+      "id": "greenhouse-c6bank-47146510",
+      "facts": {
+        "workMode": "onsite",
+        "location": "São Paulo, Brazil",
+        "postedAt": "2026-07-14T17:19:18-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      },
+      "note": "Modo so no texto: 'Disponibilidade para atuar de forma presencial' no centro de Sao Paulo."
+    },
+    {
+      "id": "greenhouse-ebanx-75662250",
+      "facts": {
+        "workMode": "remote",
+        "location": "Buenos Aires | Remote",
+        "postedAt": "2026-01-20T12:35:11-05:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Modo declarado so no campo de local ('Buenos Aires | Remote')."
+    },
+    {
+      "id": "greenhouse-ebanx-78011020",
+      "facts": {
+        "workMode": "onsite",
+        "seniority": "senior",
+        "location": "Curitiba | On-site",
+        "postedAt": "2026-07-10T11:13:44-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      },
+      "note": "Modo declarado so no campo de local ('Curitiba | On-site')."
+    },
+    {
+      "id": "greenhouse-ebanx-80400410",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "pleno",
+        "location": "Singapore | Hybrid",
+        "postedAt": "2026-11-04T08:50:22-05:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["work_mode_not_accepted"]
+      },
+      "note": "'Mid-level' mapeado para pleno; modo so no campo de local."
+    },
+    {
+      "id": "greenhouse-gitlab-87715120",
+      "facts": {
+        "workMode": "remote",
+        "location": "Remote, Canada; Remote, United States",
+        "postedAt": "2026-10-23T18:47:07-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Faixa US $115,200-$162,000 USD sem periodo declarado: salario tratado como ausente."
+    },
+    {
+      "id": "greenhouse-grafanalabs-62671390",
+      "facts": {
+        "workMode": "remote",
+        "location": "Canada (Remote)",
+        "postedAt": "2026-11-20T08:53:36-05:00"
+      },
+      "filter": {
+        "pass": true,
+        "reasons": []
+      },
+      "note": "Faixa CAD 192,891-231,469 sem periodo declarado: salario tratado como ausente. Nivel: Engineering Manager, sem mapeamento."
+    },
+    {
+      "id": "greenhouse-quintoandar-40231150",
+      "facts": {
+        "workMode": "remote",
+        "seniority": "staff",
+        "location": "São Paulo, São Paulo, Brazil",
+        "postedAt": "2026-01-23T08:09:03-05:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "seniority_not_accepted"]
+      },
+      "note": "Texto: modelo 'remote-first', morar em qualquer lugar do Brasil, escritorio opcional."
+    },
+    {
+      "id": "greenhouse-quintoandar-44718890",
+      "facts": {
+        "workMode": "remote",
+        "seniority": "senior",
+        "location": "Brasil",
+        "postedAt": "2026-10-29T12:53:57-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Texto: modelo 'remote-first', morar em qualquer lugar do Brasil."
+    },
+    {
+      "id": "greenhouse-quintoandar-44724880",
+      "facts": {
+        "location": "Portugal",
+        "postedAt": "2026-11-04T08:16:14-05:00",
+        "seniority": "staff"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["seniority_not_accepted"]
+      },
+      "note": "Ambiguo: empresa 'remote-first', mas a vaga exige residir em Portugal; modo da vaga nao declarado. Decisão do revisor (Opus), 03/12: 'Senior Staff' (palavras adjacentes) e um unico nivel da escada staff, acima de Staff; seniority=staff, logo a eliminacao e correta."
+    },
+    {
+      "id": "greenhouse-stone-80336410",
+      "facts": {
+        "workMode": "remote",
+        "seniority": "pleno",
+        "location": "Remoto",
+        "postedAt": "2026-10-22T16:48:03-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      }
+    },
+    {
+      "id": "greenhouse-stone-80402560",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "senior",
+        "location": "Florianopolis, Santa Catarina, Brasil",
+        "postedAt": "2026-11-23T15:00:27-05:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["work_mode_not_accepted"]
+      },
+      "note": "Modo no titulo: 'hibrido Florianopolis'."
+    },
+    {
+      "id": "greenhouse-stone-80451770",
+      "facts": {
+        "workMode": "remote",
+        "seniority": "senior",
+        "location": "Remoto",
+        "postedAt": "2026-10-28T15:57:49-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      }
+    },
+    {
+      "id": "greenhouse-tailscale-47331160",
+      "facts": {
+        "workMode": "remote",
+        "location": "Remote (Canada)",
+        "postedAt": "2026-11-05T10:20:02-05:00"
+      },
+      "filter": {
+        "pass": true,
+        "reasons": []
+      },
+      "note": "Faixa CAD 218,420-302,840 sem periodo declarado: salario tratado como ausente."
+    },
+    {
+      "id": "greenhouse-tailscale-47516150",
+      "facts": {
+        "workMode": "remote",
+        "location": "Remote (United States)",
+        "postedAt": "2026-11-05T13:47:17-05:00"
+      },
+      "filter": {
+        "pass": true,
+        "reasons": []
+      },
+      "note": "Faixa USD 206,000-257,000 sem periodo declarado: salario tratado como ausente. Nivel: Engineering Manager, sem mapeamento."
+    },
+    {
+      "id": "greenhouse-vtex-52240720",
+      "facts": {
+        "workMode": "remote",
+        "seniority": "senior",
+        "location": "Brazil",
+        "postedAt": "2024-07-05T10:55:50-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Modo so no texto: tag '#LI-remote' e 'remote-first culture'."
+    },
+    {
+      "id": "greenhouse-vtex-60987040",
+      "facts": {
+        "workMode": "hybrid",
+        "location": "Barcelona",
+        "postedAt": "2026-06-22T11:19:47-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      },
+      "note": "Texto: escritorio 4 dias por semana, remoto as sextas."
+    },
+    {
+      "id": "greenhouse-vtex-61318390",
+      "facts": {
+        "workMode": "hybrid",
+        "location": "Brazil",
+        "postedAt": "2026-07-31T10:40:28-04:00"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      },
+      "note": "Texto: escritorio 4 dias por semana, remoto as sextas. Titulo 'Associate': sem nivel mapeavel."
+    },
+    {
+      "id": "lever-kavak-5bda78de",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "senior",
+        "location": "Buenos Aires",
+        "postedAt": "2026-11-23T22:28:10.284Z"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["work_mode_not_accepted"]
+      },
+      "note": "Salario em USD mencionado sem valor: ausente."
+    },
+    {
+      "id": "lever-kavak-f6e34773",
+      "facts": {
+        "workMode": "hybrid",
+        "seniority": "senior",
+        "location": "Mexico City",
+        "postedAt": "2026-08-18T23:47:00.083Z"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old", "work_mode_not_accepted"]
+      }
+    },
+    {
+      "id": "lever-toptal-9fcc44bf",
+      "facts": {
+        "workMode": "remote",
+        "location": "Canada",
+        "postedAt": "2026-11-06T17:19:52.749Z"
+      },
+      "filter": {
+        "pass": true,
+        "reasons": []
+      },
+      "note": "Texto: 'This is a remote position'. Cargo de direcao: sem nivel mapeavel."
+    },
+    {
+      "id": "lever-toptal-c9e20a7d",
+      "facts": {
+        "workMode": "remote",
+        "location": "United States",
+        "postedAt": "2026-09-14T20:38:44.694Z"
+      },
+      "filter": {
+        "pass": false,
+        "reasons": ["job_too_old"]
+      },
+      "note": "Cargo de direcao (SVP): sem nivel mapeavel."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "connector": "ashby",
+  "board": "sentry",
+  "company": "Sentry",
+  "item": {
+    "id": "6eb8d5f2-977e-4ff4-bdbe-fccb8747b5d7",
+    "title": "Senior Software Engineer, AI Platform",
+    "location": "San Francisco, California",
+    "secondaryLocations": [],
+    "publishedAt": "2025-10-30T21:42:25.950+00:00",
+    "workplaceType": "Hybrid",
+    "jobUrl": "https://jobs.ashbyhq.com/sentry/6eb8d5f2-977e-4ff4-bdbe-fccb8747b5d7",
+    "descriptionPlain": "ABOUT SENTRY\n\nSoftware runs the world and the pace is faster than ever. Sentry helps developers fix errors and performance issues before users notice, so teams can spend less time firefighting and more time building.\n\nTrusted by 200,000+ organizations, Sentry is today’s application monitoring standard and our team is building its AI-native future.\n\n\n\n\nABOUT THE ROLE\n\nSeer runs agents against real production problems for Sentry's customers. That means long-running jobs, lots of tool calls, messy real-world data, and a cost bill that matters. We need a Senior engineer to build the platform those agents run on, so product teams can ship new AI features without rebuilding the plumbing every time.\n\n\n\n\nIN THIS ROLE YOU WILL\n\n - Build state-of-the-art agentic AI platforms to triage, debug, and solve real production issues\n\n - Make every run debuggable: traces, cost and latency per run, and enough context to explain a bad answer\n\n - Build eval and rollout tooling so we can swap models without guessing\n\n - Keep it flexible enough that next quarter's model or protocol is an upgrade, not a rewrite\n\n - Leverage Sentry’s novel (and massive) dataset of errors, spans, and profiles\n\n - Own major AI initiatives, building alongside developers and product teams\n   \n   \n\n\nYOU'LL LOVE THIS JOB IF YOU\n\n - Are driven by impact and enjoy working on high-stakes, high-visibility projects\n\n - Enjoy building things. You will have the opportunity to join the AI/ML team as one of its foundational members\n\n - Thrive in cross-functional teams and enjoy building features alongside developers and product teams\n   \n   \n\n\nQUALIFICATIONS\n\n - You have 5+ years building production systems, including LLM-backed products, and can point to one people relied on\n\n - You write solid production Python and TypeScript\n\n - You have good distributed-systems instincts: timeouts, idempotency, failure modes\n\n - Model training experience is a plus, not a requirement\n   \n   \n\nThe base salary range (or hourly wage range, if applicable) that Sentry reasonably expects to pay for this position is $155,000 to $400,000 USD. A successful candidate’s actual base salary (or hourly wage) amount will be determined by a variety of relevant factors including, without limitation, the candidate’s work location, education, work and other relevant experience, skills, and job-related knowledge. A successful candidate will be eligible to participate in Sentry’s employee benefit plans/programs applicable to the candidate’s position (including incentive compensation, equity grants, paid time off, and group health insurance coverage). See Sentry Benefits https://sentry.io/careers/ for more details about the Company’s benefit plans/programs.\n\n\n\n\nEQUAL OPPORTUNITY AT SENTRY\n\nSentry is committed to providing equal employment opportunities to its employees and candidates for employment regardless of race, color, ancestry, religion, sex, national origin, sexual orientation, age, citizenship, marital status, disability, gender identity, veteran status, or other legally-protected characteristic. This commitment includes the provision of reasonable accommodations to employees and candidates for employment with physical or mental disabilities who require such accommodations in order to (a) perform the essential functions of their jobs, or (b) seek employment with Sentry. We strive to build a diverse team, with an inclusive culture where every teammate can thrive. Sentry is an open-source company because we believe that everyone, everywhere, should have the ability and tools to make great software. Software should be accessible. That starts with making our industry accessible.\n\nIf you need assistance or an accommodation due to a disability, you may contact us at [email removido].\n\nWant to learn more about how Sentry handles applicant data? Get the details in our Applicant Privacy Policy https://sentry.io/careers/applicantprivacy/.",
+    "compensation": {
+      "compensationTierSummary": "$155K – $400K • Offers Equity • Plus up to 20% bonus",
+      "scrapeableCompensationSalarySummary": "$155K - $400K",
+      "compensationTiers": [
+        {
+          "id": "bc14e3fc-157a-4f88-b1e9-65a85501d3c5",
+          "tierSummary": "$155K – $400K • Offers Equity • Plus up to 20% bonus",
+          "title": null,
+          "additionalInformation": "Plus up to 20% bonus",
+          "components": [
+            {
+              "id": "619ecb90-f893-426a-ade4-7f8141cdb112",
+              "summary": "Offers Equity",
+              "compensationType": "EquityPercentage",
+              "interval": "NONE",
+              "currencyCode": null,
+              "minValue": null,
+              "maxValue": null
+            },
+            {
+              "id": "6b88fb61-db04-4d47-a8ce-f507e35a2202",
+              "summary": "$155K – $400K",
+              "compensationType": "Salary",
+              "interval": "1 YEAR",
+              "currencyCode": "USD",
+              "minValue": 155000,
+              "maxValue": 400000
+            }
+          ]
+        }
+      ],
+      "summaryComponents": [
+        {
+          "compensationType": "EquityPercentage",
+          "interval": "NONE",
+          "currencyCode": null,
+          "minValue": null,
+          "maxValue": null
+        },
+        {
+          "compensationType": "Salary",
+          "interval": "1 YEAR",
+          "currencyCode": "USD",
+          "minValue": 155000,
+          "maxValue": 400000
+        }
+      ]
+    }
+  }
+}

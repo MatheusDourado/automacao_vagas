@@ -1,0 +1,10 @@
+{
+  "_regra": "Promocao para homol/prod exige todas as suites em 'ci' (executadas por job obrigatorio). Mudar para 'ci' so no mesmo PR que adiciona a suite ao CI.",
+  "suites": {
+    "unitarios": "ci",
+    "contratos": "ci",
+    "regressivos": "ci",
+    "lint-tipos": "ci",
+    "evals": "ci"
+  }
+}

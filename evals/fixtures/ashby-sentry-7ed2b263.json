@@ -1,0 +1,63 @@
+{
+  "connector": "ashby",
+  "board": "sentry",
+  "company": "Sentry",
+  "item": {
+    "id": "7ed2b263-3873-44c6-a730-2ca96100c58f",
+    "title": "Staff Developer Experience Engineer",
+    "location": "San Francisco, California",
+    "secondaryLocations": [],
+    "publishedAt": "2025-12-09T21:40:56.403+00:00",
+    "workplaceType": "Hybrid",
+    "jobUrl": "https://jobs.ashbyhq.com/sentry/7ed2b263-3873-44c6-a730-2ca96100c58f",
+    "descriptionPlain": "ABOUT SENTRY\n\nSoftware runs the world and the pace is faster than ever. Sentry helps developers fix errors and performance issues before users notice, so teams can spend less time firefighting and more time building.\n\nTrusted by 200,000+ organizations, Sentry is today’s application monitoring standard and our team is building its AI-native future.\n\n\n\n\nABOUT THE ROLE\n\nWe’re looking for a Staff Developer Experience Engineer to help define how Sentry reaches and supports developers as AI changes how software gets built.\n\nYou’ll own three connected areas: applied AI, technical go-to-market execution, and community building in San Francisco. You’ll build working software, turn what you learn into programs our teams can use, and bring developers together to exchange ideas and build things that matter.\n\nYou’ll approach education and content as a connected system. A technical demo, workshop, community gathering, or launch should help developers understand a problem, learn useful practices, and put them to work—with reliable documentation to return to. Working with DevEx leadership, you’ll connect your contributions to our shared curriculum and help developers build software they can understand, debug, and improve.\n\nThis is a hands-on individual contributor role with responsibility across teams. You’ll identify the opportunities worth pursuing, establish a technical point of view, bring the right partners together, and take work from an ambiguous idea to a measurable result. Success means your work helps developers succeed with Sentry and makes the people around you more effective.\n\n\n\n\nIN THIS ROLE YOU WILL\n\nApply AI to real developer problems\n\n - Build and ship practical AI applications, integrations, and reference projects that demonstrate how developers can build, debug, and operate software with Sentry.\n\n - Evaluate emerging tools and approaches through hands-on experimentation. Develop a clear perspective on what works, where it breaks, and what deserves our investment.\n\n - Turn those findings into useful demos, technical guidance, and product feedback that engineering teams can act on.\n\nTurn technical work into repeatable GTM execution\n\n - Partner with Product, Engineering, Product Marketing, Sales Engineering, and Marketing to translate product capabilities into credible technical stories and developer adoption programs.\n\n - Take promising experiments through launch and ongoing use. Build the demos, reference implementations, technical content, enablement, and playbooks that help teams execute consistently.\n\n - Connect awareness, education, and adoption. Build on our shared curriculum and documentation to create technical experiences that reinforce one another, give developers a clear next step, and can be reused across launches, workshops, and community programs.\n\n - Establish ownership, feedback loops, and measures of success. Use developer and customer signals to improve programs and decide what to expand, change, or stop. \n\nBuild a thriving developer community in San Francisco\n\n - Own a focused SF community strategy that brings together developers working on AI, developer tools, and the challenges of shipping reliable software.\n\n - Build sustained relationships with local builders, technical leaders, and community organizers. Create gatherings people return to because the people and technical conversations are worth their time.\n\n - Connect community activity to the rest of the business: surface product insights, bring practitioners into our technical work, and create opportunities for developers to discover and adopt Sentry.\n\nLead at a Staff level\n\n - Set priorities across these areas, make thoughtful tradeoffs, and align partners around a clear plan.\n\n - Create reusable tools and approaches, mentor teammates, and help others carry successful work forward.\n\n\n\n\nYOU’LL LOVE THIS JOB IF YOU\n\n - Get energy from building something useful and putting it in developers’ hands.\n\n - Enjoy moving between writing code, explaining a technical idea, coordinating a launch, and hosting a room of developers.\n\n - Think beyond an individual post, demo, or event. You care about what developers learn, how each experience builds on the last, and whether they can apply it in their own work.\n\n - Have strong technical judgment and can change your mind when the evidence changes.\n\n - Care about both developer trust and business outcomes, and can explain how your work contributes to each.\n\n - Want to become a consistent, generous presence in San Francisco’s developer community.\n\n\n\n\nQUALIFICATIONS\n\n - Experience delivering software for professional developers, with the technical depth to build credible applications, integrations, and demos independently.\n\n - Hands-on experience shipping AI-powered applications or developer workflows, including evaluating their quality, reliability, and practical limitations.\n\n - A track record of leading ambiguous initiatives across teams, from defining the problem through execution and measurable results.\n\n - Experience turning technical work into repeatable developer adoption, launch, or enablement programs.\n\n - Evidence of building sustained technical communities or programs that bring developers together.\n\n - Strong writing, presentation, and facilitation skills. You can earn credibility with engineers and translate technical ideas for GTM partners.\n\n - Based in San Francisco or willing to relocate, with enthusiasm for regularly participating in and hosting local community gatherings.\n\n\n\n\nWHAT SUCCESS LOOKS LIKE\n\nDevelopers use the AI projects and guidance you ship. GTM teams independently use the technical assets and programs you establish. Your educational work connects discovery to understanding and practical application. SF developers return to the community you help build, contribute to it, and bring others. Insights from all three areas inform Sentry’s product and priorities.\n\n\n\n\n\nEQUAL OPPORTUNITY AT SENTRY\n\nSentry is committed to providing equal employment opportunities to its employees and candidates for employment regardless of race, color, ancestry, religion, sex, national origin, sexual orientation, age, citizenship, marital status, disability, gender identity, veteran status, or other legally-protected characteristic. This commitment includes the provision of reasonable accommodations to employees and candidates for employment with physical or mental disabilities who require such accommodations in order to (a) perform the essential functions of their jobs, or (b) seek employment with Sentry. We strive to build a diverse team, with an inclusive culture where every teammate can thrive. Sentry is an open-source company because we believe that everyone, everywhere, should have the ability and tools to make great software. Software should be accessible. That starts with making our industry accessible.\n\nIf you need assistance or an accommodation due to a disability, you may contact us at [email removido].\n\nWant to learn more about how Sentry handles applicant data? Get the details in our Applicant Privacy Policy https://sentry.io/careers/applicantprivacy/.",
+    "compensation": {
+      "compensationTierSummary": "$240K – $270K • Offers Equity",
+      "scrapeableCompensationSalarySummary": "$240K - $270K",
+      "compensationTiers": [
+        {
+          "id": "085e85cf-d509-4086-94a1-ce542c08ae42",
+          "tierSummary": "$240K – $270K • Offers Equity",
+          "title": null,
+          "additionalInformation": null,
+          "components": [
+            {
+              "id": "d3f60ac0-e54c-40ee-bfc6-813de151a6f8",
+              "summary": "$240K – $270K",
+              "compensationType": "Salary",
+              "interval": "1 YEAR",
+              "currencyCode": "USD",
+              "minValue": 240000,
+              "maxValue": 270000
+            },
+            {
+              "id": "fc88255e-0c6b-4ea5-b5d8-e2dd159479b6",
+              "summary": "Offers Equity",
+              "compensationType": "EquityPercentage",
+              "interval": "NONE",
+              "currencyCode": null,
+              "minValue": null,
+              "maxValue": null
+            }
+          ]
+        }
+      ],
+      "summaryComponents": [
+        {
+          "compensationType": "Salary",
+          "interval": "1 YEAR",
+          "currencyCode": "USD",
+          "minValue": 240000,
+          "maxValue": 270000
+        },
+        {
+          "compensationType": "EquityPercentage",
+          "interval": "NONE",
+          "currencyCode": null,
+          "minValue": null,
+          "maxValue": null
+        }
+      ]
+    }
+  }
+}

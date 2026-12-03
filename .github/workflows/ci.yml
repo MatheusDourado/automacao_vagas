@@ -1,0 +1,64 @@
+name: ci
+on:
+  pull_request:
+    branches: [dev, homol, prod]
+  # Sem push em dev: o check "ci" do push no mesmo SHA (macOS pulado) satisfaria o PR de promocao dev->homol.
+  push:
+    branches: [homol, prod]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  product-windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24.18.0 }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - run: pnpm evals
+  # macOS hospedado sofre falta de capacidade (job nao adquirido apos ~15 min); exigido so na promocao para homol/prod e sob demanda.
+  product-macos:
+    if: github.event_name == 'workflow_dispatch' || contains(fromJSON('["homol","prod"]'), github.base_ref || github.ref_name)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24.18.0 }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - run: pnpm evals
+  infra:
+    runs-on: windows-latest # supervisor usa Job Objects e junctions: Windows-only
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.14' }
+      - run: python -m pip install --disable-pip-version-check graphifyy==0.9.124
+      - run: python -m unittest discover -s tests -v
+  ci:
+    if: always()
+    needs: [product-windows, product-macos, infra]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Allowlist: job cancelado antes de pegar runner nao era barrado pela checagem por failure/cancelled. macOS pode ser skipped apenas pelo proprio if (PRs dev); cancelled continua falhando.
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+          # Na promocao (base homol/prod) macOS precisa ter rodado: skipped so vale para PRs em dev.
+          OK: ${{ needs.product-windows.result == 'success' && (needs.product-macos.result == 'success' || (needs.product-macos.result == 'skipped' && !contains(fromJSON('["homol","prod"]'), github.base_ref || github.ref_name))) && needs.infra.result == 'success' }}
+        run: |
+          echo "$NEEDS"
+          test "$OK" = true && echo ci PASS

@@ -1,0 +1,15 @@
+{
+  "name": "@careerops/ingest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@careerops/contracts": "workspace:*",
+    "@careerops/db": "workspace:*",
+    "@careerops/scoring": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  }
+}

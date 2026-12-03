@@ -1,0 +1,18 @@
+{
+  "acceptedSeniorities": ["pleno", "senior"],
+  "workModes": {
+    "remote": true,
+    "hybridLocations": ["Toronto"],
+    "onsiteLocations": ["Cidade Exemplo"]
+  },
+  "acceptedStacks": ["typescript"],
+  "blocklist": [],
+  "salaryFloor": {
+    "currency": "USD",
+    "period": "year",
+    "pj": { "remote": 320000, "hybrid": 340000, "onsite": 360000 },
+    "seniorMultiplier": 1.2,
+    "cltDivisor": 1.25
+  },
+  "maxAgeDays": 30
+}

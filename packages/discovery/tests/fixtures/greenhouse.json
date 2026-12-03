@@ -1,0 +1,20 @@
+{
+  "jobs": [
+    {
+      "id": 4001,
+      "title": "Backend Engineer",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4001",
+      "location": { "name": "Remote - Brazil" },
+      "content": "&lt;p&gt;Build APIs&lt;/p&gt;",
+      "first_published": "2026-11-01T10:00:00-04:00",
+      "updated_at": "2026-12-03T10:00:00-04:00"
+    },
+    {
+      "id": 4002,
+      "title": "",
+      "absolute_url": "https://boards.greenhouse.io/acme/jobs/4002",
+      "content": "x"
+    },
+    { "id": 4003, "title": "Data Engineer", "absolute_url": "not-a-url", "content": "y" }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "orca-careerops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=24.18.0 <25",
+    "pnpm": "12.8.1"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check package.json tsconfig.json biome.json vitest.config.ts packages scripts config evals/capture.ts evals/run.ts evals/cases.json evals/preferences.json",
+    "evals": "node evals/run.ts",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

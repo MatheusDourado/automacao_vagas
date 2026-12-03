@@ -1,0 +1,129 @@
+{
+  "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
+  "branch": "ci/promotion-macos-gate",
+  "target_ref": "working-tree",
+  "base_ref": "e2e3403bf139a3d231b3f9da58822cddb53100f9",
+  "confidence": "verified",
+  "sources": [
+    {
+      "path": ".gitignore",
+      "sha256": "19b7aaf93cb5d83222dc3328f84f2fea47402fc7d4cbe39a37dd2e1bfb27bfee"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "22b10b9e8501e96ba7f6a5be27f2eec1debc9fa0d13dbe29273804112536c181"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "200231cd797e58a076338cb561afd6e8b09a7f8afe466cbad75623165d92d898"
+    },
+    {
+      "path": "README.md",
+      "sha256": "27e076e57a061894a413c5e4d480f4bdbf4030d6be7aac7de80fe6d710ac7e23"
+    },
+    {
+      "path": "docs/RFC-001-v2.md",
+      "sha256": "4eaeb3c9c6ea62091e7de3d3198a6d3ac0742d94c642ea790b5201b2d8442ac4"
+    },
+    {
+      "path": "docs/acceptance/offline-foundation.md",
+      "sha256": "d963a331da098c74c740357944518dac60af2cb3d3b82b3db877e056ecc434d8"
+    },
+    {
+      "path": "docs/adr/0001-offline-foundation.md",
+      "sha256": "ecf16aaaca2c5373e59286a4dc31d5f12b7996ff1871b2fbd3a0ef5660012d9e"
+    },
+    {
+      "path": "docs/adr/0002-discovery-connectors.md",
+      "sha256": "71fd05b6c8f8310bb2661711b2f8e26fa4824302949bfdd1158b64b3b0ffecce"
+    },
+    {
+      "path": "docs/adr/0003-scoring-filters.md",
+      "sha256": "0e970f4b091d5ef575cadbc673260128dc8ef6225358f8d23e52a10cf517e69f"
+    },
+    {
+      "path": "docs/adr/0004-ingest-pipeline.md",
+      "sha256": "94968a515d3ad5fb91f8eb21b4acc61bef68478c7aebf10aeaa230fb51c4182a"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "85e11b0d2a827edcb6a3b9612f748836eed800550fd04d25fe3b26df77665941"
+    },
+    {
+      "path": "docs/bootstrap-report.md",
+      "sha256": "2ca1e3e2b02ddf351d6f8c32328e3e44c64b4c708e16899ede03b2f3f47317a7"
+    },
+    {
+      "path": "docs/engineering-standards.md",
+      "sha256": "86f9fbbd537cf157c1a01df576e35207799d4b966716bbfa556e2d3a3980d06a"
+    },
+    {
+      "path": "docs/knowledge/index.md",
+      "sha256": "1312e65631c4a01a91c60103731e8d9520492e087796a0b4cc254c8dc8c9adaa"
+    },
+    {
+      "path": "docs/knowledge/memory.json",
+      "sha256": "b37b7904c4f89eb14ae6ffc136e45a608e572d21112e20d083046fca93088ffe"
+    },
+    {
+      "path": "docs/knowledge/project.json",
+      "sha256": "47c1f506793f77ad155888df6b74bed8daeeb9c726cce2b4653d9874e207fa0b"
+    },
+    {
+      "path": "docs/product.md",
+      "sha256": "c84c134d09781fc4b47478487b1fbaa887953372a6183442bbf7d524ca91e308"
+    },
+    {
+      "path": "docs/runbooks/delivery.md",
+      "sha256": "48ff3e4657bf4351f2eb7eebbead1352033bd26dc704cbd80306e9039805872e"
+    },
+    {
+      "path": "docs/runbooks/development.md",
+      "sha256": "d3883aa878b70690d1f14e9ffe6ca0c63e3b1ec5bef5c4cd86555aa61949fca2"
+    },
+    {
+      "path": "docs/runbooks/macos-migration.md",
+      "sha256": "cfcb2e68332d2c32a0195abe9fee410ad6fe0dfcd3a20b1ebafd2c53ebeedbeb"
+    },
+    {
+      "path": "docs/sources.md",
+      "sha256": "38d2d097ddf456007d8b63d882ef52b5134ffed129cd3066f8f966e438a7b7fb"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-03-environment-ready.md",
+      "sha256": "4df61ac75d5d91d6e094333948c475067eadd01d6f112950365ed64534875cbc"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-03-offline-foundation.md",
+      "sha256": "763f382df365d40e903bce3ebfba092aef290762499867ff527079a82ad76a9a"
+    },
+    {
+      "path": "scripts/delivery_gate.py",
+      "sha256": "0cc6862e2fe75b0d7f7eab2eb6fea4be4cb74f5a6ebeb443e4cb8ec12d2607c5"
+    },
+    {
+      "path": "scripts/knowledge.py",
+      "sha256": "06bfa4192c32b81d6809823450c7d8e5353a54fe3765e433d5655c30f0411f12"
+    },
+    {
+      "path": "scripts/task_runner.py",
+      "sha256": "04134769ce6a41b78f05dcdb69807315deedabbd0156a51df783df6d8ea19edd"
+    },
+    {
+      "path": "tests/fixtures/command.py",
+      "sha256": "86224c6b265667d971bc403edd37860a26f6a078ebac20b28bfd7629753848e3"
+    },
+    {
+      "path": "tests/test_delivery_gate.py",
+      "sha256": "771042b1a969a04da1e002d7a754d1436520dc57baf2be9da8b8522eb2502d1e"
+    },
+    {
+      "path": "tests/test_knowledge.py",
+      "sha256": "69bfd3bf6aa4bb13546576d873e5ddce9ec27b072b3a2b130819af8614ca129c"
+    },
+    {
+      "path": "tests/test_task_runner.py",
+      "sha256": "aecdb48ca5e387f061e93849084a721d89bc7be859b5e40e08d6c2b17e89027a"
+    }
+  ]
+}
