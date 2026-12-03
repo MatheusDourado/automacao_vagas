@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/offline-foundation",
   "target_ref": "working-tree",
-  "base_ref": "16690e72dc61421ddb6acc25395803e850dc2a6c",
+  "base_ref": "7e33a8529c0870b0d7e0559d7e30f3ad23bd7435",
   "confidence": "verified",
   "sources": [
     {
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/runbooks/delivery.md",
-      "sha256": "a1e32a3872b1c20cda4c54c82725eb56c55f4500f52992ecb4d2bb9d6e3c846d"
+      "sha256": "2e00e5ec4938a925de0c9f34750ce9ce4344dbdbeea4c272f021c485381e75bc"
     },
     {
       "path": "docs/runbooks/development.md",
@@ -83,7 +83,7 @@
     },
     {
       "path": "scripts/delivery_gate.py",
-      "sha256": "8934f5ab29849136f5fccd7720fed08f75f1ec467413613980adc2939e4c5e06"
+      "sha256": "0cc6862e2fe75b0d7f7eab2eb6fea4be4cb74f5a6ebeb443e4cb8ec12d2607c5"
     },
     {
       "path": "scripts/knowledge.py",
@@ -99,7 +99,7 @@
     },
     {
       "path": "tests/test_delivery_gate.py",
-      "sha256": "9e26956c1014543a5a456b116c7498ac03b827b648bb4e5da047937a3fb5e7f6"
+      "sha256": "771042b1a969a04da1e002d7a754d1436520dc57baf2be9da8b8522eb2502d1e"
     },
     {
       "path": "tests/test_knowledge.py",
