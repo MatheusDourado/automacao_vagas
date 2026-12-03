@@ -34,6 +34,7 @@ Sem scraping autenticado, contorno de CAPTCHA/2FA, submissão automática sem co
 - Conectores e fontes de busca ficam sob responsabilidade da automação, respeitando os limites acima (sem scraping autenticado, fontes com termos checados).
 - Modalidade: remoto como prioridade; híbrido e presencial aceitos apenas nas localidades definidas no perfil privado; pisos por tipo de contrato, modalidade e senioridade ficam em `profile/`.
 - Piso salarial, conta de e-mail da automação e localidade ficam em `profile/preferences.json`, fora do Git (repositório público). A conta de e-mail já está autenticada no Orca.
+- Perfil mestre (`profile/master_profile.json`) em JSON, não YAML como no RFC 6.5 (sem dependência nova); `preferences` permanece separado em `profile/preferences.json`. Exemplo sintético em `config/master_profile.example.json`.
 - Telegram: bot ainda será cadastrado pelo usuário.
 
 ## Decisões ainda abertas

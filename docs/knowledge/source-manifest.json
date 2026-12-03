@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "chore/macos-bootstrap",
+  "branch": "ddac4177727ab5c6f5c05e51a10b52ecbb69fd50",
   "target_ref": "working-tree",
-  "base_ref": "ddd76aef9b274363e84b4f3d40e99535327bb2cf",
+  "base_ref": "ddac4177727ab5c6f5c05e51a10b52ecbb69fd50",
   "confidence": "verified",
   "sources": [
     {
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/knowledge/memory.json",
-      "sha256": "9a7ca999764171a9f5051e0e214045430f80490116c2c35120e992af90adb75f"
+      "sha256": "2e88cd0a5b61c5a9c0f993eaa05082ddb7dd053dc183a0547fe4f2357fe23896"
     },
     {
       "path": "docs/knowledge/project.json",
@@ -71,7 +71,7 @@
     },
     {
       "path": "docs/product.md",
-      "sha256": "c84c134d09781fc4b47478487b1fbaa887953372a6183442bbf7d524ca91e308"
+      "sha256": "fc24ca5628e406a3f2837fb9659ddc9d16c3b71afbbde54994ba8dedf9d1726b"
     },
     {
       "path": "docs/rfc-gap-analysis.md",
