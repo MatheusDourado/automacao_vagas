@@ -1,0 +1,32 @@
+{
+  "jobs": [
+    {
+      "title": "Staff Engineer",
+      "location": "Berlin",
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "descriptionPlain": "Lead things",
+      "descriptionHtml": "<p>Lead things</p>",
+      "jobUrl": "https://jobs.ashbyhq.com/acme/b-1",
+      "publishedAt": "2026-11-02T12:30:00.000+00:00"
+    },
+    {
+      "title": "Intern",
+      "location": "Lisbon",
+      "isRemote": false,
+      "workplaceType": "OnSite",
+      "descriptionPlain": "Learn",
+      "descriptionHtml": "<p>Learn</p>",
+      "jobUrl": "https://jobs.ashbyhq.com/acme/b-2",
+      "publishedAt": "2026-11-03T08:00:00.000+00:00"
+    },
+    {
+      "title": "Sem workplaceType",
+      "location": "Madrid",
+      "isRemote": true,
+      "descriptionPlain": "Hibrida ou remota",
+      "jobUrl": "https://jobs.ashbyhq.com/acme/b-3"
+    },
+    { "title": "No desc", "jobUrl": "https://jobs.ashbyhq.com/acme/b-4" }
+  ]
+}

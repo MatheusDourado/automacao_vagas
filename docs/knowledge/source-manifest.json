@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "docs/product-decisions",
+  "branch": "feat/discovery-connectors",
   "target_ref": "working-tree",
-  "base_ref": "a00986d2d72ddd6a622e38e50aea2f54369a7140",
+  "base_ref": "5ab5f1a9eba5104648eede1e351f720f1acf6609",
   "confidence": "verified",
   "sources": [
     {
@@ -34,6 +34,10 @@
       "sha256": "ecf16aaaca2c5373e59286a4dc31d5f12b7996ff1871b2fbd3a0ef5660012d9e"
     },
     {
+      "path": "docs/adr/0002-discovery-connectors.md",
+      "sha256": "7fe8664db53ff22a07ccb19388d629e48638a79ea827cad067276f58d6ff3d28"
+    },
+    {
       "path": "docs/adr/0003-scoring-filters.md",
       "sha256": "a803f58e2ebcf898e8ebbc7143e8a4eaa42097efc2d145c0c79c852220a2dff6"
     },
@@ -51,7 +55,7 @@
     },
     {
       "path": "docs/knowledge/index.md",
-      "sha256": "900d89fc15422231732e87b54ec9c8f88b8bd5b1562d1ba820ec695a289d24c6"
+      "sha256": "5ffae9c37cfd86d96adfdf7ca6b9fbe9b1efeae3318b5e3581eafc3c12337f03"
     },
     {
       "path": "docs/knowledge/memory.json",

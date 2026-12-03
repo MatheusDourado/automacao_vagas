@@ -1,0 +1,29 @@
+[
+  {
+    "id": "aaa-1",
+    "text": "Platform Engineer",
+    "hostedUrl": "https://jobs.lever.co/acme/aaa-1",
+    "descriptionPlain": "Run the platform",
+    "lists": [{ "text": "Requirements", "content": "<li>Go</li>" }],
+    "additionalPlain": "Benefits here",
+    "createdAt": 1764720000000,
+    "workplaceType": "hybrid",
+    "categories": { "location": "Sao Paulo", "team": "Infra" },
+    "salaryRange": { "currency": "BRL", "interval": "per-month-salary", "min": 1000, "max": 2000 }
+  },
+  {
+    "id": "aaa-2",
+    "text": "Designer",
+    "hostedUrl": "https://jobs.lever.co/acme/aaa-2",
+    "descriptionPlain": "Design things",
+    "workplaceType": "unspecified",
+    "categories": {},
+    "salaryRange": { "currency": "USD", "interval": "one-time", "min": 1, "max": 2 }
+  },
+  {
+    "id": "aaa-3",
+    "hostedUrl": "https://jobs.lever.co/acme/aaa-3",
+    "descriptionPlain": "no title"
+  },
+  "lixo"
+]
