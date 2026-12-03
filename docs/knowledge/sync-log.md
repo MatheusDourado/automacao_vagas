@@ -1,5 +1,11 @@
 # Auditoria KNOW-01
 
+## source-github-issues-2026-12-03
+
+- escopo: conector `github-issues` (boards da comunidade que publicam vagas como issues: frontendbr/vagas, backend-br/vagas, react-brasil/vagas); modalidade, senioridade e contrato lidos de labels, local da tag inicial do título, empresa só de "na X"/"@ X"; board `dono/repo` aceito em validateSources só para esse conector; limite anônimo de 60 req/h documentado.
+- delta: novos packages/discovery/src/github-issues.ts, tests/github-issues.test.ts, tests/fixtures/github-issues.json; alterados discovery index.ts, packages/ingest/src/run.ts, scripts/run_once.ts, scripts/smoke_sources.ts, config/sources.json, docs/sources.md, manifesto. Sem renomes ou deleções.
+- gates: pnpm verify 185 testes, task ef3128c03a7c4c7596495964a473e41a SUCCEEDED/0 (anterior 23049f4784f34ba793dd8fe7bb2c1810 falhou só por formatação Biome); install --frozen-lockfile d2ab2ce6ce2d4723830d8a986b7fd225; smoke ao vivo dos 3 boards task 6b0681fdb73847eb8d7c31b8b5a75d27: 0 erros, 0 rejeitadas, 0 sem fatos.
+
 ## source-remote-json-2026-12-03
 
 - escopo: conectores de agregadores 100% remotos com API JSON publica (himalayas, remoteok, workingnomads; board unico `all`); `getJson` passa a enviar User-Agent `careerops-bot (+https://github.com/MatheusDourado/automacao_vagas)` em todas as fontes; `assertAllBoard`; smoke aceita lista de conectores como argumentos. Himalayas pagina por cursor (max 3 paginas x 20); Remote OK ignora o aviso legal e mantem a URL original; salario so quando o periodo e explicito (Himalayas annual/monthly; Remote OK e Working Nomads sem fato).

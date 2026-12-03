@@ -5,6 +5,7 @@ export type {
   DiscoveryResult,
   RejectedItem,
 } from "./common.ts";
+export { fetchGithubIssues, GITHUB_ISSUES_SOURCE } from "./github-issues.ts";
 export { fetchGreenhouse, GREENHOUSE_SOURCE } from "./greenhouse.ts";
 export { fetchHimalayas, HIMALAYAS_SOURCE } from "./himalayas.ts";
 export { fetchLever, LEVER_SOURCE } from "./lever.ts";

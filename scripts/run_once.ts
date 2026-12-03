@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { openDatabase } from "../packages/db/src/index.ts";
 import {
   fetchAshby,
+  fetchGithubIssues,
   fetchGreenhouse,
   fetchHimalayas,
   fetchLever,
@@ -40,6 +41,7 @@ const fetchers = {
   himalayas: polite(fetchHimalayas),
   remoteok: polite(fetchRemoteOk),
   workingnomads: polite(fetchWorkingNomads),
+  "github-issues": polite(fetchGithubIssues),
 };
 
 const raw = readFileSync(new URL("../config/sources.json", import.meta.url), "utf8");

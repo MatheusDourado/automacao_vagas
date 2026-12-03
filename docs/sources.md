@@ -16,7 +16,8 @@ Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao v
 - Remote OK: `GET remoteok.com/api` (um JSON; o 1º elemento é o aviso legal e é ignorado). Termos no aviso: linkar de volta (com follow) para a URL no Remote OK e citar o Remote OK como fonte, senão suspendem o acesso; não usar a logo sem permissão. `job.url` é a URL original do Remote OK e o nome da fonte aparece em toda saída. Ferramenta pessoal, sem republicação. `salary_min/max` não declaram período (ex.: 960-1200 ao lado de 100000-125000), então o salário não vira fato. Tags entram na descrição ("Tags: ...") para a inferência de stack. robots.txt permite (`search=yes, ai-train=no, use=reference`): sem treino de modelos com esse conteúdo.
 - Working Nomads: `GET www.workingnomads.com/api/exposed_jobs/` (JSON único, todas as categorias; os filtros decidem). Sem termos ou robots restritivos encontrados (`/terms` retornou 404; robots sem Disallow); sem limite declarado. Sem id próprio: `externalId` é a URL `/job/go/<id>/`. Categoria e tags entram na descrição.
 - Agregadores (himalayas, remoteok, workingnomads): board único `all`; empresa vem de cada item; todas as vagas são remotas (`workMode` remote) e a restrição de região vai para `location`, nunca elimina no conector. User-Agent `careerops-bot (+https://github.com/MatheusDourado/automacao_vagas)` em todas as requisições.
-- Verificado em 03/12/2026: somente a documentação técnica pública das três APIs (autenticação e limites). Os Termos de Serviço de Greenhouse, Lever e Ashby e os termos de cada site de carreiras das empresas NÃO foram revisados; fazê-lo é pendência antes de uso contínuo. A documentação não declara termos específicos de uso para leitura; as chamadas são espaçadas (1 s) e com timeout. Reverificar se um provedor mudar a documentação.
+- GitHub Issues (`github-issues`): `GET api.github.com/repos/{dono}/{repo}/issues?state=open&per_page=100` (no máximo 2 páginas por execução), para boards da comunidade que publicam vagas como issues. Sem autenticação, o limite anônimo da REST API é de 60 requisições por hora por IP (3 boards x 1 página = 3 por execução); estourar o limite devolve HTTP 403/429 e a fonte é reportada como erro sem derrubar as demais. User-Agent `careerops-bot (+https://github.com/MatheusDourado/automacao_vagas)`. O `board` é `dono/repo` validado por regex (`^[\w.-]+/[\w.-]+$`).
+- Verificado em 03/12/2026: somente a documentação técnica pública das APIs de Greenhouse, Lever e Ashby (autenticação e limites) e da REST do GitHub (acesso sem autenticação a repositórios públicos, limite anônimo, exigência de User-Agent). Os Termos de Serviço de Greenhouse, Lever, Ashby e GitHub e os termos de cada site de carreiras das empresas NÃO foram revisados; fazê-lo é pendência antes de uso contínuo. A documentação não declara termos específicos de uso para leitura; as chamadas são espaçadas (1 s) e com timeout. Reverificar se um provedor mudar a documentação.
 - Contagem de vagas é do smoke de 03/12/2026 (todas aceitas, 0 rejeitadas, 0 sem fatos); varia no tempo e não indica vagas remotas no Brasil, que dependem dos filtros.
 
 ## Fontes
@@ -50,6 +51,27 @@ A data por empresa é a da leitura da documentação do provedor (campo `termsCh
 | Himalayas | himalayas | all | 60 (3 páginas) | 2026-12-03 |
 | Remote OK | remoteok | all | 100 | 2026-12-03 |
 | Working Nomads | workingnomads | all | 39 | 2026-12-03 |
+| frontendbr/vagas | github-issues | frontendbr/vagas | 8 | 2026-12-03 |
+| backend-br/vagas | github-issues | backend-br/vagas | 36 | 2026-12-03 |
+| react-brasil/vagas | github-issues | react-brasil/vagas | 7 | 2026-12-03 |
+
+## GitHub Issues: mapeamento
+
+Boards (smoke de 03/12/2026, todos com issues abertas e criadas em 2026): `frontendbr/vagas` (8), `backend-br/vagas` (36), `react-brasil/vagas` (7); 0 rejeitadas, 0 sem fatos. Pull requests, issues com label `Avisos` e issues de regras com título `[PT-BR]`/`[EN-US]` são ignoradas.
+
+| Campo | Origem |
+|---|---|
+| `externalId` e `url` | `html_url` (único entre boards; o número da issue repete entre repositórios) |
+| `title` | `title` |
+| `description` | `body` (markdown); se vazio, o título |
+| `postedAt` | `created_at` |
+| `company` | título terminando em `na Empresa` ou `@ Empresa` (até 4 palavras, iniciando em maiúscula); senão `company` da fonte; senão o board. Padrões como `- Empresa` são ambíguos e não são lidos |
+| `location` | primeira tag `[...]` do título, se não for modalidade nem lista (`A ou B`) |
+| `workMode` | labels `Remoto` = remote, `Híbrido` = hybrid, `Presencial` = onsite; sem label ou em conflito, `inferFacts` |
+| `seniority` | labels `Pleno` = pleno, `Sênior`/`Senior` = senior; `Júnior`, `Estágio` e `Especialista` não existem no enum e ficam sem valor; com `Pleno` e `Sênior` juntos, vale `inferFacts` sobre o título |
+| `contractType` | labels `CLT` = clt, `PJ` = pj; com os dois, fica sem valor |
+
+Labels são normalizados (sem emoji, acento ou caixa), por isso `👴 Senior` e `🏢 Remoto` do react-brasil equivalem a `Sênior` e `Remoto`.
 
 ## Evals e recaptura
 

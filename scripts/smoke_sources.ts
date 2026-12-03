@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import {
   fetchAshby,
+  fetchGithubIssues,
   fetchGreenhouse,
   fetchHimalayas,
   fetchLever,
@@ -19,6 +20,7 @@ const FETCHERS = {
   himalayas: fetchHimalayas,
   remoteok: fetchRemoteOk,
   workingnomads: fetchWorkingNomads,
+  "github-issues": fetchGithubIssues,
 } as const;
 
 const raw = readFileSync(new URL("../config/sources.json", import.meta.url), "utf8");

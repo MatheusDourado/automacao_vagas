@@ -30,7 +30,10 @@ export function validateSources(data: unknown, connectors: readonly string[]): S
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.termsCheckedAt as string)) {
       throw new Error(`#${i}: termsCheckedAt deve ser AAAA-MM-DD`);
     }
-    if (!/^[A-Za-z0-9_-]+$/.test(o.board as string)) throw new Error(`#${i}: board inválido`);
+    // "dono/repo" só para github-issues; demais conectores usam token simples
+    const boardPattern =
+      o.connector === "github-issues" ? /^[\w.-]+\/[\w.-]+$/ : /^[A-Za-z0-9_-]+$/;
+    if (!boardPattern.test(o.board as string)) throw new Error(`#${i}: board inválido`);
     const key = `${o.connector}/${o.board}`.toLowerCase();
     if (seen.has(key)) throw new Error(`#${i}: fonte duplicada ${key}`);
     seen.add(key);
