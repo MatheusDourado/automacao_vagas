@@ -54,11 +54,11 @@ describe("GitHub Issues", () => {
     // título "- Eloverde" é ambíguo: empresa cai no fallback
     expect(eloverde?.job.company).toBe("Board X");
     expect(eloverde?.facts).toMatchObject({ seniority: "pleno", workMode: "remote" });
-    // rótulos Pleno + Senior em conflito: vale o título; emoji nos rótulos é ignorado
-    expect(coodesh?.facts).toMatchObject({
-      seniority: "pleno",
+    // rótulos Pleno + Senior em conflito: fica sem senioridade, sem inferir do título; emoji ignorado
+    expect(coodesh?.facts).toEqual({
       workMode: "remote",
       contractType: "pj",
+      postedAt: "2026-10-30T18:32:24.000Z",
     });
   });
 
@@ -111,5 +111,64 @@ describe("GitHub Issues", () => {
   it("HTTP 403 (limite anônimo) lança erro", async () => {
     const { impl } = fakeFetch("{}", 403);
     await expect(fetchGithubIssues("a/b", { fetch: impl })).rejects.toThrow("HTTP 403");
+  });
+});
+
+const one = (title: string, labels: string[], body = "corpo") =>
+  JSON.stringify([
+    {
+      title,
+      html_url: "https://github.com/a/b/issues/9",
+      body,
+      labels: labels.map((name) => ({ name })),
+    },
+  ]);
+const run = async (title: string, labels: string[] = []) => {
+  const r = await fetchGithubIssues("a/b", {
+    fetch: fakeFetch(one(title, labels)).impl,
+    company: "Fallback",
+  });
+  expect(r.rejected).toEqual([]);
+  return r.accepted[0];
+};
+
+describe("GitHub Issues: empresa do título", () => {
+  it.each([
+    ["Dev Pleno na Área de Pagamentos @ Acme", "Acme"],
+    ["Dev na Plataforma X na Acme", "Acme"],
+    ["Dev na Área de Pagamentos", "Fallback"],
+    ["Dev Back-end - Acme", "Fallback"],
+    ["Dev na empresa de dados", "Fallback"],
+    ["Dev na Um Dois Três Quatro Cinco", "Fallback"],
+  ])("%s", async (title, company) => {
+    expect((await run(title))?.job.company).toBe(company);
+  });
+});
+
+describe("GitHub Issues: conflito de labels", () => {
+  it.each([
+    [["Pleno", "Sênior"], "Dev Pleno", "seniority"],
+    [["Remoto", "Híbrido"], "[Remoto] Dev", "workMode"],
+    [["CLT", "PJ"], "Dev CLT", "contractType"],
+  ])("%j deixa o fato sem valor", async (labels, title, field) => {
+    expect((await run(title, labels))?.facts).not.toHaveProperty(field);
+  });
+
+  it("sem label o inferFacts preenche; com label único ele vale", async () => {
+    expect((await run("[Remoto] Dev Sênior"))?.facts).toMatchObject({
+      seniority: "senior",
+      workMode: "remote",
+    });
+    expect((await run("[Remoto] Dev Sênior", ["Pleno", "Presencial"]))?.facts).toMatchObject({
+      seniority: "pleno",
+      workMode: "onsite",
+    });
+  });
+
+  it("Júnior e Estágio viram junior; Especialista é ignorado", async () => {
+    expect((await run("Dev", ["Júnior"]))?.facts.seniority).toBe("junior");
+    expect((await run("Dev", ["👦 Estágio"]))?.facts.seniority).toBe("junior");
+    expect((await run("Dev Sênior", ["Especialista"]))?.facts.seniority).toBe("senior");
+    expect((await run("Dev", ["Júnior", "Pleno"]))?.facts).not.toHaveProperty("seniority");
   });
 });

@@ -52,12 +52,12 @@ A data por empresa é a da leitura da documentação do provedor (campo `termsCh
 | Remote OK | remoteok | all | 100 | 2026-12-03 |
 | Working Nomads | workingnomads | all | 39 | 2026-12-03 |
 | frontendbr/vagas | github-issues | frontendbr/vagas | 8 | 2026-12-03 |
-| backend-br/vagas | github-issues | backend-br/vagas | 36 | 2026-12-03 |
+| backend-br/vagas | github-issues | backend-br/vagas | 30 | 2026-12-03 |
 | react-brasil/vagas | github-issues | react-brasil/vagas | 7 | 2026-12-03 |
 
 ## GitHub Issues: mapeamento
 
-Boards (smoke de 03/12/2026, todos com issues abertas e criadas em 2026): `frontendbr/vagas` (8), `backend-br/vagas` (36), `react-brasil/vagas` (7); 0 rejeitadas, 0 sem fatos. Pull requests, issues com label `Avisos` e issues de regras com título `[PT-BR]`/`[EN-US]` são ignoradas.
+Boards (smoke de 03/12/2026, todos com issues abertas e criadas em 2026): `frontendbr/vagas` (8), `backend-br/vagas` (30), `react-brasil/vagas` (7); 0 rejeitadas, 0 sem fatos. Pull requests, issues com label `Avisos` e issues de regras com título `[PT-BR]`/`[EN-US]` são ignoradas.
 
 | Campo | Origem |
 |---|---|
@@ -65,11 +65,13 @@ Boards (smoke de 03/12/2026, todos com issues abertas e criadas em 2026): `front
 | `title` | `title` |
 | `description` | `body` (markdown); se vazio, o título |
 | `postedAt` | `created_at` |
-| `company` | título terminando em `na Empresa` ou `@ Empresa` (até 4 palavras, iniciando em maiúscula); senão `company` da fonte; senão o board. Padrões como `- Empresa` são ambíguos e não são lidos |
+| `company` | título terminando em `na Empresa` ou `@ Empresa` (o ÚLTIMO `na`/`@` do título; até 4 palavras, iniciando em maiúscula e sem começar por Área/Time/Equipe/Empresa/Vaga/Projeto/Plataforma/Squad); senão `company` da fonte; senão o board. Padrões como `- Empresa` são ambíguos e não são lidos |
 | `location` | primeira tag `[...]` do título, se não for modalidade nem lista (`A ou B`) |
-| `workMode` | labels `Remoto` = remote, `Híbrido` = hybrid, `Presencial` = onsite; sem label ou em conflito, `inferFacts` |
-| `seniority` | labels `Pleno` = pleno, `Sênior`/`Senior` = senior; `Júnior`, `Estágio` e `Especialista` não existem no enum e ficam sem valor; com `Pleno` e `Sênior` juntos, vale `inferFacts` sobre o título |
-| `contractType` | labels `CLT` = clt, `PJ` = pj; com os dois, fica sem valor |
+| `workMode` | labels `Remoto` = remote, `Híbrido` = hybrid, `Presencial` = onsite |
+| `seniority` | labels `Pleno` = pleno, `Sênior`/`Senior` = senior, `Júnior` e `Estágio` = junior; `Especialista` é ignorado. `junior` não está em `acceptedSeniorities`, então elimina; a inferência por título (`heuristics.ts`) segue sem produzir junior |
+| `contractType` | labels `CLT` = clt, `PJ` = pj |
+
+Regra de labels: sem nenhum label do campo, `inferFacts` pode preencher (workMode e seniority); com labels em conflito (Pleno+Sênior, Remoto+Híbrido, CLT+PJ, Júnior+Pleno) o fato fica sem valor e NÃO é inferido do título.
 
 Labels são normalizados (sem emoji, acento ou caixa), por isso `👴 Senior` e `🏢 Remoto` do react-brasil equivalem a `Sênior` e `Remoto`.
 

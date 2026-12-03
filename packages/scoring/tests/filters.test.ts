@@ -36,6 +36,7 @@ describe("eliminatory filters", () => {
   });
 
   it("rejects seniority outside the list; unknown counts as absent", () => {
+    expect(codes({ seniority: "junior" })).toEqual(["seniority_not_accepted"]);
     expect(codes({ seniority: "staff" })).toEqual(["seniority_not_accepted"]);
     expect(codes({ seniority: "senior" })).toEqual([]);
     expect(codes({ seniority: "unknown" })).toEqual([]);

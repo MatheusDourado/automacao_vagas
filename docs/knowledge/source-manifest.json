@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/source-remote-json",
+  "branch": "feat/source-github-issues",
   "target_ref": "working-tree",
-  "base_ref": "538f9ed3c9d32b4a33cbbb7eaee76f64c095ab53",
+  "base_ref": "1f2b8a5f2950ec50c77acfb7563f6b27b86c197b",
   "confidence": "verified",
   "sources": [
     {
@@ -39,7 +39,7 @@
     },
     {
       "path": "docs/adr/0003-scoring-filters.md",
-      "sha256": "0e970f4b091d5ef575cadbc673260128dc8ef6225358f8d23e52a10cf517e69f"
+      "sha256": "57235acb048925c9c5937aa576dc4603a3e684e0cc93c6defbe7bc80744174b1"
     },
     {
       "path": "docs/adr/0004-ingest-pipeline.md",
@@ -87,7 +87,7 @@
     },
     {
       "path": "docs/sources.md",
-      "sha256": "5adb9c92f0a19c4c9a15f887af98148c55a5668f5c09ebbd2a36c22578e50a0b"
+      "sha256": "361f001ea4d8280bb252016cb6f0a32cfe6970e354b59ba9dad166dd815eb869"
     },
     {
       "path": "docs/superpowers/plans/2026-12-03-environment-ready.md",

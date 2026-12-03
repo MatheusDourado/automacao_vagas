@@ -81,7 +81,8 @@ export function evaluateFilters(
   if (
     f.seniority &&
     f.seniority !== "unknown" &&
-    !preferences.acceptedSeniorities.includes(f.seniority)
+    // junior só vem de label explícito e nunca é aceito (acceptedSeniorities não o lista)
+    (f.seniority === "junior" || !preferences.acceptedSeniorities.includes(f.seniority))
   ) {
     fail("seniority_not_accepted", f.seniority);
   }
