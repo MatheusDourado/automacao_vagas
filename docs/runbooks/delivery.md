@@ -12,7 +12,7 @@ Repositório público `MatheusDourado/automacao_vagas`, configurado em 03/12/202
 
 | Check | O que garante |
 |---|---|
-| `ci` | `pnpm verify` (lint, tipos, unitários, contratos, regressivos) em Windows e macOS; infraestrutura Python e `tests/` em Windows |
+| `ci` | `pnpm verify` (lint, tipos, unitários, contratos, regressivos) em Windows e macOS; infraestrutura Python e `tests/` em Windows. macOS roda só em PRs/pushes para homol e prod e via disparo manual (`workflow_dispatch`), por capacidade limitada do macOS arm64 hospedado; macOS cancelado continua reprovando `ci` |
 | `governance` | `scripts/delivery_gate.py`: título Conventional Commits, seções com conteúdo, revisão de IA no HEAD atual, ordem de promoção, nenhuma suíte `pending` para homol/prod |
 
 Rulesets também exigem PR, branch atualizada, threads resolvidas, histórico sem force-push e proíbem deleção. Aprovações exigidas = 0, porque conta única não aprova o próprio PR; a revisão de IA é exigida pelo `governance`.

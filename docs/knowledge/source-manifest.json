@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/offline-foundation",
+  "branch": "ci/macos-on-promotion",
   "target_ref": "working-tree",
-  "base_ref": "7e33a8529c0870b0d7e0559d7e30f3ad23bd7435",
+  "base_ref": "2fa5f53e4cc7a88868c6ea0d4461f85554a45533",
   "confidence": "verified",
   "sources": [
     {
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/runbooks/delivery.md",
-      "sha256": "2e00e5ec4938a925de0c9f34750ce9ce4344dbdbeea4c272f021c485381e75bc"
+      "sha256": "de2cb44f8671b0be446f77000e3fd2140bd1e830ca2a4554c75bd8d6b252728d"
     },
     {
       "path": "docs/runbooks/development.md",

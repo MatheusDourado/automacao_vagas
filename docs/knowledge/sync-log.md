@@ -1,5 +1,11 @@
 # Auditoria KNOW-01
 
+## macos-on-promotion-2026-12-03
+
+- escopo: macOS hospedado exigido só em PRs/pushes para homol e prod e via workflow_dispatch; evidência: anotação "job was not acquired by Runner ... capacity constraints" (check-run 144431478946), validada por revisão Opus.
+- delta: .github/workflows/ci.yml, docs/runbooks/delivery.md, manifesto. Sem renomes ou deleções.
+- local_sync: task 86d50a4715b14bfea858004a880f3f3c SUCCEEDED/0.
+
 ## github-delivery-2026-12-03
 
 - task_id: github-delivery-2026-12-03; escopo: repositório GitHub público, CI/CD dev/homol/prod e gates; assumido do Codex por handoff no mesmo checkout.
