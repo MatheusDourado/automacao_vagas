@@ -1,6 +1,7 @@
 import {
   type ApplicationStatus,
   applicationStatusSchema,
+  jobFactsSchema,
   rawJobSchema,
 } from "@careerops/contracts";
 import { eq } from "drizzle-orm";
@@ -13,15 +14,16 @@ const createSchema = z.strictObject({
   applicationId: idSchema,
   jobId: idSchema,
   job: rawJobSchema,
+  facts: jobFactsSchema.optional(),
   at: timestampSchema,
 });
 
 export function createApplication(db: CareerDatabase, input: z.input<typeof createSchema>) {
-  const { applicationId, jobId, job, at } = createSchema.parse(input);
+  const { applicationId, jobId, job, facts, at } = createSchema.parse(input);
   db.transaction(
     (tx) => {
       tx.insert(jobs)
-        .values({ id: jobId, ...job })
+        .values({ id: jobId, ...job, ...(facts && { facts }) })
         .run();
       tx.insert(applications)
         .values({

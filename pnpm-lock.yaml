@@ -210,6 +210,21 @@ importers:
         specifier: workspace:*
         version: link:../contracts
 
+  packages/ingest:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@careerops/db':
+        specifier: workspace:*
+        version: link:../db
+      '@careerops/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+
   packages/scoring:
     dependencies:
       '@careerops/contracts':
