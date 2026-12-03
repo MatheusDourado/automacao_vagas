@@ -29,7 +29,11 @@ describe("Greenhouse", () => {
           url: "https://boards.greenhouse.io/acme/jobs/4001",
           description: "&lt;p&gt;Build APIs&lt;/p&gt;",
         },
-        facts: { location: "Remote - Brazil", postedAt: "2026-11-01T14:00:00.000Z" },
+        facts: {
+          location: "Remote - Brazil",
+          workMode: "remote", // inferido do local
+          postedAt: "2026-11-01T14:00:00.000Z",
+        },
       },
     ]);
     expect(r.rejected.map((x) => x.index)).toEqual([1, 2]);
@@ -136,6 +140,7 @@ describe("Ashby", () => {
     expect(r.accepted.map((a) => a.job.externalId)).toEqual(["uuid-b-1", "uuid-b-2", "uuid-b-3"]);
     expect(r.accepted[0]?.facts).toEqual({
       location: "Berlin",
+      seniority: "staff", // inferido do título
       workMode: "remote",
       postedAt: "2026-11-02T12:30:00.000Z",
     });

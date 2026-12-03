@@ -18,10 +18,10 @@
 
 ## evals-filters-2026-12-03
 
-- escopo: suite `evals` real (triagem deterministica v0.1: conectores + filtros sobre 39 vagas publicas congeladas, rotulos manuais, preferencias sinteticas); job `evals` no ci.yml e no agregador `ci`; `evals: "ci"` em promotion-gates.json; docs (delivery.md, sources.md). Evals falham nos limites de fatos workMode/seniority: achado real (conectores nao extraem seniority; Greenhouse nao extrai workMode), rotulos nao ajustados.
-- delta: novos evals/ (capture.ts, run.ts, cases.json, preferences.json, fixtures/*.json); alterados .github/workflows/ci.yml, .github/promotion-gates.json, package.json, tsconfig.json, biome.json, docs/runbooks/delivery.md, docs/sources.md, AGENTS.md (suite pending: hoje nenhuma), memory.json (resumo e hash de environment.contract; resumo reverificado verdadeiro), manifesto. Secao "Suites pendentes" renomeada para "Suites de promocao". Sem deletions.
-- gates: pnpm verify, python -m unittest discover -s tests, pnpm evals (falha esperada, ver tasks).
-- tasks: install 5ae6d4ac128c418c9cf0753f957a5cc3; evals b9dd5cd8b2de4d2899e765e24cbae49d; verify 574128a729654427a5ec7da357d1bc46; testes 0ec7d03238dd41869dbe4b473bee513f.
+- escopo: suite `evals` real (triagem deterministica: conectores + filtros sobre 39 vagas publicas congeladas, rotulos manuais, preferencias sinteticas); job `evals` no ci.yml e no agregador `ci`; `evals: "ci"` em promotion-gates.json; docs. Rebase sobre dev com salary-floors e run-once: preferences.json no novo schema (pj, seniorMultiplier, cltDivisor, onsiteLocations); 2 casos relabelados so por mudanca de regra (sentry-7ed2b263, temporal-01e59346 ganham salary_below_floor), com note. Heuristicas deterministicas gerais em packages/discovery/src/heuristics.ts (seniority do titulo; workMode de local/titulo/descricao), usadas pelos 3 conectores so quando o campo estruturado nao existe.
+- delta: novos evals/ (capture.ts, run.ts, cases.json, preferences.json, fixtures/*.json), packages/discovery/src/heuristics.ts e tests/heuristics.test.ts; alterados conectores greenhouse/lever/ashby, discovery.test.ts, ci.yml, promotion-gates.json, package.json, tsconfig.json, biome.json, delivery.md, sources.md, AGENTS.md (suite pending: hoje nenhuma), memory.json (resumo e hash de environment.contract; resumo reverificado verdadeiro), manifesto. Sem deletions.
+- gates: pnpm verify 150 testes PASS; unittest; pnpm evals FAIL por 1 falsa eliminacao (quintoandar-44724880, "Senior Staff Engineer" rotulado ambiguo pela regra pega o maior nivel: staff); rotulos nao ajustados.
+- tasks: install 5ae6d4ac128c418c9cf0753f957a5cc3; evals antes das heuristicas b9dd5cd8b2de4d2899e765e24cbae49d; verify e32f0aa785e04fbd958276d98a11a62b; evals e3dd9a7a95fa45c5b148dc6924cbe3cd.
 
 ## governance-review-race-2026-12-03
 

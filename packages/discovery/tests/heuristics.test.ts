@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { inferSeniority, inferWorkMode } from "../src/heuristics.ts";
+
+describe("inferSeniority", () => {
+  const cases: Array<[string, string | undefined, string | undefined, string?]> = [
+    ["Senior Software Engineer", "senior", undefined],
+    ["Sênior Software Engineer", "senior", undefined],
+    ["Sr. Backend Developer", "senior", undefined],
+    ["Software Engineer III", "senior", undefined],
+    ["Software Engineer II", "pleno", undefined],
+    ["Software Engineer Pleno", "pleno", undefined],
+    ["Mid-level Software Engineer", "pleno", undefined],
+    ["Desenvolvedor Líder", "lead", undefined],
+    ["Tech Lead, Payments", "lead", undefined],
+    ["Staff Software Engineer", "staff", undefined],
+    ["Staff Product Manager", "staff", undefined],
+    ["Principal Engineer", "staff", undefined],
+    ["Senior Staff Engineer", "staff", undefined],
+    ["Senior / Staff Product Engineer", "staff", undefined],
+    // negatives
+    ["Junior Developer", undefined, undefined],
+    ["Júnior Analyst", undefined, undefined],
+    ["Software Engineer", undefined, undefined],
+    ["Engineering Manager", undefined, undefined],
+    ["Senior Engineering Manager", undefined, undefined],
+    ["Lead Generation Specialist", undefined, undefined],
+    ["Mid-Market Account Executive", undefined, undefined],
+    ["Seniority Coach", undefined, undefined],
+    ["Platform Engineer at Senior Living", undefined, "Senior Living"],
+    ["Associate Engineer", undefined, undefined],
+  ];
+  it.each(cases)("%s -> %s", (title, expected, company) => {
+    expect(inferSeniority(title, company)).toBe(expected);
+  });
+});
+
+describe("inferWorkMode", () => {
+  const cases: Array<
+    [string, { location?: string; title?: string; description?: string }, string | undefined]
+  > = [
+    ["location remote", { location: "Canada (Remote)" }, "remote"],
+    ["location PT remoto", { location: "Remoto" }, "remote"],
+    ["location anywhere", { location: "Anywhere" }, "remote"],
+    ["location on-site", { location: "Curitiba | On-site" }, "onsite"],
+    ["title hibrido", { title: "Engenheiro Sênior - híbrido Cidade" }, "hybrid"],
+    ["title presencial", { title: "Analista (presencial)" }, "onsite"],
+    ["description tag remote", { description: "texto &lt;p&gt;#LI-Remote&lt;/p&gt;" }, "remote"],
+    ["description remote-first", { description: "We are a remote-first company." }, "remote"],
+    [
+      "description PT hybrid model",
+      { description: "Modelo híbrido, duas vezes por semana" },
+      "hybrid",
+    ],
+    ["description in-office position", { description: "This is an in-office position." }, "onsite"],
+    [
+      "location beats description",
+      { location: "Lisbon (Hybrid)", description: "100% remote" },
+      "hybrid",
+    ],
+    // negatives and conflicts
+    ["Remote Sensing Engineer", { title: "Remote Sensing Engineer" }, undefined],
+    ["hybrid cloud title", { title: "Hybrid Cloud Architect" }, undefined],
+    ["hybrid cloud in description", { description: "We build hybrid cloud tooling." }, undefined],
+    [
+      "remote only as a Friday perk",
+      { description: "Office 4 days, remote work on Friday." },
+      undefined,
+    ],
+    [
+      "benefit mentions both",
+      { description: "Auxílio (apenas para contratos Híbridos ou Remotos)" },
+      undefined,
+    ],
+    ["conflict in location", { location: "Remote or On-site" }, undefined],
+    ["conflict in description", { description: "#LI-Remote ... #LI-Onsite" }, undefined],
+    ["nothing", { location: "São Paulo", title: "Engineer" }, undefined],
+  ];
+  it.each(cases)("%s", (_name, input, expected) => {
+    expect(inferWorkMode(input)).toBe(expected);
+  });
+});

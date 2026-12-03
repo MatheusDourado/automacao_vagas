@@ -12,6 +12,7 @@ import {
   str,
   toIso,
 } from "./common.ts";
+import { inferFacts } from "./heuristics.ts";
 
 export const LEVER_SOURCE = "lever";
 
@@ -48,22 +49,29 @@ export async function fetchLever(
   options: ConnectorOptions = {},
 ): Promise<DiscoveryResult> {
   const url = `https://api.lever.co/v0/postings/${assertId(company)}?mode=json`;
-  return collect(await getJson(url, options), (item) => ({
-    candidate: {
-      sourceId: LEVER_SOURCE,
-      externalId: item.id,
-      company: str(options.company) ?? company,
-      title: item.text,
-      url: item.hostedUrl,
-      description: describe(item),
-    },
-    facts: compact({
-      location: isRecord(item.categories)
-        ? joinLocations(item.categories.location, item.categories.allLocations)
-        : undefined,
-      workMode: parseWorkMode(item.workplaceType),
-      salaryMax: salaryMax(item.salaryRange),
-      postedAt: toIso(item.createdAt),
-    }),
-  }));
+  return collect(await getJson(url, options), (item) => {
+    const name = str(options.company) ?? company;
+    const description = describe(item);
+    const location = isRecord(item.categories)
+      ? joinLocations(item.categories.location, item.categories.allLocations)
+      : undefined;
+    const inferred = inferFacts({ title: str(item.text), company: name, location, description });
+    return {
+      candidate: {
+        sourceId: LEVER_SOURCE,
+        externalId: item.id,
+        company: name,
+        title: item.text,
+        url: item.hostedUrl,
+        description,
+      },
+      facts: compact({
+        seniority: inferred.seniority,
+        location,
+        workMode: parseWorkMode(item.workplaceType) ?? inferred.workMode,
+        salaryMax: salaryMax(item.salaryRange),
+        postedAt: toIso(item.createdAt),
+      }),
+    };
+  });
 }

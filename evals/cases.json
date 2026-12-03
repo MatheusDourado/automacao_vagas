@@ -179,9 +179,14 @@
       },
       "filter": {
         "pass": false,
-        "reasons": ["job_too_old", "seniority_not_accepted", "work_mode_not_accepted"]
+        "reasons": [
+          "job_too_old",
+          "salary_below_floor",
+          "seniority_not_accepted",
+          "work_mode_not_accepted"
+        ]
       },
-      "note": "Salario apenas no campo estruturado de compensacao."
+      "note": "Salario apenas no campo estruturado de compensacao. Relabel por mudanca de regra (salary-floors): piso por senioridade (seniorMultiplier) passa a eliminar por salario abaixo do piso."
     },
     {
       "id": "ashby-sentry-81f09568",
@@ -268,8 +273,9 @@
       },
       "filter": {
         "pass": false,
-        "reasons": ["seniority_not_accepted"]
-      }
+        "reasons": ["salary_below_floor", "seniority_not_accepted"]
+      },
+      "note": "Relabel por mudanca de regra (salary-floors): piso por senioridade (seniorMultiplier) passa a eliminar por salario abaixo do piso."
     },
     {
       "id": "greenhouse-c6bank-47146510",
