@@ -12,6 +12,7 @@ import {
   str,
   toIso,
 } from "./common.ts";
+import { inferFacts } from "./heuristics.ts";
 
 export const ASHBY_SOURCE = "ashby";
 
@@ -48,25 +49,30 @@ export async function fetchAshby(
   const body = await getJson(url, options);
   return collect(isRecord(body) ? body.jobs : undefined, (item) => {
     const jobUrl = str(item.jobUrl);
+    const name = str(options.company) ?? board;
+    const description = str(item.descriptionPlain) ?? str(item.descriptionHtml);
+    const location = joinLocations(
+      item.location,
+      Array.isArray(item.secondaryLocations)
+        ? item.secondaryLocations.map((l) => (isRecord(l) ? l.location : undefined))
+        : [],
+    );
+    const inferred = inferFacts({ title: str(item.title), company: name, location, description });
     return {
       candidate: {
         sourceId: ASHBY_SOURCE,
         // respostas reais trazem id (UUID); sem ele, cai no último segmento da jobUrl
         externalId: str(item.id) ?? jobUrl?.split(/[?#]/)[0]?.split("/").filter(Boolean).pop(),
-        company: str(options.company) ?? board,
+        company: name,
         title: item.title,
         url: jobUrl,
-        description: str(item.descriptionPlain) ?? str(item.descriptionHtml),
+        description,
       },
       // isRemote não decide o modo (também é true em híbridas)
       facts: compact({
-        location: joinLocations(
-          item.location,
-          Array.isArray(item.secondaryLocations)
-            ? item.secondaryLocations.map((l) => (isRecord(l) ? l.location : undefined))
-            : [],
-        ),
-        workMode: parseWorkMode(item.workplaceType),
+        seniority: inferred.seniority,
+        location,
+        workMode: parseWorkMode(item.workplaceType) ?? inferred.workMode,
         salaryMax: salaryMax(item.compensation),
         postedAt: toIso(item.publishedAt),
       }),

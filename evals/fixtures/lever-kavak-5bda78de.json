@@ -1,0 +1,43 @@
+{
+  "connector": "lever",
+  "board": "kavak",
+  "company": "Kavak",
+  "item": {
+    "additional": "",
+    "additionalPlain": "",
+    "categories": {
+      "commitment": "Full time",
+      "department": "Engineering",
+      "location": "Buenos Aires",
+      "team": "Tarjeta de Crédito",
+      "allLocations": [
+        "Buenos Aires"
+      ]
+    },
+    "createdAt": 1795472890284,
+    "descriptionPlain": "Sobre Kavak\nComo el primer unicornio mexicano, con presencia en varios países y un modelo de negocio AI-first, en Kavak estamos redefiniendo el mercado de autos usados y la experiencia de millones de usuarios en LatAm. Hemos sido una de las compañías mejor valoradas de la región y recientemente cerramos una ronda de inversión de USD $300M liderada por Andreessen Horowitz, una de las mayores inversiones que han hecho en Latinoamérica. Con este crecimiento, nos emociona sumar a más personas que nos ayuden a construir el próximo capítulo de nuestro producto, llevando al siguiente nivel nuestros esfuerzos de construir con inteligencia artificial.\nEstamos construyendo con IA en nuestra operación core; desde comercio conversacional, hasta marketing generativo, hasta sistemas que extraen insights de millones de interacciones. Somos un equipo que imagina lo imposible, lo construye y vive la disrupción, la proactividad y la ambición en un contexto de hipercrecimiento.\n \nSobre el Rol\nBuscamos 2 Senior Software Engineers para sumarse al equipo de Tarjeta de Crédito, un producto recién lanzado que hoy tiene bases sólidas y mucho por reinventar e innovar para llegar a nuevos volúmenes de clientes.\nParticiparás activamente en la creación, mantenimiento y evolución de los sistemas que habilitan la tarjeta de crédito de Kavak. Tu enfoque será estabilizar el funcionamiento de la tarjeta ante su lanzamiento a clientes y alinear constantemente con Producto para definir features a desarrollar. \nModalidad híbrida, con presencia en nuestras oficias de Ciudad de Buenos Aires una vez por semana \n",
+    "description": "<p><strong>Sobre Kavak</strong></p>\n<p>Como el primer unicornio mexicano, con presencia en varios países y un modelo de negocio AI-first, en Kavak estamos redefiniendo el mercado de autos usados y la experiencia de millones de usuarios en LatAm. Hemos sido una de las compañías mejor valoradas de la región y recientemente cerramos una ronda de inversión de USD $300M liderada por Andreessen Horowitz, una de las mayores inversiones que han hecho en Latinoamérica. Con este crecimiento, nos emociona sumar a más personas que nos ayuden a construir el próximo capítulo de nuestro producto, llevando al siguiente nivel nuestros esfuerzos de construir con inteligencia artificial.</p>\n<p>Estamos construyendo con IA en nuestra operación core; desde comercio conversacional, hasta marketing generativo, hasta sistemas que extraen insights de millones de interacciones. Somos un equipo que imagina lo imposible, lo construye y vive la disrupción, la proactividad y la ambición en un contexto de hipercrecimiento.</p>\n<p>&nbsp;</p>\n<p><strong>Sobre el Rol</strong></p>\n<p>Buscamos 2 Senior Software Engineers para sumarse al equipo de Tarjeta de Crédito, un producto recién lanzado que hoy tiene bases sólidas y mucho por reinventar e innovar para llegar a nuevos volúmenes de clientes.</p>\n<p>Participarás activamente en la creación, mantenimiento y evolución de los sistemas que habilitan la tarjeta de crédito de Kavak. Tu enfoque será estabilizar el funcionamiento de la tarjeta ante su lanzamiento a clientes y alinear constantemente con Producto para definir features a desarrollar.&nbsp;</p>\n<p>Modalidad híbrida, con presencia en nuestras oficias de Ciudad de Buenos Aires una vez por semana&nbsp;</p>",
+    "id": "5bda78de-1d63-418f-aa97-66ec9352dd20",
+    "lists": [
+      {
+        "text": "Responsabilidades",
+        "content": "\n<li>Diseñar, construir y evolucionar los sistemas que habilitan la tarjeta de crédito.</li>\n<li>Diseñar e iterar las herramientas operativas del producto.</li>\n<li>Mejorar y reinventar componentes del proyecto para escalar a nuevos volúmenes de clientes.</li>\n<li>Participar en reuniones con stakeholders de Producto y Negocio para traducir necesidades en soluciones técnicas.</li>\n<li>Colaborar con proveedores tecnológicos externos en integraciones y decisiones de arquitectura.</li>\n<li>Participar en la toma de decisiones técnicas y de producto del equipo.</li>\n<li>Velar por el correcto funcionamiento y escalabilidad del producto.</li>\n"
+      },
+      {
+        "text": "Requisitos",
+        "content": "<div>\n\n<li>6 años de experiencia como software engineer.</li>\n<li>Experiencia en fintech o productos financieros.</li>\n<li>Experiencia en Python ó Go.</li>\n<li>Fuerte mentalidad de producto.</li>\n\n<p><em>Plus</em></p>\n\n<li>Experiencia con tarjetas de crédito.</li>\n\n</div>"
+      },
+      {
+        "text": "Cualidades clave",
+        "content": "<div>\n\n<li>Pasión por lanzar productos y por la experiencia del cliente.</li>\n<li>Entusiasmo por construir un producto de este calibre dentro de Kavak.</li>\n<li>Resolutivo, autónomo y con capacidad para iterar rápido.</li>\n<li>Compromiso con las metas del equipo.</li>\n\n<p><strong>Kavak Talent Mindsets</strong></p>\n\n<li>\n<p><strong>Deliver Impact: </strong>Priorizás lo que genera resultados medibles y elevás el estándar usando tecnología y datos. Tenés un historial consistente de entregar resultados relevantes y medibles.</p>\n</li>\n<li>\n<p><strong>Engage Fast: </strong>Actuás ante problemas y oportunidades. Decidís a tiempo, avanzás en ciclos cortos y ajustás cuando es necesario sin comprometer los estándares.</p>\n</li>\n<li>\n<p><strong>Engage with Purpose:</strong> Actuás con ownership extremo, asumiendo total responsabilidad por los resultados que impactan tu trabajo y alineando tus decisiones con la visión y el propósito de Kavak.</p>\n</li>\n<li>\n<p><strong>Play to Win Together: </strong>Priorizás los resultados colectivos por encima del éxito individual.</p>\n</li>\n\n</div>"
+      },
+      {
+        "text": "Beneficios en Argentina",
+        "content": "<div>\n<p>Modalidad de contratación: relación de dependencia con salario en USD.</p>\n\n<li>Prepaga OSDE (grupo familiar)</li>\n<li>Salario en blanco</li>\n<li>13 sueldos anuales (incluye aguinaldo)</li>\n<li>Vacaciones: 20 días hábiles (a gozar según fecha de ingreso)</li>\n<li>Día de cumpleaños libre</li>\n<li>Descuento en la compra de un auto en Kavak.com</li>\n<li>Descuento en Wellhub (ex Gympass)</li>\n<li>Dos días libres por mudanza</li>\n<li>Licencia extendida por nacimiento y adopción según política vigente</li>\n<li>Descuento en Coderhouse y Digital House</li>\n<li>Descuento en posgrados, maestrías y educación ejecutiva en algunas de las universidades del país</li>\n<li>Pedido Ya Plus: ARS 140.000 mensuales depositados como saldo acumulable hasta por tres meses</li>\n<li>Bonda: plataforma con descuentos en diversas marcas como Montagne, Despegar, Starbucks, YPF Infinia, Quicksilver, Vans, Naldo, Motorola, Samsung, Burger, Puma, Cines 2x1, Coca-Cola, Cabrales, Luigi Bosca y Pharma Plus</li>\n<li>Unilever y Molinos: acceso a compras mayoristas con descuentos significativos a través de la web</li>\n\n</div>"
+      }
+    ],
+    "text": "Senior Software Engineer",
+    "workplaceType": "hybrid",
+    "hostedUrl": "https://jobs.lever.co/kavak/5bda78de-1d63-418f-aa97-66ec9352dd20"
+  }
+}

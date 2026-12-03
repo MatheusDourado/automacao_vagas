@@ -43,3 +43,7 @@ A data por empresa é a da leitura da documentação do provedor (campo `termsCh
 | Sentry | ashby | sentry | 39 | 2026-12-03 |
 | Temporal | ashby | temporal | 96 | 2026-12-03 |
 | Zapier | ashby | zapier | 8 | 2026-12-03 |
+
+## Evals e recaptura
+
+`pnpm evals` roda os conectores e filtros offline sobre `evals/fixtures/` (vagas reais capturadas uma vez em 03/12/2026; só campos lidos pelos conectores, e-mails removidos) e compara com `evals/cases.json`. Ver [runbook de entrega](runbooks/delivery.md#suítes-de-promoção). Para listar candidatas: `node evals/capture.ts` (rede, não roda em CI); para congelar novas: `node evals/capture.ts greenhouse/<board>/<id> lever/<empresa>/<id> ashby/<board>/<id>` e então rotular o caso em `cases.json` lendo o texto da vaga. Antes do commit, revisar manualmente cada fixture novo em busca de dados pessoais (nomes de recrutadores, e-mails, telefones, links pessoais); o scrub de `capture.ts` cobre e-mails e telefones por padrão, não substitui a revisão. Fixtures existentes são congelados: não recapturar para "consertar" um resultado.

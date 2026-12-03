@@ -1,0 +1,197 @@
+{
+  "connector": "ashby",
+  "board": "temporal",
+  "company": "Temporal",
+  "item": {
+    "id": "01e59346-2cf2-4123-8df1-c8a486eced72",
+    "title": "Staff Product Manager, Self-Hosted and Connected Temporal",
+    "location": "United States (Remote)",
+    "secondaryLocations": [
+      {
+        "location": "Vancouver, British Columbia",
+        "address": {
+          "postalAddress": {
+            "addressRegion": "British Columbia",
+            "addressCountry": "Canada",
+            "addressLocality": "Vancouver"
+          }
+        }
+      },
+      {
+        "location": "Toronto, Ontario",
+        "address": {
+          "postalAddress": {
+            "addressRegion": "Ontario",
+            "addressCountry": "Canada",
+            "addressLocality": "Toronto"
+          }
+        }
+      },
+      {
+        "location": "Ottawa, Ontario",
+        "address": {
+          "postalAddress": {
+            "addressRegion": "Ontario",
+            "addressCountry": "Canada",
+            "addressLocality": "Ottawa"
+          }
+        }
+      }
+    ],
+    "publishedAt": "2026-11-12T15:46:35.224+00:00",
+    "workplaceType": "Remote",
+    "jobUrl": "https://jobs.ashbyhq.com/temporal/01e59346-2cf2-4123-8df1-c8a486eced72",
+    "descriptionPlain": "ROLE SUMMARY\n\nTemporal is used by a lot of companies in a wide variety of contexts. Many use Temporal Cloud. Many others users don’t yet know about Temporal Cloud, believe self-hosting is cheaper, and/or just don’t yet see a need to move. Still others (often happily using Temporal Cloud at large scale) also operate environments where a managed service isn't an option today and may never be, like:\n\n - AI and application companies embedding Temporal inside software their own customers run in isolated, air-gapped environments, or offering a remote management BYOA posture\n\n - Large enterprises keeping operational control of critical systems in-house by policy\n\n - Companies operating in sovereign clouds and similar contexts where legal or organizational requirements make outside management difficult or impossible\n\nThis role owns understanding the world of Temporal usage outside Cloud, what the different contexts demand, and where Temporal should (and shouldn't) engage. That includes what we build, what we support, what we charge for, and what we leave alone. You'll shape which offerings we pursue and how they make money or contribute to the larger business. Then you'll take the ones we commit to through launch and adoption.\n\nOpen source Temporal is central to this. We’re investing heavily in OSS, from performance improvements to easier management to clearer guidance on compatibility and cost. When companies write their apps on Temporal, they’re making a huge bet on us, and that trust is sacred. A large part of this role is improving and shepherding how we keep making OSS better.\n\n\n\n\nWHAT YOU’LL DO\n\n - Map usage outside Temporal Cloud. Build the company's clearest picture of where Temporal runs outside Cloud and why. Separate structural constraints (air gaps, regulation, owning operational risk) from cost, inertia, and/or other factors. Turn that into segments and use cases leadership can make decisions with.\n\n - Decide what we pursue. Recommend which needs deserve new offerings, which Temporal Cloud should cover, and which we deliberately leave alone. Write the case, defend it, and revisit it when the evidence changes.\n\n - Define the line between open source and paid. Set clear guidelines for which improvements and support go into open source Temporal, and where paid offerings take over. Keep the open source experience strong, and make the line easy for users and internal teams to understand.\n\n - Define the business model. Work with leadership, Sales, and Finance on packaging, pricing, and how we sell offerings that run outside our infrastructure. Know what customers will pay for and what it costs us to support it.\n\n - Help Cloud win where it should. Work with other PMs so workloads that can run on Cloud move there more easily, with a clear value and TCO case.\n\n - Lead without authority. Align Engineering, Resident Architects, Dev Success, Security, and go-to-market teams, including when their incentives conflict.\n\n - Own outcomes. Define success in terms of adoption, revenue, and retention. Use the results to steer further investment.\n\n\n\n\nWHAT YOU’LL BRING\n\n - A track record of setting product strategy, not only executing it. You've spotted a new offering or market, made the case for it, and seen it through to revenue.\n\n - Experience with infrastructure or platform products that customers operate themselves: open source, on-prem, or hybrid.\n\n - Commercial judgment. You can connect a customer problem to willingness to pay, pricing, and the cost of delivering and supporting the product.\n\n - Technical depth in distributed systems and operations: Kubernetes, databases, replication, upgrades, and failure recovery. You can go deep with engineers and turn the tradeoffs into product decisions.\n\n - Comfort saying \"not this\" and backing it with evidence. You change course when the facts change.\n\n - Clear writing. You can turn messy evidence from customers and the field into a recommendation leaders can act on.\n\n\n\n\nNICE TO HAVES\n\n - Experience making money from open source or open-core products\n\n - Familiarity with air-gapped, regulated (FedRAMP, sovereign cloud), or bring-your-own-cloud environments\n\n - Experience selling to platform teams at large enterprises or AI companies\n\nTemporal Technologies is an Equal Opportunity Employer. Temporal Technologies does not discriminate on the basis of race, religion, color, sex, gender identity, sexual orientation, age, non-disqualifying physical or mental disability, national origin, veteran status, or any other basis covered by appropriate law. All employment is decided on the basis of qualifications, merit, and business need. We embrace and celebrate differences and diversity.\n\nTemporal is committed to providing access, equal opportunity, and reasonable accommodation for individuals with disabilities in employment, its services, programs, and activities. If you need to request a reasonable accommodation, please let your Recruiter know so we can assist.",
+    "compensation": {
+      "compensationTierSummary": "$160K – $262.5K • Offers Equity • Multiple Ranges",
+      "scrapeableCompensationSalarySummary": "$160,000 - $262,500",
+      "compensationTiers": [
+        {
+          "id": "ea0d544e-230f-4bed-a05c-7e6b5b86739f",
+          "tierSummary": "Salary $200,000 – $262,500 • Offers Equity",
+          "title": "US - Tier 1",
+          "additionalInformation": null,
+          "components": [
+            {
+              "id": "b3a1a74c-ca1b-4634-8cb1-4b94e3bd8a93",
+              "summary": "Offers Equity",
+              "compensationType": "EquityCashValue",
+              "interval": "1 YEAR",
+              "currencyCode": "USD",
+              "minValue": null,
+              "maxValue": null
+            },
+            {
+              "id": "fd26f738-e846-4492-becb-1afb65fa503f",
+              "summary": "Salary $200,000 – $262,500",
+              "compensationType": "Salary",
+              "interval": "1 YEAR",
+              "currencyCode": "USD",
+              "minValue": 200000,
+              "maxValue": 262500
+            }
+          ]
+        },
+        {
+          "id": "81882dce-3d84-4567-9111-db5768e1a42c",
+          "tierSummary": "Salary $180,000 – $236,250 • Offers Equity",
+          "title": "US - Tier 2",
+          "additionalInformation": null,
+          "components": [
+            {
+              "id": "05f87abf-49be-41c3-aaec-7245d005235f",
+              "summary": "Offers Equity",
+              "compensationType": "EquityCashValue",
+              "interval": "1 YEAR",
+              "currencyCode": "USD",
+              "minValue": null,
+              "maxValue": null
+            },
+            {
+              "id": "40eb3c6b-e9fc-40ab-a001-8c4f7f24eed0",
+              "summary": "Salary $180,000 – $236,250",
+              "compensationType": "Salary",
+              "interval": "1 YEAR",
+              "currencyCode": "USD",
+              "minValue": 180000,
+              "maxValue": 236250
+            }
+          ]
+        },
+        {
+          "id": "054a41a7-38ca-4f27-9a82-3c81f223af73",
+          "tierSummary": "Salary $160,000 – $210,000 • Offers Equity",
+          "title": "US - Tier 3",
+          "additionalInformation": null,
+          "components": [
+            {
+              "id": "8a252553-3f64-42a4-b687-0e0e09aa7a09",
+              "summary": "Offers Equity",
+              "compensationType": "EquityCashValue",
+              "interval": "1 YEAR",
+              "currencyCode": "USD",
+              "minValue": null,
+              "maxValue": null
+            },
+            {
+              "id": "60c5f111-8845-4957-92d2-2d89930689f1",
+              "summary": "Salary $160,000 – $210,000",
+              "compensationType": "Salary",
+              "interval": "1 YEAR",
+              "currencyCode": "USD",
+              "minValue": 160000,
+              "maxValue": 210000
+            }
+          ]
+        },
+        {
+          "id": "070421b7-075f-466a-bbb4-cba273692780",
+          "tierSummary": "Salary CA$208,000 – CA$273,000 • Offers Equity",
+          "title": "CAN - Tier 1",
+          "additionalInformation": null,
+          "components": [
+            {
+              "id": "a12254d7-b9f5-4f50-b2f7-55ef513b9860",
+              "summary": "Offers Equity",
+              "compensationType": "EquityCashValue",
+              "interval": "1 YEAR",
+              "currencyCode": "CAD",
+              "minValue": null,
+              "maxValue": null
+            },
+            {
+              "id": "59ad12e5-ca26-4490-901a-ba976d067aac",
+              "summary": "Salary CA$208,000 – CA$273,000",
+              "compensationType": "Salary",
+              "interval": "1 YEAR",
+              "currencyCode": "CAD",
+              "minValue": 208000,
+              "maxValue": 273000
+            }
+          ]
+        },
+        {
+          "id": "21a41ad1-d720-4b60-b706-4bc51a4a60fb",
+          "tierSummary": "Salary CA$187,000 – CA$246,000 • Offers Equity",
+          "title": "CAN - Tier 2",
+          "additionalInformation": null,
+          "components": [
+            {
+              "id": "8874b18e-41e3-476d-a04b-b353bd01e4b5",
+              "summary": "Offers Equity",
+              "compensationType": "EquityCashValue",
+              "interval": "1 YEAR",
+              "currencyCode": "CAD",
+              "minValue": null,
+              "maxValue": null
+            },
+            {
+              "id": "cc18b553-4b8c-4fca-a1fc-b79bd4f0f9b0",
+              "summary": "Salary CA$187,000 – CA$246,000",
+              "compensationType": "Salary",
+              "interval": "1 YEAR",
+              "currencyCode": "CAD",
+              "minValue": 187000,
+              "maxValue": 246000
+            }
+          ]
+        }
+      ],
+      "summaryComponents": [
+        {
+          "compensationType": "EquityCashValue",
+          "minValue": null,
+          "maxValue": null,
+          "interval": "1 YEAR"
+        },
+        {
+          "minValue": 160000,
+          "maxValue": 262500,
+          "currencyCode": "USD",
+          "interval": "1 YEAR",
+          "compensationType": "Salary"
+        }
+      ]
+    }
+  }
+}
