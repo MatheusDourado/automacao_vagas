@@ -2,7 +2,7 @@
 
 Backend: `local-document-map-v2` + memória factual versionada + grafo estrutural Graphify 0.9.124. Sem LLM, embeddings, captura de conversas, serviço residente ou upload de código.
 
-Escopo: projeto `orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8`, ambiente local, branch obtida do Git. Fontes canônicas prevalecem sobre os índices. Data de adoção: 03/12/2026; confiança: verified para os fatos testados.
+Escopo: projeto `orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8`, ambiente local. A memória factual é compartilhada por projeto (qualquer branch ou sessão nova); só o grafo local é por branch. Fontes canônicas prevalecem sobre os índices. Data de adoção: 03/12/2026; confiança: verified para os fatos testados.
 
 | Tema | Fonte |
 |---|---|
@@ -42,7 +42,7 @@ O sync escreve `source-manifest.json` com hashes das fontes permitidas e `.local
 graphify query supervisor --budget 600 --graph <caminho-do-graph.json>
 ```
 
-Começar pelo mapa e por uma consulta limitada, depois ler arquivos e trechos exatos. Não tratar resultados antigos como verdade: recall rejeita fonte com hash alterado e rejeita outra branch. Mudanças aceitas exigem verificar o fato antes de atualizar seu hash; nunca apenas recalcular hashes para ocultar uma decisão obsoleta.
+Começar pelo mapa e por uma consulta limitada, depois ler arquivos e trechos exatos. Não tratar resultados antigos como verdade: recall rejeita fonte com hash alterado (frescor por hash, não por branch) e memória de outro projeto. Mudanças aceitas exigem verificar o fato antes de atualizar seu hash; nunca apenas recalcular hashes para ocultar uma decisão obsoleta.
 
 ## KNOW-01
 

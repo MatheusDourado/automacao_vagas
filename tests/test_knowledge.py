@@ -47,25 +47,28 @@ class KnowledgeTests(unittest.TestCase):
             self.assertNotIn('PROJECT_A', (Path(result['input_dir']) / 'AGENTS.md').read_text())
             self.assertNotEqual(k.project_id(Path(a)), k.project_id(Path(b)))
 
-    def test_memory_freshness_and_branch_scope(self):
+    def test_memory_shared_across_branches_and_freshness(self):
         k = self.load()
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
             source = root / 'AGENTS.md'
             source.write_text('contract')
-            project, branch = k.scope(root)
+            project = k.project_id(root)
             memory = root / 'docs/knowledge/memory.json'
             memory.parent.mkdir(parents=True)
-            memory.write_text(json.dumps({'project_id': project, 'branch': branch, 'facts': [
+            memory.write_text(json.dumps({'project_id': project, 'facts': [
                 {'id': 'contract', 'source': 'AGENTS.md',
                  'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest()}]}))
             self.assertEqual(len(k.recall(root, 'contract')['facts']), 1)
+            subprocess.run(['git', '-C', str(root), 'symbolic-ref', 'HEAD', 'refs/heads/another'], check=True)
+            self.assertEqual(len(k.recall(root, 'contract')['facts']), 1)
+            memory.write_text(memory.read_text().replace(project, 'other:project'))
+            with self.assertRaisesRegex(ValueError, 'different project'):
+                k.recall(root, 'contract')
+            memory.write_text(memory.read_text().replace('other:project', project))
             source.write_text('changed')
             with self.assertRaisesRegex(ValueError, 'stale fact'):
-                k.recall(root, 'contract')
-            subprocess.run(['git', '-C', str(root), 'symbolic-ref', 'HEAD', 'refs/heads/another'], check=True)
-            with self.assertRaisesRegex(ValueError, 'scope differs'):
                 k.recall(root, 'contract')
 
     def test_directory_junction_cannot_index_private_content(self):

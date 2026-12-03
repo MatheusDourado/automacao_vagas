@@ -1,5 +1,11 @@
 # Auditoria KNOW-01
 
+## knowledge-shared-memory-2026-12-03
+
+- escopo: memória factual compartilhada por projeto (recall valida só project_id; frescor por hash); grafo segue por branch. Proveniência: decisão do usuário em 03/12/2026.
+- delta: scripts/knowledge.py, tests/test_knowledge.py, AGENTS.md, docs/knowledge/index.md, memory.json (sem campo branch; scope automacao_vagas/shared; hashes das 3 fatos conferidos, só environment.contract atualizado por edição do AGENTS.md, resumo reverificado verdadeiro), manifesto. Sem renomes ou deleções.
+- tasks: testes e1adb50cf3d446108557bba7e50fea49; sync b490d7777ff242e3bb4e0737717aa334.
+
 ## macos-on-promotion-2026-12-03
 
 - escopo: macOS hospedado exigido só em PRs/pushes para homol e prod e via workflow_dispatch; evidência: anotação "job was not acquired by Runner ... capacity constraints" (check-run 144431478946), validada por revisão Opus.

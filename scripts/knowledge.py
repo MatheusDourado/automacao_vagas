@@ -105,11 +105,12 @@ def sync(root, graph=True):
 
 
 def recall(root, term):
-    project, branch = scope(root)
+    project = project_id(root)
     p = root / 'docs/knowledge/memory.json'
     memory = json.loads(p.read_text(encoding='utf-8'))
-    if memory['project_id'] != project or memory['branch'] != branch:
-        raise ValueError('memory scope differs from current repository/branch')
+    # Shared across branches: only the project is scoped; per-fact hashes guard freshness.
+    if memory['project_id'] != project:
+        raise ValueError('memory belongs to a different project')
     matches = []
     for fact in memory['facts']:
         if term.casefold() not in json.dumps(fact, ensure_ascii=False).casefold():
@@ -121,7 +122,7 @@ def recall(root, term):
         if actual_hash != fact['source_sha256']:
             raise ValueError(f'stale fact: {fact["id"]}; verify source before updating memory')
         matches.append(fact)
-    return {'project_id': project, 'branch': branch, 'facts': matches}
+    return {'project_id': project, 'facts': matches}
 
 
 def main():
