@@ -20,7 +20,11 @@ it("keeps the job discovered and reports issues when evaluateFilters is invalid"
       acceptedSeniorities: ["senior"],
       workModes: {},
       acceptedStacks: ["TypeScript"],
-      salaryFloor: { amount: 1000, currency: "XXX", period: "month" },
+      salaryFloor: {
+        currency: "XXX",
+        period: "month",
+        pj: { remote: 1000, hybrid: 1000, onsite: 1000 },
+      },
     });
     const job = {
       sourceId: "s",

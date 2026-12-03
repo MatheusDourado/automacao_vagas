@@ -8,6 +8,13 @@
 - local_sync: task fc4310dfbd3c443a99fcdbf39a833902 SUCCEEDED/0; unittest 978fea16a80a446f84fc215e1a0e0184 SUCCEEDED/0 (17 testes). Recall contract OK.
 
 - revisão Opus: APROVADO com 4 ajustes aplicados (export duplicado, fileURLToPath no teste, flag sem valor falha, teste de withoutFacts); verify 2fc2936da0ac41d5a1702a0e42f71ec2, 94 testes.
+## salary-floors-2026-12-03
+
+- escopo: piso salarial por contrato (PJ/CLT), modalidade e senioridade; presencial aceito só em onsiteLocations; contractType opcional em jobFactsSchema.
+- delta: packages/contracts/src/job.ts, packages/scoring (src, tests), packages/profile/tests, packages/ingest/tests, config/preferences.example.json (sintético), docs/adr/0003-scoring-filters.md, docs/product.md; manifesto. Sem renomes ou deleções.
+- gates: pnpm verify 102 testes PASS, task 928d5ea55be74ea998e0f442169f0b6e SUCCEEDED/0 (1ª tentativa b56ee9a21bb048ef80297ba905d8f41a falhou: teste de ingest usava presencial sem local, corrigido); python unittest OK; sync e recall OK.
+
+- revisão Opus: REPROVADO (hashes sobre CRLF, razões 1,3 e cidade real no repo público, piso anual sem teste, migração não documentada); corrigido: arquivos em LF e hashes recalculados, exemplos 1,5/2 e "Cidade Presencial", teste de piso anual, nota de migração na ADR 0003. verify 52e8530a11c7429eaa2c052bbee424c6, 103 testes.
 ## governance-review-race-2026-12-03
 
 - escopo: governance-review aguarda até 2 min o run governance do HEAD antes de reexecutar; corrige corrida observada no PR #13 (review publicado segundos após o push falhou com "sem run governance").

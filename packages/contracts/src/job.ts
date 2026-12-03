@@ -18,6 +18,7 @@ export const jobFactsSchema = z.strictObject({
   seniority: z.enum(["pleno", "senior", "lead", "staff", "unknown"]).optional(),
   workMode: z.enum(["remote", "hybrid", "onsite"]).optional(),
   location: text.optional(),
+  contractType: z.enum(["clt", "pj", "unknown"]).optional(),
   mainStack: text.optional(),
   salaryMax: z
     .strictObject({

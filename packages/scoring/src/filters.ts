@@ -2,21 +2,25 @@ import { jobFactsSchema, rawJobSchema } from "@careerops/contracts";
 import { z } from "zod";
 
 const text = z.string().trim().min(1);
-const money = z.strictObject({
-  amount: z.number().positive(),
-  currency: text,
-  period: z.enum(["month", "year"]),
-});
+const positive = z.number().positive();
 
 export const preferencesSchema = z.strictObject({
   acceptedSeniorities: z.array(z.enum(["pleno", "senior", "lead", "staff"])).min(1),
   workModes: z.strictObject({
     remote: z.boolean().default(true),
     hybridLocations: z.array(text).default([]),
+    onsiteLocations: z.array(text).default([]),
   }),
   acceptedStacks: z.array(text).min(1),
   blocklist: z.array(text).default([]),
-  salaryFloor: money,
+  // Monthly-or-yearly floors for PJ + pleno; seniority and CLT derive from it.
+  salaryFloor: z.strictObject({
+    currency: text,
+    period: z.enum(["month", "year"]),
+    pj: z.strictObject({ remote: positive, hybrid: positive, onsite: positive }),
+    seniorMultiplier: z.number().min(1).default(1),
+    cltDivisor: z.number().min(1).default(1),
+  }),
   maxAgeDays: z.number().int().positive().default(30),
 });
 export type Preferences = z.infer<typeof preferencesSchema>;
@@ -41,12 +45,15 @@ export const normalize = (s: string): string =>
 
 // Annual amounts are divided by 12: deliberately lenient (never eliminates without proof).
 // Hourly pay is not representable in the contract.
-const monthly = (m: z.infer<typeof money>) => (m.period === "year" ? m.amount / 12 : m.amount);
+const monthly = (m: { amount: number; period: "month" | "year" }) =>
+  m.period === "year" ? m.amount / 12 : m.amount;
 
 /**
  * Missing-data policy: an absent fact (or seniority "unknown") never eliminates a job.
- * Likewise kept: hybrid without a known location and salary in another currency than
- * the floor (no conversion here), because no violation can be proven.
+ * Likewise kept: hybrid/onsite without a known location and salary in another currency
+ * than the floor (no conversion here), because no violation can be proven.
+ * Salary floor with unknown dimensions uses the lowest plausible one: any work mode ->
+ * min of the three; unknown contract -> CLT; unknown seniority -> pleno.
  * Bad job data returns status "invalid" instead of throwing; an invalid `now` throws.
  */
 export function evaluateFilters(
@@ -78,13 +85,15 @@ export function evaluateFilters(
   ) {
     fail("seniority_not_accepted", f.seniority);
   }
-  if (f.workMode === "onsite" || (f.workMode === "remote" && !preferences.workModes.remote)) {
+  if (f.workMode === "remote" && !preferences.workModes.remote) {
     fail("work_mode_not_accepted", f.workMode);
-  } else if (f.workMode === "hybrid" && f.location) {
+  } else if ((f.workMode === "hybrid" || f.workMode === "onsite") && f.location) {
     // ATS locations look like "City, ST, Country": match by containment.
     const loc = normalize(f.location);
-    if (!preferences.workModes.hybridLocations.some((l) => loc.includes(normalize(l)))) {
-      fail("work_mode_not_accepted", `hybrid in ${f.location}`);
+    const accepted =
+      preferences.workModes[f.workMode === "hybrid" ? "hybridLocations" : "onsiteLocations"];
+    if (!accepted.some((l) => loc.includes(normalize(l)))) {
+      fail("work_mode_not_accepted", `${f.workMode} in ${f.location}`);
     }
   }
   if (f.mainStack && !set(preferences.acceptedStacks).has(normalize(f.mainStack))) {
@@ -94,15 +103,19 @@ export function evaluateFilters(
     fail("company_blocklisted", job.data.company);
   }
   const floor = preferences.salaryFloor;
+  const base = f.workMode ? floor.pj[f.workMode] : Math.min(...Object.values(floor.pj));
+  const needed =
+    (monthly({ amount: base, period: floor.period }) *
+      (f.seniority && f.seniority !== "unknown" && f.seniority !== "pleno"
+        ? floor.seniorMultiplier
+        : 1)) /
+    (f.contractType === "pj" ? 1 : floor.cltDivisor);
   if (
     f.salaryMax &&
     normalize(f.salaryMax.currency) === normalize(floor.currency) &&
-    monthly(f.salaryMax) < monthly(floor)
+    monthly(f.salaryMax) < needed
   ) {
-    fail(
-      "salary_below_floor",
-      `${monthly(f.salaryMax)} < ${monthly(floor)} ${floor.currency}/month`,
-    );
+    fail("salary_below_floor", `${monthly(f.salaryMax)} < ${needed} ${floor.currency}/month`);
   }
   if (f.postedAt && now.getTime() - Date.parse(f.postedAt) > preferences.maxAgeDays * DAY_MS) {
     fail("job_too_old", f.postedAt);
