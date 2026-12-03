@@ -19,7 +19,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          id=$(gh run list --workflow governance.yml --event pull_request --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
+          # revisao publicada logo apos o push pode chegar antes do run governance ser criado
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            id=$(gh run list --workflow governance.yml --event pull_request --commit "$HEAD_SHA" --limit 1 --json databaseId --jq '.[0].databaseId')
+            [ -n "$id" ] && break; sleep 10
+          done
           test -n "$id" || { echo "::error::sem run governance para $HEAD_SHA"; exit 1; }
           gh run watch "$id" --exit-status >/dev/null 2>&1 || true
           gh run rerun "$id"
