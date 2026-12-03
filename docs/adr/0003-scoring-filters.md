@@ -10,7 +10,8 @@ Data: 03/12/2026. Status: adotado. Fonte: RFC-001 v2 (fluxo 3.1, passo 3: filtro
 - Senioridade segue o RFC: `pleno|senior|lead|staff|unknown`; `unknown` conta como ausente. `postedAt` é ISO 8601 com offset permitido.
 - Preferências validadas por `preferencesSchema` (`maxAgeDays` inteiro positivo, padrão 30). Valores reais ficam no perfil privado, fora do git; testes usam valores sintéticos.
 - Comparações de texto ignoram caixa, acentos e espaços repetidos. O local híbrido casa por contenção ("São Paulo, SP, Brazil" contém "Sao Paulo").
-- Modalidade: remoto aceito (configurável); híbrido só nos locais listados; presencial reprovado.
+- Modalidade: remoto aceito (configurável); híbrido só em `hybridLocations` e presencial só em `onsiteLocations` (mesma contenção); presencial sem local conhecido é mantido.
+- Piso salarial: tabela base PJ + pleno por modalidade (`pj.remote|hybrid|onsite`); senior/lead/staff = base × `seniorMultiplier`; CLT = piso PJ ÷ `cltDivisor`. `contractType` (`clt|pj|unknown`) é opcional nos fatos; conectores não o preenchem. Dimensão desconhecida usa o menor piso plausível: modalidade ausente = mínimo das três, contrato ausente/unknown = CLT, senioridade ausente/unknown = pleno. Os valores reais ficam só em `profile/`. Migração: o formato antigo (`salaryFloor.amount`) é recusado pelo schema estrito; o `profile/preferences.json` privado precisa ser reescrito na tabela `pj`.
 - Idade: reprovada apenas se maior que `maxAgeDays`; exatamente 30 dias passa. Salário igual ao piso passa.
 - Salário anual dividido por 12 é escolha deliberada e leniente: na dúvida não elimina. Pagamento por hora não é representável no contrato.
 

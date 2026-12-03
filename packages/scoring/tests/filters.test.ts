@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 import { evaluateFilters, preferencesSchema } from "../src/index.ts";
 
 const prefs = preferencesSchema.parse({
-  acceptedSeniorities: ["senior", "lead"],
-  workModes: { hybridLocations: ["Sao Paulo"] },
+  acceptedSeniorities: ["pleno", "senior", "lead"],
+  workModes: { hybridLocations: ["Sao Paulo"], onsiteLocations: ["Cidade Presencial"] },
   acceptedStacks: ["TypeScript", "Kotlin"],
   blocklist: ["Blocked Corp"],
-  salaryFloor: { amount: 1000, currency: "XXX", period: "month" },
+  salaryFloor: {
+    currency: "XXX",
+    period: "month",
+    pj: { remote: 1000, hybrid: 1200, onsite: 1500 },
+    seniorMultiplier: 1.5,
+    cltDivisor: 2,
+  },
 });
 const now = new Date("2026-06-30T00:00:00.000Z");
 const job = {
@@ -30,13 +36,20 @@ describe("eliminatory filters", () => {
   });
 
   it("rejects seniority outside the list; unknown counts as absent", () => {
-    expect(codes({ seniority: "pleno" })).toEqual(["seniority_not_accepted"]);
+    expect(codes({ seniority: "staff" })).toEqual(["seniority_not_accepted"]);
     expect(codes({ seniority: "senior" })).toEqual([]);
     expect(codes({ seniority: "unknown" })).toEqual([]);
   });
 
-  it("rejects onsite and remote when remote is disabled", () => {
-    expect(codes({ workMode: "onsite" })).toEqual(["work_mode_not_accepted"]);
+  it("accepts onsite only in listed locations; unknown location is kept", () => {
+    expect(codes({ workMode: "onsite", location: "Cidade Presencial, XX" })).toEqual([]);
+    expect(codes({ workMode: "onsite", location: "Elsewhere" })).toEqual([
+      "work_mode_not_accepted",
+    ]);
+    expect(codes({ workMode: "onsite" })).toEqual([]);
+  });
+
+  it("rejects remote when remote is disabled", () => {
     const noRemote = { ...prefs, workModes: { ...prefs.workModes, remote: false } };
     expect(evaluateFilters(job, { workMode: "remote" }, noRemote, now)).toMatchObject({
       pass: false,
@@ -63,6 +76,7 @@ describe("eliminatory filters", () => {
 
   it("compares max salary to the floor; equal passes; yearly is converted", () => {
     const sal = (amount: number, period = "month", currency = "XXX") => ({
+      contractType: "pj",
       salaryMax: { amount, currency, period },
     });
     expect(codes(sal(999))).toEqual(["salary_below_floor"]);
@@ -70,6 +84,67 @@ describe("eliminatory filters", () => {
     expect(codes(sal(11_999, "year"))).toEqual(["salary_below_floor"]);
     expect(codes(sal(12_000, "year"))).toEqual([]);
     expect(codes(sal(1, "month", "YYY"))).toEqual([]);
+  });
+
+  it.each([
+    ["pj pleno remote", { contractType: "pj", seniority: "pleno", workMode: "remote" }, 1000],
+    ["pj pleno hybrid", { contractType: "pj", seniority: "pleno", workMode: "hybrid" }, 1200],
+    ["pj pleno onsite", { contractType: "pj", seniority: "pleno", workMode: "onsite" }, 1500],
+    ["pj senior remote", { contractType: "pj", seniority: "senior", workMode: "remote" }, 1500],
+    [
+      "pj lead remote uses senior",
+      { contractType: "pj", seniority: "lead", workMode: "remote" },
+      1500,
+    ],
+    ["clt pleno remote", { contractType: "clt", seniority: "pleno", workMode: "remote" }, 500],
+    ["clt senior remote", { contractType: "clt", seniority: "senior", workMode: "remote" }, 750],
+    [
+      "unknown contract uses clt",
+      { contractType: "unknown", seniority: "pleno", workMode: "remote" },
+      500,
+    ],
+    ["absent contract uses clt", { seniority: "pleno", workMode: "hybrid" }, 600],
+    ["unknown workMode uses min", { contractType: "pj", seniority: "pleno" }, 1000],
+    [
+      "unknown seniority uses pleno",
+      { contractType: "pj", seniority: "unknown", workMode: "hybrid" },
+      1200,
+    ],
+  ])("salary floor: %s", (_name, facts, floor) => {
+    const base = { ...facts, location: "Cidade Presencial Sao Paulo" };
+    const sal = (amount: number) => ({
+      ...base,
+      salaryMax: { amount, currency: "XXX", period: "month" },
+    });
+    expect(codes(sal(floor))).toEqual([]);
+    expect(codes(sal(floor - 1))).toContain("salary_below_floor");
+  });
+
+  it("divides a yearly floor table by 12", () => {
+    const yearly = preferencesSchema.parse({
+      ...prefs,
+      salaryFloor: {
+        ...prefs.salaryFloor,
+        period: "year",
+        pj: { remote: 12_000, hybrid: 14_400, onsite: 18_000 },
+      },
+    });
+    const at = (amount: number, contractType: string) =>
+      evaluateFilters(
+        job,
+        {
+          contractType,
+          seniority: "pleno",
+          workMode: "remote",
+          salaryMax: { amount, currency: "XXX", period: "month" },
+        },
+        yearly,
+        now,
+      );
+    expect(at(1000, "pj")).toMatchObject({ pass: true });
+    expect(at(999, "pj")).toMatchObject({ pass: false });
+    expect(at(500, "clt")).toMatchObject({ pass: true });
+    expect(at(499, "clt")).toMatchObject({ pass: false });
   });
 
   it("rejects jobs older than 30 days; exactly 30 days passes; honors offsets", () => {
@@ -82,8 +157,9 @@ describe("eliminatory filters", () => {
   it("lists every failing rule", () => {
     const r = run(
       {
-        seniority: "pleno",
+        seniority: "staff",
         workMode: "onsite",
+        location: "Elsewhere",
         mainStack: "cobol",
         postedAt: "2026-01-01T00:00:00Z",
       },
@@ -93,8 +169,9 @@ describe("eliminatory filters", () => {
     expect(
       codes(
         {
-          seniority: "pleno",
+          seniority: "staff",
           workMode: "onsite",
+          location: "Elsewhere",
           mainStack: "cobol",
           postedAt: "2026-01-01T00:00:00Z",
         },

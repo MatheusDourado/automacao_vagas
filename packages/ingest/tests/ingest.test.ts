@@ -12,7 +12,11 @@ const prefs = preferencesSchema.parse({
   acceptedSeniorities: ["senior"],
   workModes: { hybridLocations: [] },
   acceptedStacks: ["TypeScript"],
-  salaryFloor: { amount: 1000, currency: "XXX", period: "month" },
+  salaryFloor: {
+    currency: "XXX",
+    period: "month",
+    pj: { remote: 1000, hybrid: 1000, onsite: 1000 },
+  },
 });
 const job = (externalId: string) => ({
   sourceId: "synthetic-ats",
@@ -23,7 +27,7 @@ const job = (externalId: string) => ({
   description: "Build things.",
 });
 const good = { seniority: "senior", workMode: "remote", mainStack: "TypeScript" } as const;
-const bad = { ...good, workMode: "onsite" } as const;
+const bad = { ...good, workMode: "onsite", location: "Elsewhere" } as const;
 
 let directory: string;
 let db: ReturnType<typeof openDatabase>;

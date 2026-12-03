@@ -13,9 +13,9 @@
     },
     {
       "id": "product.platform",
-      "summary": "ORCA CareerOps: nucleo offline contracts/db implementado no Windows; execucao e persistencia definitivas no Mac ainda nao testadas; nenhuma integracao externa; decisoes 03/12: automacao escolhe conectores/fontes, remoto prioritario e hibrido local, piso/e-mail/localidade so em profile/ privado, bot Telegram pendente",
+      "summary": "ORCA CareerOps: nucleo offline contracts/db implementado no Windows; execucao e persistencia definitivas no Mac ainda nao testadas; nenhuma integracao externa; decisoes 03/12: automacao escolhe conectores/fontes, remoto prioritario e hibrido/presencial so na localidade privada, pisos por contrato/modalidade/senioridade/e-mail/localidade so em profile/ privado, bot Telegram pendente",
       "source": "docs/product.md",
-      "source_sha256": "19383536e3adf66cc1746bdeb94fb427ed38b046bf6d89832a7d782542ba0f16",
+      "source_sha256": "c84c134d09781fc4b47478487b1fbaa887953372a6183442bbf7d524ca91e308",
       "scope": "automacao_vagas/shared",
       "date": "2026-12-03",
       "confidence": "verified",

@@ -37,7 +37,8 @@ describe("loadPreferences", () => {
   it("loads the synthetic example file", () => {
     const prefs = loadPreferences(examplePath);
     expect(prefs.acceptedStacks).toEqual(["typescript"]);
-    expect(prefs.salaryFloor.amount).toBe(1000);
+    expect(prefs.salaryFloor.pj.remote).toBe(1000);
+    expect(prefs.salaryFloor.cltDivisor).toBe(2);
     expect(prefs.maxAgeDays).toBe(30);
   });
 
@@ -70,11 +71,14 @@ describe("loadPreferences", () => {
 
   it("throws on a numeric violation and names the field", () => {
     const path = write(
-      JSON.stringify({ ...example, salaryFloor: { ...example.salaryFloor, amount: -987654 } }),
+      JSON.stringify({
+        ...example,
+        salaryFloor: { ...example.salaryFloor, pj: { ...example.salaryFloor.pj, remote: -987654 } },
+      }),
     );
     expect(() => loadPreferences(path)).toThrow();
     const message = messageOf(() => loadPreferences(path));
-    expect(message).toContain("salaryFloor.amount");
+    expect(message).toContain("salaryFloor.pj.remote");
     expect(message).not.toContain("987654");
   });
 

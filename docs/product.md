@@ -32,7 +32,7 @@ Sem scraping autenticado, contorno de CAPTCHA/2FA, submissão automática sem co
 ## Decisões do usuário — 03/12/2026
 
 - Conectores e fontes de busca ficam sob responsabilidade da automação, respeitando os limites acima (sem scraping autenticado, fontes com termos checados).
-- Modalidade: remoto como prioridade; híbrido aceito apenas na localidade definida no perfil privado.
+- Modalidade: remoto como prioridade; híbrido e presencial aceitos apenas nas localidades definidas no perfil privado; pisos por tipo de contrato, modalidade e senioridade ficam em `profile/`.
 - Piso salarial, conta de e-mail da automação e localidade ficam em `profile/preferences.json`, fora do Git (repositório público). A conta de e-mail já está autenticada no Orca.
 - Telegram: bot ainda será cadastrado pelo usuário.
 

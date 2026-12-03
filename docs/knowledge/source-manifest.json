@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/run-once",
+  "branch": "feat/salary-floors",
   "target_ref": "working-tree",
-  "base_ref": "6b33a747e9ceece3d29ecde48deaba7159663956",
+  "base_ref": "22c675252af434695902bd5922eba99ced59b924",
   "confidence": "verified",
   "sources": [
     {
@@ -39,7 +39,7 @@
     },
     {
       "path": "docs/adr/0003-scoring-filters.md",
-      "sha256": "a803f58e2ebcf898e8ebbc7143e8a4eaa42097efc2d145c0c79c852220a2dff6"
+      "sha256": "0e970f4b091d5ef575cadbc673260128dc8ef6225358f8d23e52a10cf517e69f"
     },
     {
       "path": "docs/adr/0004-ingest-pipeline.md",
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/knowledge/memory.json",
-      "sha256": "1569b57873da29022b96b84881d2235aff7c9d2bc5ec969bce6139a4eb248bd8"
+      "sha256": "25fa6fddbc4c1608a76cfe614cf60a0971e19f2b68dbd6f7d53f7878839b71f5"
     },
     {
       "path": "docs/knowledge/project.json",
@@ -71,7 +71,7 @@
     },
     {
       "path": "docs/product.md",
-      "sha256": "19383536e3adf66cc1746bdeb94fb427ed38b046bf6d89832a7d782542ba0f16"
+      "sha256": "c84c134d09781fc4b47478487b1fbaa887953372a6183442bbf7d524ca91e308"
     },
     {
       "path": "docs/runbooks/delivery.md",
@@ -87,7 +87,7 @@
     },
     {
       "path": "docs/sources.md",
-      "sha256": "589c16c95532ff0826b6700cec0e5b14951f241ac7077cac9e0e2330fd79919e"
+      "sha256": "0cde5ac4a463fd9b9adf888e0f321706233880df39980a1bf7124d33d5bb8e1f"
     },
     {
       "path": "docs/superpowers/plans/2026-12-03-environment-ready.md",
