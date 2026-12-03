@@ -19,6 +19,14 @@
 - delta: novos packages/scoring (package.json, src, tests), docs/adr/0003-scoring-filters.md, packages/contracts/tests/job-facts.test.ts; jobFactsSchema/JobFacts em packages/contracts/src/job.ts e index.ts; pnpm-lock.yaml; índice e source-manifest. Nenhum renome ou deleção.
 - gates: pnpm verify 58 testes PASS, task ad51dcd2ee8449d6b065801c5c1664e8 SUCCEEDED/0.
 - local_sync: tasks 4889ca5626c340e38932955bfd6563e5 e e5bd65a97b4f433bbce94830aa2d5135 (após editar índice) SUCCEEDED/0.
+## product-decisions-2026-12-03
+
+- escopo: registrar decisões de produto do usuário (03/12/2026) sem dados pessoais no repositório público.
+- provenance: mensagem do usuário com fontes/conectores sob responsabilidade da automação, prioridade remoto, híbrido local, conta de e-mail, piso salarial e bot Telegram pendente.
+- base_ref: HEAD no momento do sync (o script registra HEAD, não o merge-base); branch docs/product-decisions sobre dev 1bdd9a3.
+- delta: docs/product.md (seção de decisões; limites alinhados ao fluxo de entrega), memory.json (fato product.platform reverificado), manifesto. Sem renomes ou deleções.
+- privado: e-mail, piso e localidade só em profile/preferences.yaml (ignorado); git grep sem ocorrências versionadas.
+- review: Opus REPROVADO na 1ª rodada (sem entrada no sync-log, "abaixo" → "acima", condição "sob pedido"); corrigido.
 
 ## github-delivery-2026-12-03
 

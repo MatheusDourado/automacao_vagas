@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/scoring-filters",
+  "branch": "docs/product-decisions",
   "target_ref": "working-tree",
-  "base_ref": "6b3bff7d9a172503a4f08242b5dd9cd1bc7f33bc",
+  "base_ref": "a00986d2d72ddd6a622e38e50aea2f54369a7140",
   "confidence": "verified",
   "sources": [
     {
@@ -55,7 +55,7 @@
     },
     {
       "path": "docs/knowledge/memory.json",
-      "sha256": "87c6b2088534b7866fbdc4ef5861ef478075a838e9f98a42f466ee7bc1dc9cdb"
+      "sha256": "1b1347962b608918704721cd315cbd0ff08468543c5a14af8741f8e2f64e5cd0"
     },
     {
       "path": "docs/knowledge/project.json",
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/product.md",
-      "sha256": "f4376c761162447976763d8a82a64f3ab3725635d7dcf83125f5541bcf9891cf"
+      "sha256": "d7d528392953564860f46870d06c869e266b3545ac7963c7b1eac552d98e1cf4"
     },
     {
       "path": "docs/runbooks/delivery.md",
