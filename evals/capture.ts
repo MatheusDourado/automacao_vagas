@@ -49,6 +49,8 @@ const KEEP: Record<string, string[]> = {
   ],
 };
 const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
+// Telefones: internacional (+55 11 91234-5678, +1 (415) 555-0100) e BR nacional ((11) 91234-5678).
+const PHONE = /\+\d{1,3}[\s.-]?\(?\d{1,4}\)?(?:[\s.-]?\d{2,4}){2,4}|\(\d{2}\)\s?\d{4,5}-\d{4}/g;
 
 const sources = JSON.parse(
   readFileSync(new URL("../config/sources.json", import.meta.url), "utf8"),
@@ -57,7 +59,11 @@ const picks = process.argv.slice(2);
 const wanted = new Set(picks.map((p) => p.split("/").slice(0, 2).join("/")));
 
 const scrub = (v: unknown): unknown => {
-  if (typeof v === "string") return v.replace(EMAIL, "[email removido]").slice(0, MAX_TEXT);
+  if (typeof v === "string")
+    return v
+      .replace(EMAIL, "[email removido]")
+      .replace(PHONE, "[telefone removido]")
+      .slice(0, MAX_TEXT);
   if (Array.isArray(v)) return v.map(scrub);
   if (v && typeof v === "object") {
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, scrub(x)]));

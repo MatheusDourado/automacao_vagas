@@ -86,8 +86,11 @@ for (const c of cases) {
   }
   const codes = result.reasons.map((r) => r.code).sort();
   if (result.pass === c.filter.pass) decisionOk += 1;
-  else if (c.filter.pass) falseEliminations.push(`${c.id}: eliminada por ${codes.join(",")}`);
-  else missedEliminations.push(`${c.id}: esperado ${c.filter.reasons.join(",")}, passou`);
+  else if (!c.filter.pass)
+    missedEliminations.push(`${c.id}: esperado ${c.filter.reasons.join(",")}, passou`);
+  // Qualquer motivo produzido fora dos esperados e eliminacao sem prova, mesmo atras de outro motivo valido.
+  const extra = codes.filter((code) => !c.filter.reasons.includes(code));
+  if (extra.length > 0) falseEliminations.push(`${c.id}: motivo extra ${extra.join(",")}`);
   if (JSON.stringify(codes) === JSON.stringify([...c.filter.reasons].sort())) reasonsOk += 1;
 }
 

@@ -32,7 +32,7 @@ const SENIORITY_TOKENS: Array<[Seniority, RegExp]> = [
 const rank = (word: string) => SENIORITY_TOKENS.findIndex(([, re]) => re.test(word));
 const LEVEL = String.raw`pleno|mid[- ]?level|senior|sr\.?|lead|lider|staff|principal|iii|ii`;
 const RANGE = new RegExp(
-  String.raw`\b(${LEVEL})\s*(?:/|\||–|\bor\b|\bou\b|\bo\b)\s*(${LEVEL})(?![\w-])`,
+  String.raw`\b(${LEVEL})(?:\s*(?:/|\||–|\bor\b|\bou\b|\bo\b)\s*|\s+-\s+)(${LEVEL})(?![\w-])`,
   "g",
 );
 
@@ -64,27 +64,41 @@ const SHORT: Array<[WorkMode, RegExp]> = [
     "remote",
     /#li-remote|\b(remote(?!\s+(sensing|control|access|desktop|monitoring))|remoto|remota|anywhere)\b/,
   ],
-  ["hybrid", /#li-hybrid|\bh[iy]brid[oa]?\b(?!\s+(cloud|app|mobile))/],
-  ["onsite", /#li-onsite|\b(on[- ]?site|presencial|in[- ]office)\b/],
+  ["hybrid", /#li-hybrid|\bh[iy]brid[oa]?\b(?!\s+(cloud|app|mobile))|\bsemi[- ]?presencial/],
+  ["onsite", /#li-onsite|\b(on[- ]?site|in[- ]office)\b|(?<!semi[- ]?)\bpresencial/],
 ];
 // Phrases: the description also talks about benefits, culture and products ("hybrid cloud").
 const LONG: Array<[WorkMode, RegExp]> = [
   [
     "remote",
-    /#li-remote|\b(fully remote|100% remote|all-remote|remote-first|remote (position|role|job|company)|work remotely|working remotely|work from anywhere|totalmente remot[oa])\b/,
+    /#li-remote|\b(fully remote|100% remote|all-remote|remote-first|remote (position|role|job|company)|work from anywhere|totalmente remot[oa])\b/,
   ],
   [
     "hybrid",
-    /#li-hybrid|\b(hybrid (work|model|schedule|role|position|setup)|modelo h[iy]brido|modalidad h[iy]brida|modalidade h[iy]brida)\b/,
+    /#li-hybrid|\b(hybrid (work|model|schedule|role|position|setup)|modelo h[iy]brido|modalidad h[iy]brida|modalidade h[iy]brida|semi[- ]?presencial)\b/,
   ],
   [
     "onsite",
-    /#li-onsite|\b(on-?site (position|role|only)|in-office (position|role)|atuar de forma presencial|trabajo presencial)\b/,
+    /#li-onsite|\b(on-?site (position|role|only)|in-office (position|role)|atuar de forma presencial|trabajo presencial|(trabalho|regime|modelo) (\w+ ){0,2}(?<!semi[- ]?)presencial)\b/,
   ],
 ];
 
-const modes = (text: string, table: typeof SHORT): WorkMode[] =>
-  table.filter(([, re]) => re.test(text)).map(([mode]) => mode);
+const NEGATION = /\b(not|nao|no|sem|without|never|nunca)\b/;
+
+/** A phrase is negated when not/no/sem/... is inside it or within the three words before it. */
+function negated(text: string, start: number, phrase: string): boolean {
+  const before = text.slice(0, start).split(" ").slice(-4).join(" ");
+  return NEGATION.test(`${before} ${phrase}`);
+}
+
+const modes = (text: string, table: typeof SHORT, guard = false): WorkMode[] =>
+  table
+    .filter(([, re]) =>
+      [...text.matchAll(new RegExp(re.source, "g"))].some(
+        (m) => !guard || !negated(text, m.index, m[0]),
+      ),
+    )
+    .map(([mode]) => mode);
 
 /**
  * Work mode from location/title first; the description is only consulted when they say
@@ -97,7 +111,7 @@ export function inferWorkMode(input: {
 }): WorkMode | undefined {
   const strong = modes(fold(`${input.location ?? ""} | ${input.title ?? ""}`), SHORT);
   if (strong.length > 0) return strong.length === 1 ? strong[0] : undefined;
-  const weak = modes(fold(input.description ?? ""), LONG);
+  const weak = modes(fold(input.description ?? ""), LONG, true);
   return weak.length === 1 ? weak[0] : undefined;
 }
 

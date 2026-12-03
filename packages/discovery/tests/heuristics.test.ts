@@ -19,6 +19,8 @@ describe("inferSeniority", () => {
     // faixa de niveis: vale o menor (leitura permissiva)
     ["Senior / Staff Product Engineer", "senior", undefined],
     ["Senior or Staff Engineer", "senior", undefined],
+    ["Senior - Staff Engineer", "senior", undefined],
+    ["Senior-Staff Engineer", "staff", undefined], // sem espacos: adjacente, o maior
     ["Senior ou Staff Engineer", "senior", undefined],
     ["Engenheiro Pleno | Senior", "pleno", undefined],
     ["Software Engineer Senior – Staff", "senior", undefined],
@@ -67,7 +69,28 @@ describe("inferWorkMode", () => {
       { location: "Lisbon (Hybrid)", description: "100% remote" },
       "hybrid",
     ],
+    ["location semi-presencial", { location: "São Paulo (semi-presencial)" }, "hybrid"],
+    ["title semi presencial", { title: "Analista semipresencial" }, "hybrid"],
+    [
+      "description modelo semi-presencial",
+      { description: "Modelo semi-presencial, 3 dias." },
+      "hybrid",
+    ],
     // negatives and conflicts
+    ["negated remote position", { description: "This is not a remote position." }, undefined],
+    [
+      "negated remote-first",
+      { description: "We are no longer... not remote-first at all." },
+      undefined,
+    ],
+    ["negated presencial PT", { description: "O trabalho não é presencial." }, undefined],
+    ["negated onsite", { description: "This is not an on-site position." }, undefined],
+    ["sem modelo hibrido", { description: "Sem modelo híbrido nesta vaga." }, undefined],
+    [
+      "work remotely alone is no evidence",
+      { description: "You can work remotely when needed." },
+      undefined,
+    ],
     ["Remote Sensing Engineer", { title: "Remote Sensing Engineer" }, undefined],
     ["hybrid cloud title", { title: "Hybrid Cloud Architect" }, undefined],
     ["hybrid cloud in description", { description: "We build hybrid cloud tooling." }, undefined],
