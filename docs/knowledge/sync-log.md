@@ -13,6 +13,13 @@
 - delta: 4 docs (docs/bootstrap-report.md, docs/knowledge/index.md, docs/knowledge/sync-log.md, docs/runbooks/development.md) e docs/knowledge/source-manifest.json regenerado; nenhum renome ou deleção; memory.json sem fatos nessas fontes.
 - gates: tests Python task ef8f7966534e49f9bcb403725aa5f267 SUCCEEDED/0.
 - local_sync: task id do sync final registrado no relatório do commit; manifesto regenerado após esta entrada.
+## discovery-connectors-2026-12-03
+
+- task_id: discovery-connectors-2026-12-03; escopo: packages/discovery com conectores Greenhouse, Lever e Ashby, mapeando para RawJob e JobFacts; correções da revisão.
+- delta: novos packages/discovery (package.json, src, tests, fixtures) e docs/adr/0002-discovery-connectors.md; linha na tabela Produto do índice; pnpm-lock.yaml. Nenhum renome ou deleção.
+- gates: pnpm verify 67 testes PASS, task ab73c318149f415c879f9754e3e21efd SUCCEEDED/0.
+- local_sync: task dda40e7c57a04d1c90938f7ca2d26bb7 SUCCEEDED/0.
+
 ## scoring-filters-2026-12-03
 
 - task_id: scoring-filters-2026-12-03; escopo: pacote packages/scoring com filtros eliminatórios determinísticos (sem LLM), correções da revisão.

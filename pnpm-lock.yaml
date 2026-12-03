@@ -204,6 +204,12 @@ importers:
         specifier: 9.6.0
         version: 9.6.0
 
+  packages/discovery:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+
   packages/scoring:
     dependencies:
       '@careerops/contracts':
