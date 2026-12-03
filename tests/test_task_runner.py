@@ -1,4 +1,4 @@
-"""Behavior checks for the Windows command supervisor (BOOT-11)."""
+"""Behavior checks for the local command supervisor (BOOT-11)."""
 import json
 import os
 from pathlib import Path
@@ -57,10 +57,16 @@ class TaskRunnerTests(unittest.TestCase):
         result = self.finish(self.launch(source, timeout=2))
         self.assertEqual(result['state'], 'TIMED_OUT', result)
         child = int(Path(result['log']).read_text().strip())
-        import ctypes
-        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-        kernel.OpenProcess.restype = ctypes.c_void_p
-        handle = kernel.OpenProcess(0x1000, False, child)
+        if os.name != 'nt':
+            time.sleep(.2)
+            with self.assertRaises(ProcessLookupError, msg='grandchild survived timeout'):
+                os.kill(child, 0)
+            handle = None
+        else:
+            import ctypes
+            kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+            kernel.OpenProcess.restype = ctypes.c_void_p
+            handle = kernel.OpenProcess(0x1000, False, child)
         if handle:
             code = ctypes.c_ulong()
             kernel.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code))
@@ -87,14 +93,17 @@ class TaskRunnerTests(unittest.TestCase):
             if metadata.exists() and result['state'] == 'RUNNING':
                 break
             time.sleep(.1)
-        import ctypes
-        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-        kernel.OpenProcess.restype = ctypes.c_void_p
         supervisor = json.loads(metadata.read_text())
-        handle = kernel.OpenProcess(1, False, supervisor['pid'])
-        self.assertTrue(handle)
-        kernel.TerminateProcess(ctypes.c_void_p(handle), 99)
-        kernel.CloseHandle(ctypes.c_void_p(handle))
+        if os.name == 'nt':
+            import ctypes
+            kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+            kernel.OpenProcess.restype = ctypes.c_void_p
+            handle = kernel.OpenProcess(1, False, supervisor['pid'])
+            self.assertTrue(handle)
+            kernel.TerminateProcess(ctypes.c_void_p(handle), 99)
+            kernel.CloseHandle(ctypes.c_void_p(handle))
+        else:
+            os.kill(supervisor['pid'], 9)
         time.sleep(.2)
         self.assertEqual(self.call('status', task['id'])['state'], 'UNKNOWN')
 

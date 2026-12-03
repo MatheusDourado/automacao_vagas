@@ -1,25 +1,30 @@
-"""Detached Windows supervisor. Only commands started here are contained.
+"""Detached local supervisor. Only commands started here are contained.
 
-Uses Python's Windows process primitives and a kill-on-close Job Object, so a
-deadline or supervisor exit closes the entire task tree without targeting a PID
-that could have been reused. No global hooks or dependencies are installed.
+Windows: kill-on-close Job Object, so a deadline or supervisor exit closes the
+entire task tree without targeting a PID that could have been reused.
+POSIX (macOS): own session/process group, killed with SIGTERM then SIGKILL.
+No global hooks or dependencies are installed.
 """
 import argparse
 import ctypes
-from ctypes import wintypes as w
 from datetime import datetime, timezone
 import json
 import math
-import msvcrt
 import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
 import uuid
-import _winapi
+
+WINDOWS = os.name == 'nt'
+if WINDOWS:
+    from ctypes import wintypes as w
+    import msvcrt
+    import _winapi
 
 TERMINAL = {'SUCCEEDED', 'FAILED', 'TIMED_OUT', 'CANCELLED', 'UNKNOWN'}
 
@@ -59,68 +64,76 @@ def task_path(store, task_id):
     return path
 
 
-class BasicLimits(ctypes.Structure):
-    _fields_ = [('process_time', ctypes.c_longlong), ('job_time', ctypes.c_longlong),
-                ('flags', w.DWORD), ('min_working_set', ctypes.c_size_t),
-                ('max_working_set', ctypes.c_size_t), ('active_limit', w.DWORD),
-                ('affinity', ctypes.c_size_t), ('priority', w.DWORD), ('scheduling', w.DWORD)]
+if WINDOWS:
+    class BasicLimits(ctypes.Structure):
+        _fields_ = [('process_time', ctypes.c_longlong), ('job_time', ctypes.c_longlong),
+                    ('flags', w.DWORD), ('min_working_set', ctypes.c_size_t),
+                    ('max_working_set', ctypes.c_size_t), ('active_limit', w.DWORD),
+                    ('affinity', ctypes.c_size_t), ('priority', w.DWORD), ('scheduling', w.DWORD)]
 
 
-class IoCounters(ctypes.Structure):
-    _fields_ = [(name, ctypes.c_ulonglong) for name in
-                ('reads', 'writes', 'other', 'read_bytes', 'write_bytes', 'other_bytes')]
+    class IoCounters(ctypes.Structure):
+        _fields_ = [(name, ctypes.c_ulonglong) for name in
+                    ('reads', 'writes', 'other', 'read_bytes', 'write_bytes', 'other_bytes')]
 
 
-class ExtendedLimits(ctypes.Structure):
-    _fields_ = [('basic', BasicLimits), ('io', IoCounters),
-                ('process_memory', ctypes.c_size_t), ('job_memory', ctypes.c_size_t),
-                ('peak_process_memory', ctypes.c_size_t), ('peak_job_memory', ctypes.c_size_t)]
+    class ExtendedLimits(ctypes.Structure):
+        _fields_ = [('basic', BasicLimits), ('io', IoCounters),
+                    ('process_memory', ctypes.c_size_t), ('job_memory', ctypes.c_size_t),
+                    ('peak_process_memory', ctypes.c_size_t), ('peak_job_memory', ctypes.c_size_t)]
 
 
-def kernel_api():
-    api = ctypes.WinDLL('kernel32', use_last_error=True)
-    signatures = {
-        'CreateJobObjectW': ([ctypes.c_void_p, w.LPCWSTR], w.HANDLE),
-        'SetInformationJobObject': ([w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD], w.BOOL),
-        'AssignProcessToJobObject': ([w.HANDLE, w.HANDLE], w.BOOL),
-        'TerminateJobObject': ([w.HANDLE, w.UINT], w.BOOL),
-        'ResumeThread': ([w.HANDLE], w.DWORD),
-        'CloseHandle': ([w.HANDLE], w.BOOL),
-    }
-    for name, (args, result) in signatures.items():
-        getattr(api, name).argtypes = args
-        getattr(api, name).restype = result
-    return api
+    def kernel_api():
+        api = ctypes.WinDLL('kernel32', use_last_error=True)
+        signatures = {
+            'CreateJobObjectW': ([ctypes.c_void_p, w.LPCWSTR], w.HANDLE),
+            'SetInformationJobObject': ([w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD], w.BOOL),
+            'AssignProcessToJobObject': ([w.HANDLE, w.HANDLE], w.BOOL),
+            'TerminateJobObject': ([w.HANDLE, w.UINT], w.BOOL),
+            'ResumeThread': ([w.HANDLE], w.DWORD),
+            'CloseHandle': ([w.HANDLE], w.BOOL),
+        }
+        for name, (args, result) in signatures.items():
+            getattr(api, name).argtypes = args
+            getattr(api, name).restype = result
+        return api
 
 
-def checked(result):
-    if not result:
-        raise ctypes.WinError(ctypes.get_last_error())
-    return result
+    def checked(result):
+        if not result:
+            raise ctypes.WinError(ctypes.get_last_error())
+        return result
 
 
-def process_identity(pid):
-    api = kernel_api()
-    api.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
-    api.OpenProcess.restype = w.HANDLE
-    api.GetProcessTimes.argtypes = [w.HANDLE, *([ctypes.POINTER(w.FILETIME)] * 4)]
-    api.GetExitCodeProcess.argtypes = [w.HANDLE, ctypes.POINTER(w.DWORD)]
-    handle = api.OpenProcess(0x1000, False, pid)
-    if not handle:
-        return None
-    try:
-        times = [w.FILETIME() for _ in range(4)]
-        code = w.DWORD()
-        if not api.GetProcessTimes(handle, *[ctypes.byref(t) for t in times]):
+    def process_identity(pid):
+        api = kernel_api()
+        api.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+        api.OpenProcess.restype = w.HANDLE
+        api.GetProcessTimes.argtypes = [w.HANDLE, *([ctypes.POINTER(w.FILETIME)] * 4)]
+        api.GetExitCodeProcess.argtypes = [w.HANDLE, ctypes.POINTER(w.DWORD)]
+        handle = api.OpenProcess(0x1000, False, pid)
+        if not handle:
             return None
-        if not api.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value != 259:
-            return None
-        return (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
-    finally:
-        api.CloseHandle(handle)
+        try:
+            times = [w.FILETIME() for _ in range(4)]
+            code = w.DWORD()
+            if not api.GetProcessTimes(handle, *[ctypes.byref(t) for t in times]):
+                return None
+            if not api.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value != 259:
+                return None
+            return (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
+        finally:
+            api.CloseHandle(handle)
+
+else:
+    def process_identity(pid):
+        # Start time identifies the process; a zombie or reused PID no longer matches.
+        ps = lambda field: subprocess.run(['ps', '-o', field + '=', '-p', str(pid)],
+                                          capture_output=True, text=True).stdout.strip()
+        return None if ps('stat').startswith('Z') else ps('lstart') or None
 
 
-def supervise(folder):
+def supervise_windows(folder):
     request = read_json(folder / 'request.json')
     state = read_json(folder / 'status.json')
     api = kernel_api()
@@ -196,6 +209,67 @@ def supervise(folder):
         write_json(folder / 'status.json', state)
 
 
+def kill_group(pgid, sig):
+    try:
+        os.killpg(pgid, sig)
+    except ProcessLookupError:
+        pass
+
+
+def supervise_posix(folder):
+    request = read_json(folder / 'request.json')
+    state = read_json(folder / 'status.json')
+    process = None
+    try:
+        if (folder / 'cancel').exists():
+            state.update(state='CANCELLED', exit_code=None)
+            return
+        with (folder / 'output.log').open('wb', buffering=0) as output, open(os.devnull, 'rb') as stdin:
+            process = subprocess.Popen(request['argv'], cwd=request['cwd'], stdin=stdin, stdout=output,
+                                       stderr=subprocess.STDOUT, start_new_session=True)
+            deadline = time.monotonic() + request['timeout']
+            state.update(state='RUNNING', pid=process.pid, supervisor_pid=os.getpid(), started_at=now())
+            write_json(folder / 'status.json', state)
+            last_size = -1
+            while True:
+                size = (folder / 'output.log').stat().st_size
+                if size != last_size:
+                    state['last_progress_at'] = now()
+                    state['log_bytes'] = size
+                    last_size = size
+                    write_json(folder / 'status.json', state)
+                try:
+                    code = process.wait(.1)
+                    state.update(state='SUCCEEDED' if code == 0 else 'FAILED', exit_code=code)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+                if (folder / 'cancel').exists() or time.monotonic() >= deadline:
+                    cancelled = (folder / 'cancel').exists()
+                    kill_group(process.pid, signal.SIGTERM)
+                    try:
+                        process.wait(2)
+                    except subprocess.TimeoutExpired:
+                        pass
+                    kill_group(process.pid, signal.SIGKILL)
+                    state.update(state='CANCELLED' if cancelled else 'TIMED_OUT', exit_code=process.wait())
+                    break
+    except Exception as exc:
+        state.update(state='FAILED', exit_code=None, error=str(exc))
+    finally:
+        if process:
+            kill_group(process.pid, signal.SIGKILL)  # Also kills descendants left by a completed root.
+        log = folder / 'output.log'
+        final_bytes = log.stat().st_size if log.exists() else 0
+        if final_bytes != state.get('log_bytes', 0):
+            state['last_progress_at'] = now()
+        state.update(ended_at=now(), log_bytes=final_bytes)
+        write_json(folder / 'status.json', state)
+
+
+supervise = supervise_windows if WINDOWS else supervise_posix
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--store', type=Path, default=Path.cwd() / '.local/tasks')
@@ -218,10 +292,12 @@ def main():
                  'last_progress_at': now(), 'log': str(folder / 'output.log'), 'exit_code': None}
         write_json(folder / 'request.json', {'argv': argv, 'cwd': str(Path.cwd()), 'timeout': args.timeout})
         write_json(folder / 'status.json', state)
+        detach = ({'creationflags': subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP}
+                  if WINDOWS else {'start_new_session': True})
         with (folder / 'supervisor.log').open('wb') as log:
             supervisor = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '--store', str(store),
                                           '_supervise', task_id], stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                                          close_fds=True, creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
+                                          close_fds=True, **detach)
             write_json(folder / 'supervisor.json', {'pid': supervisor.pid,
                                                    'created': process_identity(supervisor.pid)})
         print(json.dumps(state))

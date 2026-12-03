@@ -24,7 +24,7 @@ python scripts/task_runner.py status <id>
 python scripts/task_runner.py cancel <id>
 ```
 
-`start` retorna imediatamente. Supervisor independente aplica prazo; o shell/agente não precisa manter uma chamada bloqueada. Job Object Windows contém comando e descendentes, sem escapar antes da associação. O log, timestamps, PID, bytes e exit code ficam em `.local/tasks/<id>/`. Consultar status e log em intervalos proporcionais; para trabalho longo, a cada 30 s. Comandos rápidos: 60 s; testes: 300 s; instalações/builds: 1.200 s ajustáveis.
+`start` retorna imediatamente. Supervisor independente aplica prazo; o shell/agente não precisa manter uma chamada bloqueada. Job Object Windows (macOS: grupo de processos próprio, SIGTERM e depois SIGKILL) contém comando e descendentes. No macOS use `python3` no lugar de `python`. O log, timestamps, PID, bytes e exit code ficam em `.local/tasks/<id>/`. Consultar status e log em intervalos proporcionais; para trabalho longo, a cada 30 s. Comandos rápidos: 60 s; testes: 300 s; instalações/builds: 1.200 s ajustáveis.
 
 Estados finais: SUCCEEDED, FAILED, TIMED_OUT, CANCELLED ou UNKNOWN. O status compara a criação do processo supervisor e seu PID. Se ele desaparecer, UNKNOWN informa que o resultado é desconhecido; o Job Object fecha a árvore. Cancelamento e timeout usam término forçado do Job Object: comandos devem ser retomáveis e artefatos devem ser inspecionados antes de repetir. Nunca repetir automaticamente migração, pagamento, deploy ou operação não idempotente.
 

@@ -39,7 +39,11 @@ jobs:
       - run: pnpm verify
       - run: pnpm evals
   infra:
-    runs-on: windows-latest # supervisor usa Job Objects e junctions: Windows-only
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest] # supervisor: Job Objects no Windows, grupo de processos no POSIX
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
