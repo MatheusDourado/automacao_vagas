@@ -7,9 +7,21 @@ import * as schema from "./schema.ts";
 export function openDatabase(filename: string) {
   const sqlite = new SQLite(filename);
   try {
-    sqlite.pragma("journal_mode = WAL");
-    sqlite.pragma("foreign_keys = ON");
     sqlite.pragma("busy_timeout = 5000");
+    // Switching a fresh file to WAL can return SQLITE_BUSY without consulting busy_timeout
+    // (lock-upgrade deadlock avoidance) while another connection opens it; retry within the same budget.
+    const deadline = Date.now() + 5000;
+    for (;;) {
+      try {
+        sqlite.pragma("journal_mode = WAL");
+        break;
+      } catch (error) {
+        if ((error as { code?: string }).code !== "SQLITE_BUSY" || Date.now() > deadline)
+          throw error;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+      }
+    }
+    sqlite.pragma("foreign_keys = ON");
     const db = drizzle(sqlite, { schema });
     const migrations = readMigrationFiles({
       migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)),

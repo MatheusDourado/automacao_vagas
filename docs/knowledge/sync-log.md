@@ -12,6 +12,7 @@
 - decisões posteriores: Copilot ignorou pedidos de revisão no PR #1 (sem licença/cota aparente); usuário autorizou revisão de agente local marcada no HEAD. `ords` era erro de digitação: removido dos gates. CI do PR #1: ci, infra, product Windows/macOS PASS.
 - revisão independente (subagente reviewer): 3 bloqueantes corrigidos (DISMISSED, fork promovendo, concorrência); auto-edição do gate pela PR documentada como limitação.
 - revisão de gates: 17 testes Python PASS, task 95efca7990f04319a9b5259d0a3d79eb; sync task 989b5e929ca64d479e5eecce97a83d70 SUCCEEDED/0; recall contract OK.
+- defeito achado pelo CI Windows: abertura concorrente de banco novo dava SQLITE_BUSY no pragma journal_mode=WAL (SQLite não usa busy_timeout nesse upgrade de lock). Correção: retry limitado só para SQLITE_BUSY; teste concorrente 10/10 local; pnpm verify 40 PASS, task 31e59550322e496f9cbe13fea91cef34.
 - pendências: evals inexistentes (bloqueiam promoção); suíte pretendida no lugar de `ords` não informada.
 
 ## offline-foundation-2026-12-03
