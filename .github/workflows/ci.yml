@@ -2,8 +2,9 @@ name: ci
 on:
   pull_request:
     branches: [dev, homol, prod]
+  # Sem push em dev: o check "ci" do push no mesmo SHA (macOS pulado) satisfaria o PR de promocao dev->homol.
   push:
-    branches: [dev, homol, prod]
+    branches: [homol, prod]
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +37,7 @@ jobs:
         with: { node-version: 24.18.0 }
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      - run: pnpm evals
   infra:
     runs-on: windows-latest # supervisor usa Job Objects e junctions: Windows-only
     timeout-minutes: 15
@@ -55,7 +57,8 @@ jobs:
       # Allowlist: job cancelado antes de pegar runner nao era barrado pela checagem por failure/cancelled. macOS pode ser skipped apenas pelo proprio if (PRs dev); cancelled continua falhando.
       - env:
           NEEDS: ${{ toJSON(needs) }}
-          OK: ${{ needs.product-windows.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.product-macos.result) && needs.infra.result == 'success' }}
+          # Na promocao (base homol/prod) macOS precisa ter rodado: skipped so vale para PRs em dev.
+          OK: ${{ needs.product-windows.result == 'success' && (needs.product-macos.result == 'success' || (needs.product-macos.result == 'skipped' && !contains(fromJSON('["homol","prod"]'), github.base_ref || github.ref_name))) && needs.infra.result == 'success' }}
         run: |
           echo "$NEEDS"
           test "$OK" = true && echo ci PASS

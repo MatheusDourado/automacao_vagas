@@ -36,3 +36,5 @@ config/preferences.json
 *.sqlite-*
 *.db
 *.db-*
+# documentos pessoais (CV etc.) nunca entram no repo publico
+/docs/*.pdf

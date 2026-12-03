@@ -1,5 +1,10 @@
 # Auditoria KNOW-01
 
+## ci-promotion-macos-gate-2026-12-03
+
+- escopo: fecha brecha do gate de promoção apontada pela auditoria Fable da v0.1 (check `ci` do push em dev, com macOS pulado, satisfazia o PR dev→homol no mesmo SHA); macOS também roda `pnpm evals`; `/docs/*.pdf` ignorado (CV fora do repo público em qualquer clone).
+- delta: .github/workflows/ci.yml, .gitignore, docs/runbooks/delivery.md, manifesto. Sem renomes ou deleções.
+
 ## run-once-2026-12-03
 
 - escopo: orquestrador runOnce (packages/ingest/src/run.ts) e CLI scripts/run_once.ts (fontes -> ingest, SQLite local); validação de fontes movida do smoke para o pacote ingest; smoke reporta itens sem fatos; teste de profile garante que o valor numérico inválido não vaza.
