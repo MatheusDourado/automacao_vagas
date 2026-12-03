@@ -29,6 +29,13 @@ const SENIORITY_TOKENS: Array<[Seniority, RegExp]> = [
   ["lead", /\b(lead(?!\s+gen)|lider|tech lead)\b/],
   ["staff", /\b(staff|principal)\b/],
 ];
+const rank = (word: string) => SENIORITY_TOKENS.findIndex(([, re]) => re.test(word));
+const LEVEL = String.raw`pleno|mid[- ]?level|senior|sr\.?|lead|lider|staff|principal|iii|ii`;
+const RANGE = new RegExp(
+  String.raw`\b(${LEVEL})\s*(?:/|\||–|\bor\b|\bou\b|\bo\b)\s*(${LEVEL})(?![\w-])`,
+  "g",
+);
+
 // Managers/directors are a different ladder; the enum cannot represent them.
 // Product/program/project managers are individual-contributor ladders with levels.
 const MANAGEMENT =
@@ -40,6 +47,12 @@ export function inferSeniority(title: string, company?: string): Seniority | und
   if (company && fold(company).length > 2)
     t = t.replace(new RegExp(escapeRe(fold(company)), "g"), " ");
   if (MANAGEMENT.test(t)) return undefined;
+  // "Senior / Staff", "Senior or Staff": the role accepts either level; take the lowest (permissive).
+  t = t.replace(RANGE, (_m, a: string, b: string) => {
+    const [lo] = [a, b].sort((x, y) => rank(x) - rank(y));
+    return ` ${lo} `;
+  });
+  // Adjacent words ("Senior Staff") name one level of the higher ladder; otherwise the highest wins.
   return SENIORITY_TOKENS.filter(([, re]) => re.test(t))
     .map(([level]) => level)
     .pop();

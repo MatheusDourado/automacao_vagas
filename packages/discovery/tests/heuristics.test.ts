@@ -16,7 +16,17 @@ describe("inferSeniority", () => {
     ["Staff Product Manager", "staff", undefined],
     ["Principal Engineer", "staff", undefined],
     ["Senior Staff Engineer", "staff", undefined],
-    ["Senior / Staff Product Engineer", "staff", undefined],
+    // faixa de niveis: vale o menor (leitura permissiva)
+    ["Senior / Staff Product Engineer", "senior", undefined],
+    ["Senior or Staff Engineer", "senior", undefined],
+    ["Senior ou Staff Engineer", "senior", undefined],
+    ["Engenheiro Pleno | Senior", "pleno", undefined],
+    ["Software Engineer Senior – Staff", "senior", undefined],
+    ["Sr / Lead Developer", "senior", undefined],
+    // adjacencia ou varios tokens sem separador: o maior
+    ["Senior Principal Engineer", "staff", undefined],
+    ["Staff Senior Engineer", "staff", undefined],
+    ["Senior Engineer, Tech Lead", "lead", undefined],
     // negatives
     ["Junior Developer", undefined, undefined],
     ["Júnior Analyst", undefined, undefined],

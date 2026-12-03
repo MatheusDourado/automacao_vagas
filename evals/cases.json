@@ -29,26 +29,28 @@
           "currency": "USD",
           "period": "year"
         },
-        "postedAt": "2026-03-04T02:08:44.483+00:00"
+        "postedAt": "2026-03-04T02:08:44.483+00:00",
+        "seniority": "senior"
       },
       "filter": {
         "pass": false,
         "reasons": ["job_too_old"]
       },
-      "note": "Titulo 'Senior / Staff': nivel ambiguo, tratado como ausente."
+      "note": "Decisão do revisor (Opus), 03/12: 'Senior / Staff' e faixa (a vaga aceita qualquer dos niveis); vale o menor, seniority=senior."
     },
     {
       "id": "ashby-linear-d3bc1ced",
       "facts": {
         "workMode": "remote",
         "location": "Europe",
-        "postedAt": "2021-04-27T20:13:45.158+00:00"
+        "postedAt": "2021-04-27T20:13:45.158+00:00",
+        "seniority": "senior"
       },
       "filter": {
         "pass": false,
         "reasons": ["job_too_old"]
       },
-      "note": "Titulo 'Senior / Staff': nivel ambiguo, tratado como ausente."
+      "note": "Decisão do revisor (Opus), 03/12: 'Senior / Staff' e faixa (a vaga aceita qualquer dos niveis); vale o menor, seniority=senior."
     },
     {
       "id": "ashby-nubank-172964e6",
@@ -389,13 +391,14 @@
       "id": "greenhouse-quintoandar-44724880",
       "facts": {
         "location": "Portugal",
-        "postedAt": "2026-11-04T08:16:14-05:00"
+        "postedAt": "2026-11-04T08:16:14-05:00",
+        "seniority": "staff"
       },
       "filter": {
-        "pass": true,
-        "reasons": []
+        "pass": false,
+        "reasons": ["seniority_not_accepted"]
       },
-      "note": "Ambiguo: empresa 'remote-first', mas a vaga exige residir em Portugal; modo da vaga nao declarado. Titulo 'Senior Staff': nivel ambiguo."
+      "note": "Ambiguo: empresa 'remote-first', mas a vaga exige residir em Portugal; modo da vaga nao declarado. Decisão do revisor (Opus), 03/12: 'Senior Staff' (palavras adjacentes) e um unico nivel da escada staff, acima de Staff; seniority=staff, logo a eliminacao e correta."
     },
     {
       "id": "greenhouse-stone-80336410",
