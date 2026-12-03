@@ -77,8 +77,16 @@ describe("parseRssItems", () => {
     const t0 = performance.now();
     const items = parseRssItems(xml);
     expect(items).toHaveLength(5_000);
-    expect(items[4_999]).toMatchObject({ title: "t4999", link: "l4999" });
+    // tag filha sem fechamento encerra o item: campos depois dela se perdem (item malformado)
+    expect(items[4_999]).toEqual({ title: "t4999" });
     expect(performance.now() - t0).toBeLessThan(1_000);
+  });
+
+  it("item gigante com <br> sem fechamento não fica quadrático", () => {
+    const xml = feed(`<title>a</title>${"<br>x".repeat(80_000)}<link>l</link>`);
+    const t0 = performance.now();
+    expect(parseRssItems(xml)).toEqual([{ title: "a" }]);
+    expect(performance.now() - t0).toBeLessThan(500);
   });
 
   it("<itemX> não é item", () => {

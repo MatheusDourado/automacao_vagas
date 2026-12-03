@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/source-rss",
   "target_ref": "working-tree",
-  "base_ref": "81a09e8536eeb4730c8f75f93ad814b5b612cfe2",
+  "base_ref": "6ae50ee6884da51fe4f65b5a3a46733c88fc179c",
   "confidence": "verified",
   "sources": [
     {

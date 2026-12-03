@@ -30,10 +30,8 @@ function parseFields(body: string): Record<string, string> {
     }
     const start = pos + open[0].length;
     const end = body.indexOf(`</${tag}>`, start);
-    if (end < 0) {
-      pos = body.indexOf("<", pos + 1);
-      continue;
-    }
+    if (end < 0) break; // item malformado: parar evita varredura quadrática; campos já lidos ficam
+
     const text = decode(body.slice(start, end)).trim();
     if (text !== "" && !(tag in item)) item[tag] = text;
     pos = body.indexOf("<", end + tag.length + 3);
@@ -43,7 +41,8 @@ function parseFields(body: string): Record<string, string> {
 
 /**
  * Parser mínimo de RSS 2.0: cada `<item>` vira { tag: texto }, só com elementos filhos de texto.
- * Tempo linear no tamanho do feed (indexOf); `<item>` sem `</item>` encerra a leitura.
+ * Tempo linear no tamanho do feed (indexOf); `<item>` sem `</item>` encerra a leitura, e tag
+ * filha sem fechamento encerra o item (campos seguintes desse item são perdidos).
  * shortcut: tag repetida (ex.: várias <category>) mantém só a primeira; elementos vazios/auto-fechados
  * são omitidos; namespaces ficam no nome (dc:creator). Trocar por parser XML se um feed precisar disso.
  */
