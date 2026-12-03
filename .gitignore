@@ -1,0 +1,36 @@
+# Segredos e dados privados
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+auth.json
+
+# Artefatos locais de agentes e conhecimento
+.local/
+graphify-out/
+.serena/
+.claude/settings.local.json
+.claude/worktrees/
+.codex/auth.json
+*.log
+
+# Artefatos comuns; não representam escolha de stack
+node_modules/
+.venv/
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# Dados privados e persistencia do produto
+profile/
+data/
+artifacts/
+backups/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*

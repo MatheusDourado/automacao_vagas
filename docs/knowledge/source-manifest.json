@@ -1,0 +1,113 @@
+{
+  "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
+  "branch": "feat/offline-foundation",
+  "target_ref": "working-tree",
+  "base_ref": "c01ac2e4bddb2c7771702fdb62cef359ac7ff3da",
+  "confidence": "verified",
+  "sources": [
+    {
+      "path": ".gitignore",
+      "sha256": "dd7011838bb6c7dd60ba9381dce931564706794024d6ee5109797c237e7e5a14"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "f81e0e5db08a276b445c110fb09a1a3e5cbf9d6039defe62d267ae18214461e5"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "200231cd797e58a076338cb561afd6e8b09a7f8afe466cbad75623165d92d898"
+    },
+    {
+      "path": "README.md",
+      "sha256": "27e076e57a061894a413c5e4d480f4bdbf4030d6be7aac7de80fe6d710ac7e23"
+    },
+    {
+      "path": "docs/RFC-001-v2.md",
+      "sha256": "4eaeb3c9c6ea62091e7de3d3198a6d3ac0742d94c642ea790b5201b2d8442ac4"
+    },
+    {
+      "path": "docs/acceptance/offline-foundation.md",
+      "sha256": "d963a331da098c74c740357944518dac60af2cb3d3b82b3db877e056ecc434d8"
+    },
+    {
+      "path": "docs/adr/0001-offline-foundation.md",
+      "sha256": "ecf16aaaca2c5373e59286a4dc31d5f12b7996ff1871b2fbd3a0ef5660012d9e"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "85e11b0d2a827edcb6a3b9612f748836eed800550fd04d25fe3b26df77665941"
+    },
+    {
+      "path": "docs/bootstrap-report.md",
+      "sha256": "c99ec1d8addcaeae287d25dae0efc473646098b5cc856cfe28ea3fb4c353d513"
+    },
+    {
+      "path": "docs/engineering-standards.md",
+      "sha256": "86f9fbbd537cf157c1a01df576e35207799d4b966716bbfa556e2d3a3980d06a"
+    },
+    {
+      "path": "docs/knowledge/index.md",
+      "sha256": "3b6fedd22f12ad71e86c10f46fe24142ac292fb3d0418049b61bad2db5fcecb7"
+    },
+    {
+      "path": "docs/knowledge/memory.json",
+      "sha256": "be3ea4204534c87037880fb1310673fd274ab31bcbfe1f92f183c6179cf1c8e6"
+    },
+    {
+      "path": "docs/knowledge/project.json",
+      "sha256": "47c1f506793f77ad155888df6b74bed8daeeb9c726cce2b4653d9874e207fa0b"
+    },
+    {
+      "path": "docs/product.md",
+      "sha256": "f4376c761162447976763d8a82a64f3ab3725635d7dcf83125f5541bcf9891cf"
+    },
+    {
+      "path": "docs/runbooks/delivery.md",
+      "sha256": "091b45259d710f997d7d6ff08eb9cb269f46ac3e91fd4ee99e58834935804cd9"
+    },
+    {
+      "path": "docs/runbooks/development.md",
+      "sha256": "81b2f16f8dbee2c26c2bf22a2fbc0739b2cf4fb67eea80182e59891d9eebf959"
+    },
+    {
+      "path": "docs/runbooks/macos-migration.md",
+      "sha256": "cfcb2e68332d2c32a0195abe9fee410ad6fe0dfcd3a20b1ebafd2c53ebeedbeb"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-03-environment-ready.md",
+      "sha256": "4df61ac75d5d91d6e094333948c475067eadd01d6f112950365ed64534875cbc"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-03-offline-foundation.md",
+      "sha256": "763f382df365d40e903bce3ebfba092aef290762499867ff527079a82ad76a9a"
+    },
+    {
+      "path": "scripts/delivery_gate.py",
+      "sha256": "4281609bb00979aab7dc4346437763e2529506320a0a378bbf2b378c899d4276"
+    },
+    {
+      "path": "scripts/knowledge.py",
+      "sha256": "2deaa182182cb7af463b571335088f20069fc9e760dde7fbdcee21090706a5e7"
+    },
+    {
+      "path": "scripts/task_runner.py",
+      "sha256": "04134769ce6a41b78f05dcdb69807315deedabbd0156a51df783df6d8ea19edd"
+    },
+    {
+      "path": "tests/fixtures/command.py",
+      "sha256": "86224c6b265667d971bc403edd37860a26f6a078ebac20b28bfd7629753848e3"
+    },
+    {
+      "path": "tests/test_delivery_gate.py",
+      "sha256": "b2d68b5bc6ef15bfcc7ff81643e9d4d2d8bf6413492dbb22b2ed1e51f469342a"
+    },
+    {
+      "path": "tests/test_knowledge.py",
+      "sha256": "b2a410863b47e778510ca13a739596448d569d1c704ce8e9418cdc38098ff4fc"
+    },
+    {
+      "path": "tests/test_task_runner.py",
+      "sha256": "aecdb48ca5e387f061e93849084a721d89bc7be859b5e40e08d6c2b17e89027a"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+import {
+  type ApplicationStatus,
+  applicationStatusSchema,
+  rawJobSchema,
+} from "@careerops/contracts";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import type { CareerDatabase } from "./database.ts";
+import { idSchema, timestampSchema } from "./inputs.ts";
+import { applications, events, jobs } from "./schema.ts";
+
+const createSchema = z.strictObject({
+  applicationId: idSchema,
+  jobId: idSchema,
+  job: rawJobSchema,
+  at: timestampSchema,
+});
+
+export function createApplication(db: CareerDatabase, input: z.input<typeof createSchema>) {
+  const { applicationId, jobId, job, at } = createSchema.parse(input);
+  db.transaction(
+    (tx) => {
+      tx.insert(jobs)
+        .values({ id: jobId, ...job })
+        .run();
+      tx.insert(applications)
+        .values({
+          id: applicationId,
+          jobId,
+          status: "discovered",
+          version: 0,
+          updatedAt: at,
+        })
+        .run();
+      tx.insert(events)
+        .values({
+          id: `${applicationId}:0`,
+          applicationId,
+          from: null,
+          to: "discovered",
+          actor: "import",
+          at,
+        })
+        .run();
+    },
+    { behavior: "immediate" },
+  );
+}
+
+const transitionSchema = z.strictObject({
+  applicationId: idSchema,
+  expectedVersion: z.number().int().nonnegative(),
+  to: applicationStatusSchema,
+  actor: idSchema,
+  at: timestampSchema,
+});
+
+const allowed: Record<ApplicationStatus, readonly ApplicationStatus[]> = {
+  discovered: ["filtered_out", "scored"],
+  scored: ["below_threshold", "drafting"],
+  filtered_out: [],
+  below_threshold: [],
+  drafting: [],
+};
+
+export type TransitionInput = z.input<typeof transitionSchema>;
+export type TransitionResult =
+  | { ok: true; version: number }
+  | { ok: false; error: "not_found" | "version_conflict" | "invalid_transition" };
+
+export function transition(db: CareerDatabase, input: TransitionInput): TransitionResult {
+  const { applicationId, expectedVersion, to, actor, at } = transitionSchema.parse(input);
+  return db.transaction(
+    (tx): TransitionResult => {
+      const current = tx
+        .select()
+        .from(applications)
+        .where(eq(applications.id, applicationId))
+        .get();
+      if (!current) return { ok: false, error: "not_found" };
+      if (current.version !== expectedVersion) return { ok: false, error: "version_conflict" };
+      if (!allowed[current.status].includes(to)) return { ok: false, error: "invalid_transition" };
+      const version = current.version + 1;
+      tx.update(applications)
+        .set({ status: to, version, updatedAt: at })
+        .where(eq(applications.id, applicationId))
+        .run();
+      tx.insert(events)
+        .values({
+          id: `${applicationId}:${version}`,
+          applicationId,
+          from: current.status,
+          to,
+          actor,
+          at,
+        })
+        .run();
+      return { ok: true, version };
+    },
+    { behavior: "immediate" },
+  );
+}
