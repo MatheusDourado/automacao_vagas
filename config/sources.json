@@ -1,0 +1,156 @@
+[
+  {
+    "connector": "greenhouse",
+    "board": "quintoandar",
+    "company": "QuintoAndar",
+    "why": "Proptech brasileira; engenharia no Brasil",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "vtex",
+    "company": "VTEX",
+    "why": "Plataforma de e-commerce brasileira; engenharia com opcao remota",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "ebanx",
+    "company": "EBANX",
+    "why": "Fintech brasileira de pagamentos cross-border",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "stone",
+    "company": "Stone",
+    "why": "Fintech brasileira com grande volume de vagas de tecnologia",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "c6bank",
+    "company": "C6 Bank",
+    "why": "Banco digital brasileiro; vagas de engenharia",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "gympass",
+    "company": "Wellhub (Gympass)",
+    "why": "Origem brasileira; times remotos na LATAM",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "clara",
+    "company": "Clara",
+    "why": "Fintech LATAM com times distribuidos",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "wizeline",
+    "company": "Wizeline",
+    "why": "Consultoria de engenharia com times na LATAM",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "gitlab",
+    "company": "GitLab",
+    "why": "All-remote global; contrata no Brasil",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "grafanalabs",
+    "company": "Grafana Labs",
+    "why": "Remote-first global; contrata na LATAM",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "tailscale",
+    "company": "Tailscale",
+    "why": "Remote-first global",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "greenhouse",
+    "board": "elastic",
+    "company": "Elastic",
+    "why": "Empresa distribuida (distributed by design)",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "lever",
+    "board": "toptal",
+    "company": "Toptal",
+    "why": "Empresa 100% remota global",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "lever",
+    "board": "kavak",
+    "company": "Kavak",
+    "why": "Marketplace automotivo LATAM; vagas de tecnologia",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "ashby",
+    "board": "nubank",
+    "company": "Nubank",
+    "why": "Maior fintech do Brasil; engenharia",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "ashby",
+    "board": "supabase",
+    "company": "Supabase",
+    "why": "Remote-first global",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "ashby",
+    "board": "posthog",
+    "company": "PostHog",
+    "why": "Remote-first global",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "ashby",
+    "board": "linear",
+    "company": "Linear",
+    "why": "Remote-friendly global",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "ashby",
+    "board": "docker",
+    "company": "Docker",
+    "why": "Remote-first global",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "ashby",
+    "board": "sentry",
+    "company": "Sentry",
+    "why": "Contrata remoto em varias regioes",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "ashby",
+    "board": "temporal",
+    "company": "Temporal",
+    "why": "Remote-first global",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "ashby",
+    "board": "zapier",
+    "company": "Zapier",
+    "why": "100% remota global",
+    "termsCheckedAt": "2026-12-03"
+  }
+]

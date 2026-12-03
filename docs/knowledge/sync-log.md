@@ -24,6 +24,13 @@
 - revisão Opus: ADR (seção Decisão) alinhada ao comportamento atual; company vazia cai no fallback; summaryComponents vazio usa tiers; testes de borda adicionados.
 - gates: pnpm verify 74 testes PASS, task d51c50d6e44043eaa4ae83b9a47c4ee6 (verify final; anterior e0e62fe3134b4037ba3e4836a449a099) SUCCEEDED/0 (tentativa anterior 3638e52d457c4ab1b9454bd3cdb8b350 falhou só por formatação biome, corrigida).
 - local_sync: task 633032b987594b748af9f9ca8f3c7811 (anterior 30b1cbf0cf74479fb916c1d7316912b3) SUCCEEDED/0 (manifesto regenerado após esta entrada).
+## sources-config-2026-12-03
+
+- task_id: sources-config-2026-12-03; escopo: config/sources.json (22 fontes), scripts/smoke_sources.ts (smoke ao vivo, sem persistência) e docs/sources.md.
+- delta: novos config/sources.json, scripts/smoke_sources.ts, docs/sources.md; linha na tabela Produto do índice. Nenhum renome ou deleção.
+- evidências: smoke task 326dd96a065c4e8cb97560659a4f3d10 SUCCEEDED/0, 22 fontes ok, 0 rejeições.
+- correções (revisão Opus): smoke com exit code 1 em erro/rejeição, pausa de 1 s, validação de board e duplicatas sem caixa; docs/sources.md sem exagero de revisão de termos; scripts e config nos gates (tsconfig, biome, lint). pnpm verify task e4cd3bb9c1864a83a0711bd21fd8cfa5 SUCCEEDED/0 (69 testes).
+- local_sync: task 43fb7f3cbb644397ab7bff3714771835 SUCCEEDED/0 (manifesto regenerado após esta entrada).
 
 ## macos-on-promotion-2026-12-03
 
