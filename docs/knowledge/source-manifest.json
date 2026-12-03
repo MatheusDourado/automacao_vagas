@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "ci/governance-review-race",
+  "branch": "feat/run-once",
   "target_ref": "working-tree",
-  "base_ref": "1a40151d7e8db71641bd36b5b64761dfd6bb41bd",
+  "base_ref": "6b33a747e9ceece3d29ecde48deaba7159663956",
   "confidence": "verified",
   "sources": [
     {
@@ -87,7 +87,7 @@
     },
     {
       "path": "docs/sources.md",
-      "sha256": "0197038170b216d1ac87d1185adf9c937f07345270d748633f77d9e8d82cc9c3"
+      "sha256": "589c16c95532ff0826b6700cec0e5b14951f241ac7077cac9e0e2330fd79919e"
     },
     {
       "path": "docs/superpowers/plans/2026-12-03-environment-ready.md",

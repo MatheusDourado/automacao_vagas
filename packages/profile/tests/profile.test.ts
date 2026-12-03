@@ -70,10 +70,12 @@ describe("loadPreferences", () => {
 
   it("throws on a numeric violation and names the field", () => {
     const path = write(
-      JSON.stringify({ ...example, salaryFloor: { ...example.salaryFloor, amount: -1 } }),
+      JSON.stringify({ ...example, salaryFloor: { ...example.salaryFloor, amount: -987654 } }),
     );
     expect(() => loadPreferences(path)).toThrow();
-    expect(messageOf(() => loadPreferences(path))).toContain("salaryFloor.amount");
+    const message = messageOf(() => loadPreferences(path));
+    expect(message).toContain("salaryFloor.amount");
+    expect(message).not.toContain("987654");
   });
 
   it("throws with the path when the file is missing", () => {
