@@ -6,6 +6,14 @@
 - delta: .github/workflows/ci.yml, docs/runbooks/delivery.md, manifesto. Sem renomes ou deleções.
 - local_sync: task 86d50a4715b14bfea858004a880f3f3c SUCCEEDED/0.
 
+## fix-accents-2026-12-03
+
+- escopo: restaurar acentuação corrompida (`?` no lugar de acentos) em docs; sem mudança de produto ou de redação.
+- repo: base_ref 2050501; target_ref: docs/fix-accents.
+- delta: 4 docs (docs/bootstrap-report.md, docs/knowledge/index.md, docs/knowledge/sync-log.md, docs/runbooks/development.md) e docs/knowledge/source-manifest.json regenerado; nenhum renome ou deleção; memory.json sem fatos nessas fontes.
+- gates: tests Python task ef8f7966534e49f9bcb403725aa5f267 SUCCEEDED/0.
+- local_sync: task id do sync final registrado no relatório do commit; manifesto regenerado após esta entrada.
+
 ## github-delivery-2026-12-03
 
 - task_id: github-delivery-2026-12-03; escopo: repositório GitHub público, CI/CD dev/homol/prod e gates; assumido do Codex por handoff no mesmo checkout.
@@ -63,20 +71,20 @@
 - task_id: bootstrap-2026-12-03-ready; escopo: ambiente pronto para iniciar desenvolvimento.
 - repo: orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8; branch master; ambiente local.
 - base_ref: 7c7ef1e0f28e86884382e402c98d9cce99c0399e; target_ref: working-tree, ainda sem commit autorizado.
-- delta: arquivos novos de contratos/docs/configura??o local, scripts e testes; atualiza??es da funda??o anterior. Nenhuma altera??o de produto, commit ou dele??o de fonte preexistente do usu?rio.
-- changed_paths: listagem completa obtida por git ls-files --others --exclude-standard, pois todos os arquivos desta prepara??o ainda s?o novos. Configura??o .claude/settings.local.json est? exclu?da do Git e da indexa??o.
-- index_backend: local-document-map-v2, mem?ria factual com proveni?ncia, Graphify 0.9.124 estrutural local.
-- indexed_at: 2026-12-03; status: SYNCED ap?s verifica??es finais.
-- evidence: dez testes PASS via supervisor; consultas reais nos dois clientes; idempot?ncia das fontes/grafo; atualiza??o ap?s renome/exclus?o em fixture; isolamento e hashes.
+- delta: arquivos novos de contratos/docs/configuração local, scripts e testes; atualizações da fundação anterior. Nenhuma alteração de produto, commit ou deleção de fonte preexistente do usuário.
+- changed_paths: listagem completa obtida por git ls-files --others --exclude-standard, pois todos os arquivos desta preparação ainda são novos. Configuração .claude/settings.local.json está excluída do Git e da indexação.
+- index_backend: local-document-map-v2, memória factual com proveniência, Graphify 0.9.124 estrutural local.
+- indexed_at: 2026-12-03; status: SYNCED após verificações finais.
+- evidence: dez testes PASS via supervisor; consultas reais nos dois clientes; idempotência das fontes/grafo; atualização após renome/exclusão em fixture; isolamento e hashes.
 
-Consulta cruzada retornou environment.contract e o mesmo hash de AGENTS.md. Graphify retornou supervise() para ambos. O manifesto lista apenas fontes permitidas e seus hashes; n?o inclui a si pr?prio, este log ou .local. Os documentos s?o fontes da working tree, n?o s?o apresentados como j? commitados.
+Consulta cruzada retornou environment.contract e o mesmo hash de AGENTS.md. Graphify retornou supervise() para ambos. O manifesto lista apenas fontes permitidas e seus hashes; não inclui a si próprio, este log ou .local. Os documentos são fontes da working tree, não são apresentados como já commitados.
 
-As provas de isolamento incluem dois reposit?rios tempor?rios, outra branch rejeitada, mem?ria desatualizada rejeitada e junction para .local rejeitada. A mem?ria selecionada n?o captura conversas. Configura??es de clientes s?o registradas pelo relat?rio, sem indexa??o de seu conte?do potencialmente privado.
+As provas de isolamento incluem dois repositórios temporários, outra branch rejeitada, memória desatualizada rejeitada e junction para .local rejeitada. A memória selecionada não captura conversas. Configurações de clientes são registradas pelo relatório, sem indexação de seu conteúdo potencialmente privado.
 
-Atualiza??o: python scripts/knowledge.py sync. Recupera??o: python scripts/knowledge.py recall contract; caminho do grafo em .local/knowledge/current.json. Sem daemon/agendamento oculto. O gate do contrato exige executar o sync ao encerrar mudan?as relevantes.
+Atualização: python scripts/knowledge.py sync. Recuperação: python scripts/knowledge.py recall contract; caminho do grafo em .local/knowledge/current.json. Sem daemon/agendamento oculto. O gate do contrato exige executar o sync ao encerrar mudanças relevantes.
 
-Pend?ncias do ambiente selecionado: nenhuma. Requisitos/stack de produto permanecem no documento de produto para a pr?xima demanda. Componentes opcionais n?o selecionados n?o s?o apresentados como instalados ou testados.
+Pendências do ambiente selecionado: nenhuma. Requisitos/stack de produto permanecem no documento de produto para a próxima demanda. Componentes opcionais não selecionados não são apresentados como instalados ou testados.
 
-## Hist?rico
+## Histórico
 
-A primeira entrega deste mesmo dia preparou apenas contratos e mapa local v1, com resultado geral PARTIAL. Seu relat?rio anterior est? preservado em .local/bootstrap-complete/before-final-docs/docs/bootstrap-report.md. Esta complementa??o substitui a prontid?o anterior ap?s executar as valida??es faltantes; n?o altera retroativamente seus resultados.
+A primeira entrega deste mesmo dia preparou apenas contratos e mapa local v1, com resultado geral PARTIAL. Seu relatório anterior está preservado em .local/bootstrap-complete/before-final-docs/docs/bootstrap-report.md. Esta complementação substitui a prontidão anterior após executar as validações faltantes; não altera retroativamente seus resultados.
