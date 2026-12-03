@@ -27,14 +27,21 @@ RFC preservado; contrato e fontes de produto reconciliados; arquitetura proposta
 
 ## Limites mantidos
 
-Sem scraping autenticado, contorno de CAPTCHA/2FA, submissão automática sem confirmação, fatos inventados no CV, nuvem ou dashboard exposto na rede. Instalação local autorizada somente para o primeiro incremento; sem instalação global, commit, push, PR, merge ou deploy. Integrações e gastos não estão autorizados por compartilhar o RFC.
+Sem scraping autenticado, contorno de CAPTCHA/2FA, submissão automática sem confirmação, fatos inventados no CV, nuvem ou dashboard exposto na rede. Instalação local autorizada somente para o primeiro incremento; sem instalação global ou deploy; commit, push e PR somente sob pedido, pelo fluxo de [entrega](runbooks/delivery.md). Integrações e gastos não estão autorizados por compartilhar o RFC.
+
+## Decisões do usuário — 03/12/2026
+
+- Conectores e fontes de busca ficam sob responsabilidade da automação, respeitando os limites acima (sem scraping autenticado, fontes com termos checados).
+- Modalidade: remoto como prioridade; híbrido aceito apenas na localidade definida no perfil privado.
+- Piso salarial, conta de e-mail da automação e localidade ficam em `profile/preferences.yaml`, fora do Git (repositório público). A conta de e-mail já está autenticada no Orca.
+- Telegram: bot ainda será cadastrado pelo usuário.
 
 ## Decisões ainda abertas
 
 - Execução e compatibilidade no Mac: versões locais fixadas pelo ADR 0001, destino ainda não testado.
 - Detalhamento das seis fases: o arquivo contém apenas um marcador de conteúdo incorporado para o roadmap. O plano local cobre só o primeiro incremento, sem inventar o cronograma ausente.
-- Empresas-alvo, fontes permitidas, piso salarial, modalidades/fusos e idioma do perfil.
-- Conta Gmail, destino de teste, identidade Telegram e termos de uso recorrente dos CLIs de IA.
+- Empresas-alvo específicas (opcionais: a própria automação escolhe conectores e fontes) e idioma do perfil.
+- Destino de teste do dry-run, bot do Telegram (usuário ainda vai cadastrar) e termos de uso recorrente dos CLIs de IA.
 - Semântica de confirmação/reconciliação de envio após falha ambígua e detalhes do fluxo de confirmação de formulário.
 - Configuração operacional do Mac, armazenamento privado e backup; nenhuma mudança no sistema será automática.
 
