@@ -3,7 +3,7 @@
   "facts": [
     {
       "id": "environment.contract",
-      "summary": "AV-FOUNDATION-2.2; primeiro incremento offline autorizado e implementado; dependencias locais autorizadas; Windows inicial e destino Mac; supervisor Windows e conhecimento locais, sem captura de conversas; entrega GitHub publica autorizada: fluxo feature->dev->homol->prod, checks ci e governance, promocao bloqueada enquanto houver suite pending (hoje nenhuma; evals e job ci); revisao de IA: Copilot ou agent-review marcado no HEAD",
+      "summary": "AV-FOUNDATION-2.2; primeiro incremento offline autorizado e implementado; dependencias locais autorizadas; Windows inicial e destino Mac; supervisor Windows e conhecimento locais, sem captura de conversas; entrega GitHub publica autorizada: fluxo feature->dev->homol->prod, checks ci e governance, promocao bloqueada enquanto houver suite pending (hoje nenhuma; evals e passo do job product-windows, nao job proprio); revisao de IA: Copilot ou agent-review marcado no HEAD",
       "source": "AGENTS.md",
       "source_sha256": "22b10b9e8501e96ba7f6a5be27f2eec1debc9fa0d13dbe29273804112536c181",
       "scope": "automacao_vagas/shared",

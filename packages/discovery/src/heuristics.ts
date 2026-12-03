@@ -14,6 +14,7 @@ const fold = (s: string): string =>
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;|&#39;/g, "'")
+    .replace(/<\/(p|li|div|h\d)>|<br\s*\/?>|\n+/gi, " . ") // block/line breaks end a sentence
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ");
 
@@ -64,8 +65,8 @@ const SHORT: Array<[WorkMode, RegExp]> = [
     "remote",
     /#li-remote|\b(remote(?!\s+(sensing|control|access|desktop|monitoring))|remoto|remota|anywhere)\b/,
   ],
-  ["hybrid", /#li-hybrid|\bh[iy]brid[oa]?\b(?!\s+(cloud|app|mobile))|\bsemi[- ]?presencial/],
-  ["onsite", /#li-onsite|\b(on[- ]?site|in[- ]office)\b|(?<!semi[- ]?)\bpresencial/],
+  ["hybrid", /#li-hybrid|\bh[iy]brid[oa]?\b(?!\s+(cloud|app|mobile))|\bsemi[- ]?presencial\b/],
+  ["onsite", /#li-onsite|\b(on[- ]?site|in[- ]office)\b|(?<!semi[- ]?)\bpresencial\b/],
 ];
 // Phrases: the description also talks about benefits, culture and products ("hybrid cloud").
 const LONG: Array<[WorkMode, RegExp]> = [
@@ -83,11 +84,20 @@ const LONG: Array<[WorkMode, RegExp]> = [
   ],
 ];
 
-const NEGATION = /\b(not|nao|no|sem|without|never|nunca)\b/;
+// Bare "no" is the Portuguese "in the" ("no modelo híbrido"): only "no longer/more/es/hay" negates.
+const NEGATION =
+  /\b(?:(?:not|nao|sem|without|never|nunca)\b|non[- ]?|\w+n['’]t\b|no(?= (?:longer|more|es|hay)\b))/;
 
-/** A phrase is negated when not/no/sem/... is inside it or within the three words before it. */
+/** Negated: a negator inside the phrase or within three words before it, in the same sentence. */
 function negated(text: string, start: number, phrase: string): boolean {
-  const before = text.slice(0, start).split(" ").slice(-4).join(" ");
+  const before =
+    text
+      .slice(0, start)
+      .split(/[.;!?]/)
+      .pop()
+      ?.split(" ")
+      .slice(-4)
+      .join(" ") ?? "";
   return NEGATION.test(`${before} ${phrase}`);
 }
 

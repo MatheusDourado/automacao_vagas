@@ -76,7 +76,38 @@ describe("inferWorkMode", () => {
       { description: "Modelo semi-presencial, 3 dias." },
       "hybrid",
     ],
+    [
+      "PT no = em+o: modelo hibrido",
+      { description: "Vaga para atuar no modelo híbrido." },
+      "hybrid",
+    ],
+    ["PT no = em+o: regime presencial", { description: "Vaga no regime presencial." }, "onsite"],
+    [
+      "negation stops at sentence end",
+      { description: "No visa sponsorship. Fully remote." },
+      "remote",
+    ],
+    [
+      "negation of other sentence",
+      { description: "Not eligible for sponsorship. This is a remote position." },
+      "remote",
+    ],
+    [
+      "negation stops at line break",
+      { description: "Not hiring agencies\nThis is a remote role" },
+      "remote",
+    ],
+    [
+      "negation stops at paragraph",
+      { description: "&lt;p&gt;We do not sponsor&lt;/p&gt;&lt;p&gt;Remote position&lt;/p&gt;" },
+      "remote",
+    ],
     // negatives and conflicts
+    ["isn't on-site role", { description: "This isn't an on-site role." }, undefined],
+    ["curly isn’t", { description: "This isn’t an on-site role." }, undefined],
+    ["non-remote position", { description: "A non-remote position." }, undefined],
+    ["no longer remote-first", { description: "We are no longer remote-first." }, undefined],
+    ["presencialidade is not presencial", { title: "Coordenador de presencialidade" }, undefined],
     ["negated remote position", { description: "This is not a remote position." }, undefined],
     [
       "negated remote-first",

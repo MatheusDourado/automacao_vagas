@@ -49,8 +49,9 @@ const KEEP: Record<string, string[]> = {
   ],
 };
 const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
-// Telefones: internacional (+55 11 91234-5678, +1 (415) 555-0100) e BR nacional ((11) 91234-5678).
-const PHONE = /\+\d{1,3}[\s.-]?\(?\d{1,4}\)?(?:[\s.-]?\d{2,4}){2,4}|\(\d{2}\)\s?\d{4,5}-\d{4}/g;
+// Telefones: internacional (+55 11 91234-5678, +1 (415) 555-0100) e BR nacional ((11) 91234-5678) e EUA (415-555-0100, (415) 555-0100).
+const PHONE =
+  /\+\d{1,3}[\s.-]?\(?\d{1,4}\)?(?:[\s.-]?\d{2,4}){2,4}|\(\d{2}\)\s?\d{4,5}-\d{4}|(?<![\w,.$-])(?:\(\d{3}\)\s?|\d{3}[\s.-])\d{3}[\s.-]\d{4}(?![\w,-])/g;
 
 const sources = JSON.parse(
   readFileSync(new URL("../config/sources.json", import.meta.url), "utf8"),

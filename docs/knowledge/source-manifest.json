@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/evals-filters",
   "target_ref": "working-tree",
-  "base_ref": "081fcad9e28fda5e39419e180b43ef02d65da5d4",
+  "base_ref": "249775802f67cfeeb340ccdc1fe3c7b5598159a9",
   "confidence": "verified",
   "sources": [
     {
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/knowledge/memory.json",
-      "sha256": "adce7da10c5a9cc2d5cc92af5b23cbbe6d404389f9d80049d07552de6269cc33"
+      "sha256": "b37b7904c4f89eb14ae6ffc136e45a608e572d21112e20d083046fca93088ffe"
     },
     {
       "path": "docs/knowledge/project.json",
