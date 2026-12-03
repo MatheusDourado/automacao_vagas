@@ -1,5 +1,10 @@
 # Auditoria KNOW-01
 
+## governance-review-race-2026-12-03
+
+- escopo: governance-review aguarda até 2 min o run governance do HEAD antes de reexecutar; corrige corrida observada no PR #13 (review publicado segundos após o push falhou com "sem run governance").
+- delta: .github/workflows/governance-review.yml e manifesto. Sem renomes ou deleções.
+
 ## knowledge-shared-memory-2026-12-03
 
 - escopo: memória factual compartilhada por projeto (recall valida só project_id; frescor por hash); grafo segue por branch. Proveniência: decisão do usuário em 03/12/2026.

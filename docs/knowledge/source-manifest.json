@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/sources-config",
+  "branch": "ci/governance-review-race",
   "target_ref": "working-tree",
-  "base_ref": "1c800b348143f2871c58ce3dfb3d9326828744cd",
+  "base_ref": "1a40151d7e8db71641bd36b5b64761dfd6bb41bd",
   "confidence": "verified",
   "sources": [
     {
