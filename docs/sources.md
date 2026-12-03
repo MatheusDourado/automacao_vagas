@@ -1,6 +1,10 @@
 # Fontes de vagas ativas
 
-Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao vivo com `node scripts/smoke_sources.ts` (via `scripts/task_runner.py`). O smoke não persiste dados e não roda em CI.
+Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao vivo com `node scripts/smoke_sources.ts` (via `scripts/task_runner.py`). O smoke não persiste dados e não roda em CI; informa por fonte `no_facts` (itens aceitos sem nenhum fato) e falha se houver rejeições ou itens sem fatos.
+
+## Execução única
+
+`node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>]` (via `scripts/task_runner.py`, 22 fontes com pausa de 1 s) busca todas as fontes, persiste e aplica os filtros em SQLite (padrão `.local/careerops.sqlite`, ignorado pelo Git; preferências em `profile/preferences.json`). Somente GETs públicos e banco local; sem e-mail/Telegram. Imprime uma tabela de contagens por fonte e totais (nunca preferências); uma fonte com erro não interrompe as demais e o código de saída é 1. Rodar de novo não duplica vagas (contadas em `duplicates`). Lógica em `packages/ingest/src/run.ts`.
 
 ## Método e termos
 

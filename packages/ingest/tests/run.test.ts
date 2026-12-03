@@ -1,0 +1,88 @@
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { applications, openDatabase } from "@careerops/db";
+import { expect, it } from "vitest";
+import { fetchAshby, fetchGreenhouse, fetchLever } from "../../discovery/src/index.ts";
+import { loadPreferences } from "../../profile/src/index.ts";
+import { type Fetcher, runOnce, type Source, validateSources } from "../src/index.ts";
+
+const fixture = (name: string) =>
+  readFileSync(new URL(`../../discovery/tests/fixtures/${name}.json`, import.meta.url), "utf8");
+const fakeFetch = (name: string) =>
+  (async () => new Response(fixture(name), { status: 200 })) as typeof fetch;
+
+const source = (connector: string, board: string): Source => ({
+  connector,
+  board,
+  company: "Example",
+  why: "teste",
+  termsCheckedAt: "2026-12-03",
+});
+const fetchers: Record<string, Fetcher> = {
+  greenhouse: (b, o) => fetchGreenhouse(b, { ...o, fetch: fakeFetch("greenhouse") }),
+  lever: (b, o) => fetchLever(b, { ...o, fetch: fakeFetch("lever") }),
+  ashby: (b, o) => fetchAshby(b, { ...o, fetch: fakeFetch("ashby") }),
+};
+const sources = [source("greenhouse", "a"), source("lever", "b"), source("ashby", "c")];
+const preferences = loadPreferences(
+  new URL("../../../config/preferences.example.json", import.meta.url).pathname.replace(
+    /^\/([A-Za-z]:)/,
+    "$1",
+  ),
+);
+const now = new Date("2026-12-03T12:00:00.000Z");
+
+function withDb(fn: (db: ReturnType<typeof openDatabase>) => Promise<void>) {
+  return async () => {
+    const dir = mkdtempSync(join(tmpdir(), "careerops-run-"));
+    const db = openDatabase(join(dir, "state.sqlite"));
+    try {
+      await fn(db);
+    } finally {
+      db.$client.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+}
+
+it(
+  "persiste o que os conectores trazem e a segunda execução só conta duplicatas",
+  withDb(async (db) => {
+    const first = await runOnce({ sources, fetchers, db, preferences, now });
+    const fetched = first.totals.fetched;
+    expect(fetched).toBeGreaterThan(0);
+    expect(first.totals).toMatchObject({ inserted: fetched, duplicates: 0, errors: 0 });
+    expect(db.select().from(applications).all()).toHaveLength(fetched);
+
+    const second = await runOnce({ sources, fetchers, db, preferences, now });
+    expect(second.totals).toMatchObject({ inserted: 0, duplicates: fetched, errors: 0 });
+    expect(db.select().from(applications).all()).toHaveLength(fetched);
+  }),
+);
+
+it(
+  "uma fonte que falha é registrada e não interrompe as demais",
+  withDb(async (db) => {
+    const boom: Fetcher = async () => {
+      throw new Error("HTTP 500");
+    };
+    const r = await runOnce({
+      sources,
+      fetchers: { ...fetchers, lever: boom },
+      db,
+      preferences,
+      now,
+    });
+    expect(r.sources.map((s) => s.error)).toEqual([undefined, "HTTP 500", undefined]);
+    expect(r.totals.errors).toBe(1);
+    expect(r.sources[2]?.inserted).toBeGreaterThan(0);
+  }),
+);
+
+it("validateSources rejeita conector desconhecido e duplicatas", () => {
+  expect(() => validateSources([source("x", "a")], ["greenhouse"])).toThrow("connector inválido");
+  expect(() =>
+    validateSources([source("greenhouse", "a"), source("greenhouse", "A")], ["greenhouse"]),
+  ).toThrow("duplicada");
+});
