@@ -1,0 +1,45 @@
+# Entrega GitHub — dev, homol, prod
+
+Repositório público `MatheusDourado/automacao_vagas`, configurado em 03/12/2026 com autorização do usuário. Branch padrão `dev`; não existe `main`.
+
+## Fluxo
+
+1. Branch de trabalho a partir de `dev` (`feat/...`, `fix/...`). Commits em Conventional Commits.
+2. PR para `dev` com o template preenchido: Motivo, Critérios de aceite, Evidências, Conflitos, Revisão. Merge por squash; o título do PR vira a mensagem do commit.
+3. Promoção: PR `dev → homol`, depois `homol → prod`, por merge commit (squash divergiria as branches). Outras origens são recusadas pelo gate.
+
+## Gates obrigatórios (rulesets, sem bypass)
+
+| Check | O que garante |
+|---|---|
+| `ci` | `pnpm verify` (lint, tipos, unitários, contratos, regressivos) em Windows e macOS; infraestrutura Python e `tests/` em Windows |
+| `governance` | `scripts/delivery_gate.py`: título Conventional Commits, seções com conteúdo, revisão de IA no HEAD atual, ordem de promoção, nenhuma suíte `pending` para homol/prod |
+
+Rulesets também exigem PR, branch atualizada, threads resolvidas, histórico sem force-push e proíbem deleção. Aprovações exigidas = 0, porque conta única não aprova o próprio PR; a revisão de IA é exigida pelo `governance`.
+
+## Revisão por IA
+
+Aceitas no HEAD atual:
+
+- Copilot code review nativo (ruleset o solicita ao abrir o PR, sem revisar a cada push nem rascunhos). Em 03/12/2026 a conta não obteve revisão do Copilot: pedidos foram ignorados, indicando falta de licença/cota.
+- Revisão de agente local (Claude/Codex), autorizada pelo usuário em 03/12/2026: o agente revisa o diff e publica um review do PR no commit HEAD contendo `agent-review: <sha-completo> APROVADO` (ou `REPROVADO`, que bloqueia). Só conta se o autor for OWNER/MEMBER/COLLABORATOR. Limitação: é publicado pela mesma conta do autor, portanto é evidência declarada, mais fraca que um revisor independente.
+
+```powershell
+gh pr review <n> --comment --body "agent-review: <sha> APROVADO`n<achados e verificações>"
+```
+
+Após novo push, a revisão precisa ser refeita para o novo HEAD. Reviews `DISMISSED` não contam.
+
+Limitação conhecida: `pull_request` executa o gate e o `ci.yml` da própria PR, então uma PR pode alterar suas regras. Mitigação: só o dono faz merge, e toda mudança em `.github/` ou `scripts/delivery_gate.py` deve ser apontada na seção Revisão. CODEOWNERS com revisão obrigatória travaria a conta única.
+
+## Suítes pendentes
+
+`.github/promotion-gates.json` lista as suítes exigidas para promoção. `evals` está `pending`: bloqueia homol/prod até existir job real no CI. `ords` foi removido: o usuário confirmou erro de digitação (suíte pretendida ainda não informada).
+
+## Segurança
+
+Secret scanning e push protection ativos; alertas e atualizações de segurança do Dependabot ativos; Dependabot mensal para npm e Actions em `dev`. Actions fixadas por SHA (exigido pelo repositório), token padrão somente leitura, Actions não aprovam PRs, workflows usam `pull_request` (nunca `pull_request_target`) e leem título/corpo do PR pelo arquivo do evento. E-mail de commits: noreply do GitHub, configurado no repositório local.
+
+## CD
+
+Não há aplicação implantável. A entrega contínua é a promoção revisada entre branches; destino de deploy será definido quando houver worker/bot.

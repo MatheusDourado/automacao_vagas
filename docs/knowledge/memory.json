@@ -1,0 +1,36 @@
+{
+  "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
+  "branch": "feat/offline-foundation",
+  "facts": [
+    {
+      "id": "environment.contract",
+      "summary": "AV-FOUNDATION-2.2; primeiro incremento offline autorizado e implementado; dependencias locais autorizadas; Windows inicial e destino Mac; supervisor Windows e conhecimento locais, sem captura de conversas; entrega GitHub publica autorizada: fluxo feature->dev->homol->prod, checks ci e governance, promocao bloqueada por suites pending (evals); revisao de IA: Copilot ou agent-review marcado no HEAD",
+      "source": "AGENTS.md",
+      "source_sha256": "7b1f7a2a3f94776a3c0b5620920ea0e560bf0d89c699225925512e45a60ddd5e",
+      "scope": "automacao_vagas/feat/offline-foundation/local",
+      "date": "2026-12-03",
+      "confidence": "verified",
+      "status": "accepted"
+    },
+    {
+      "id": "product.platform",
+      "summary": "ORCA CareerOps: nucleo offline contracts/db implementado no Windows; execucao e persistencia definitivas no Mac ainda nao testadas; nenhuma integracao externa",
+      "source": "docs/product.md",
+      "source_sha256": "f4376c761162447976763d8a82a64f3ab3725635d7dcf83125f5541bcf9891cf",
+      "scope": "automacao_vagas/feat/offline-foundation/local",
+      "date": "2026-12-03",
+      "confidence": "verified",
+      "status": "accepted"
+    },
+    {
+      "id": "product.offline-core",
+      "summary": "Nucleo offline: pnpm verify PASS (40 testes) e infraestrutura Python PASS (10); lockfile congelado verificado; Mac e operacao real pendentes",
+      "source": "docs/acceptance/offline-foundation.md",
+      "source_sha256": "d963a331da098c74c740357944518dac60af2cb3d3b82b3db877e056ecc434d8",
+      "scope": "automacao_vagas/feat/offline-foundation/local",
+      "date": "2026-12-03",
+      "confidence": "verified",
+      "status": "accepted"
+    }
+  ]
+}

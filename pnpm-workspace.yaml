@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+
+storeDir: .local/pnpm-store
+cacheDir: .local/pnpm-cache
+allowBuilds:
+  better-sqlite3@13.2.0: true
+minimumReleaseAgeStrict: true

@@ -1,0 +1,76 @@
+# Auditoria KNOW-01
+
+## github-delivery-2026-12-03
+
+- task_id: github-delivery-2026-12-03; escopo: repositório GitHub público, CI/CD dev/homol/prod e gates; assumido do Codex por handoff no mesmo checkout.
+- provenance: usuário autorizou repo GitHub, CI/CD, revisão por IA, Conventional Commits, commit/push/PR e tornar o repositório público após auditoria.
+- repo: base_ref c01ac2e4bddb2c7771702fdb62cef359ac7ff3da (commit inicial vazio reautorado com e-mail noreply; substitui 7c7ef1e, nunca publicado); target_ref: feat/offline-foundation.
+- delta: novos .gitattributes, .github/ (workflows ci e governance, template de PR, dependabot, promotion-gates.json), scripts/delivery_gate.py, tests/test_delivery_gate.py, docs/runbooks/delivery.md; AGENTS.md (seção Entrega GitHub, gates), índice e memory.json (fato environment.contract reverificado). Fins de linha normalizados para LF em 4 arquivos; nenhum renome ou deleção.
+- audit: candidatos sem segredos/tokens/dados pessoais por padrões; RFC contém só design e nome do autor; caminhos locais C:/Users/Dourado mantidos.
+- gates: tests Python 16 PASS, task ca5f903dc82946968f3c3a93aaab64c4 SUCCEEDED/0. Resultados de CI registrados no PR.
+- local_sync: task d5b186e6911345f3bafdbb793dbe2dd5 SUCCEEDED/0, 26 fontes; recall contract com hash novo de AGENTS.md.
+- decisões posteriores: Copilot ignorou pedidos de revisão no PR #1 (sem licença/cota aparente); usuário autorizou revisão de agente local marcada no HEAD. `ords` era erro de digitação: removido dos gates. CI do PR #1: ci, infra, product Windows/macOS PASS.
+- revisão independente (subagente reviewer): 3 bloqueantes corrigidos (DISMISSED, fork promovendo, concorrência); auto-edição do gate pela PR documentada como limitação.
+- revisão de gates: 17 testes Python PASS, task 95efca7990f04319a9b5259d0a3d79eb; sync task 989b5e929ca64d479e5eecce97a83d70 SUCCEEDED/0; recall contract OK.
+- defeito achado pelo CI Windows: abertura concorrente de banco novo dava SQLITE_BUSY no pragma journal_mode=WAL (SQLite não usa busy_timeout nesse upgrade de lock). Correção: retry limitado só para SQLITE_BUSY; teste concorrente 10/10 local; pnpm verify 40 PASS, task 31e59550322e496f9cbe13fea91cef34.
+- pendências: evals inexistentes (bloqueiam promoção); suíte pretendida no lugar de `ords` não informada.
+
+## offline-foundation-2026-12-03
+
+- task_id: offline-foundation-2026-12-03; escopo: executar as duas tarefas do primeiro incremento offline, sem apps ou integrações reais.
+- provenance: usuário autorizou continuar e confirmou explicitamente a instalação de dependências locais. Sem autorização para instalação global, commit, push, PR, merge ou deploy.
+- repo: orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8; base_ref: 7c7ef1e0f28e86884382e402c98d9cce99c0399e; target_ref: working-tree em feat/offline-foundation. Branch criada localmente para preservar master e todos os arquivos novos; nada foi commitado.
+- delta: .gitignore, contrato, README, fontes de produto/arquitetura/padrões/operação/migração, plano e conhecimento reconciliados; novos arquivos de workspace, lockfile, packages/contracts, packages/db, ADR 0001 e evidências. Inventário completo e hashes em .local/offline-foundation/delta.json; baseline local anterior às edições dos documentos. Os arquivos de configuração e teste inicial criados antes da captura foram classificados explicitamente como novos. Nenhuma fonte anterior removida ou renomeada.
+- index_scope: somente allowlist existente. Código TypeScript/SQL e lockfile não foram adicionados automaticamente ao índice; recuperar caminhos exatos via rg e usar ADR/evidências como mapa. Sem índice remoto, extração semântica, captura de conversas ou dados pessoais.
+- review: uma revisão independente somente leitura, exigida por superpowers:executing-plans/requesting-code-review, encontrou três P2. Correções: journal/DDL sob lock immediate, rejeição de precisão temporal excedente e bloqueio de INSERT OR REPLACE em eventos. Limites da reprodução estão no relatório de aceite. Sem orquestração recursiva.
+- gates: pnpm verify PASS, 40 testes, task 9a6900483d7b48f58e5f9cd92686adab SUCCEEDED/0; infraestrutura Python PASS, 10 testes, task fa89263095324543814eea4792e8d448 SUCCEEDED/0; frozen-lockfile PASS, task 6f6882a701074a29ad53c126d7f8bcf6 SUCCEEDED/0.
+- installation: dependências restritas ao workspace; Node 24.18.0/pnpm 12.8.1 existentes; sem atualização global. pnpm inicialmente rejeitou opções antigas e depois a idade de Biome 2.6.10. Fixada versão 2.6.9, removidas exceções automáticas e mantido minimumReleaseAgeStrict. Lockfile anterior desta própria tarefa preservado em .local antes de regenerar; nenhuma limpeza ampla de node_modules ou arquivos do usuário.
+- local_sync: task 9c9b6545e95c4cf584f0dbf8db7e551e SUCCEEDED/0, 23 fontes, namespace derivado da nova branch. Memória factual teve escopo e fatos revisados contra as fontes antes dos hashes; manifesto conferido contra as fontes reais após sync.
+- retrieval_codex: recall contract/offline-core e Graphify offline recuperaram o contrato, produto e relatório novos. Hashes verificados localmente; links relativos, JSON, whitespace, exclusões privadas e preservação de arquivos verificados separadamente do git diff, pois as fontes ainda são untracked.
+- retrieval_claude: task d0468709f9a04e98af22bf5ede64f4e8 SUCCEEDED/0; recuperação curta via dois comandos recall, sem persistência de sessão. Primeiro comando combinado com echo foi negado; em seguida os dois comandos exatos autorizados foram executados separadamente. Retornou branch feat/offline-foundation e os três fatos com os mesmos hashes do Codex. Isso valida recuperação, não compatibilidade no Mac.
+- KNOW-01: SYNCED. A pendência de recuperação cruzada do registro documental anterior foi resolvida para o contrato e fatos atuais. O sync-log e manifesto continuam excluídos das fontes para evitar autorreferência.
+- BOOT-11: instalação, lint, tipos, testes, sync e verificação Claude usaram o supervisor Windows. Git, leituras, metadados públicos do registro npm, pequenas edições e verificações documentais, recall e consulta curta Graphify foram chamadas rápidas fora dele. Sem alegação de proteção do executor nativo ou execução validada no Mac.
+- quota: eventos token_count/rate_limits da sessão Codex não foram expostos ao agente; nenhum percentual antigo tratado como atual, nenhuma credencial/transcrição consultada para cotas e nenhum handoff baseado em estimativa.
+- result: núcleo offline verificado no Windows. Sem banco pessoal persistente, worker, conclusão de tarefas, IA, Telegram, Gmail, fontes reais ou serviços instalados. Mac, operação contínua e CA-01 a CA-10 permanecem pendentes. Arquivos novos continuam locais e não aparecerão em clone até transferência autorizada.
+
+## rfc-001-adoption-2026-12-03
+
+- task_id: rfc-001-adoption-2026-12-03; escopo: adoção documental do RFC e plano do primeiro incremento offline, com origem Windows e destino Mac.
+- provenance: RFC-001 v2 fornecido pelo usuário nesta sessão e autorização “Pode começar por aqui mesmo depois eu migro”. Não se infere autorização para instalação, integrações, commit ou push.
+- repo: orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8; branch master; base_ref: 7c7ef1e0f28e86884382e402c98d9cce99c0399e; target_ref: working-tree.
+- baseline: inventário e hashes no início da tarefa; cópias locais dos documentos anteriores em .local/rfc-001-adoption/before. Como os arquivos da fundação ainda são novos no Git, git diff sozinho não representa o delta; comparação da sessão em .local/rfc-001-adoption/review.diff e delta.json, incluindo arquivos novos. Nenhuma exclusão ou renome.
+- changed_paths: AGENTS.md, README.md, docs/product.md, docs/architecture.md, docs/engineering-standards.md, docs/bootstrap-report.md, docs/runbooks/development.md, docs/knowledge/index.md, docs/knowledge/memory.json, docs/knowledge/source-manifest.json e este log.
+- new_paths: docs/RFC-001-v2.md, docs/runbooks/macos-migration.md, docs/superpowers/plans/2026-12-03-offline-foundation.md.
+- original_rfc_sha256: 4eaeb3c9c6ea62091e7de3d3198a6d3ac0742d94c642ea790b5201b2d8442ac4; cópia byte a byte, sem alterar o status de proposta do original.
+- reconciliation: estado foundation-only preservado como histórico; escopo corrente e ressalvas em product/architecture. Fato environment.contract revisto e hash atualizado; fato product.platform adicionado com fonte. README, índice, notas do bootstrap/runbook e DoD deixam de tratar a ausência de RFC como estado atual.
+- checks: git diff --check sem erro; links relativos e whitespace dos Markdown alterados verificados separadamente, pois os arquivos são untracked; hash do RFC conferido; comparação da sessão revisada; nenhuma fonte preexistente removida.
+- infrastructure: 10 testes PASS em 9,311 s; supervisor task 1f879af2e5d6497e80db90ec80c927d9, SUCCEEDED/0. Sem nova prova extensa dos clientes ou instalação de ferramentas.
+- local_sync: atualização estrutural local concluída; task final 72b2ea35836a40c08c06c4f7c7689f38, SUCCEEDED/0. Uma primeira sincronização foi seguida de correção documental de DoD/padrões e sincronização final. Manifesto com 21 fontes; sem extração semântica ou serviço remoto.
+- retrieval: Codex executou recall contract/platform e consulta Graphify CareerOps com budget 600; fontes recuperadas com hashes atuais. CLAUDE.md mantém a importação @AGENTS.md. Recuperação em execução pelo cliente Claude não foi repetida nesta sessão, para não repetir bootstrap; prova cruzada do contrato novo permanece pendente.
+- KNOW-01: PARTIAL somente quanto à recuperação cruzada pendente. Sincronização e recuperação locais concluídas. Sem rollback de produto ou repetição automática. Não declarar READY integral desta adoção antes dessa prova.
+- BOOT-11: testes e sync usaram o supervisor Windows. Leituras, cópia local do RFC, pequenas edições/verificações documentais, Git, recall e consulta curta Graphify foram chamadas rápidas fora do supervisor; nenhuma alegação de proteção do host ou validação do Mac.
+- quotas: nenhuma amostra atual de token_count/rate_limits foi exposta ao agente neste turno; não reutilizar os percentuais históricos como atuais. Nenhuma credencial ou transcrição lida para obter cotas; sem handoff por limiar não aferido.
+- limits: aplicação não implementada; comandos pnpm ainda inexistentes; sem instalação, serviço externo, dados pessoais, mudança global, commit, push ou deploy. Compatibilidade e persistência no Mac ainda não testadas.
+
+## bootstrap-2026-12-03-ready
+
+- task_id: bootstrap-2026-12-03-ready; escopo: ambiente pronto para iniciar desenvolvimento.
+- repo: orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8; branch master; ambiente local.
+- base_ref: 7c7ef1e0f28e86884382e402c98d9cce99c0399e; target_ref: working-tree, ainda sem commit autorizado.
+- delta: arquivos novos de contratos/docs/configura??o local, scripts e testes; atualiza??es da funda??o anterior. Nenhuma altera??o de produto, commit ou dele??o de fonte preexistente do usu?rio.
+- changed_paths: listagem completa obtida por git ls-files --others --exclude-standard, pois todos os arquivos desta prepara??o ainda s?o novos. Configura??o .claude/settings.local.json est? exclu?da do Git e da indexa??o.
+- index_backend: local-document-map-v2, mem?ria factual com proveni?ncia, Graphify 0.9.124 estrutural local.
+- indexed_at: 2026-12-03; status: SYNCED ap?s verifica??es finais.
+- evidence: dez testes PASS via supervisor; consultas reais nos dois clientes; idempot?ncia das fontes/grafo; atualiza??o ap?s renome/exclus?o em fixture; isolamento e hashes.
+
+Consulta cruzada retornou environment.contract e o mesmo hash de AGENTS.md. Graphify retornou supervise() para ambos. O manifesto lista apenas fontes permitidas e seus hashes; n?o inclui a si pr?prio, este log ou .local. Os documentos s?o fontes da working tree, n?o s?o apresentados como j? commitados.
+
+As provas de isolamento incluem dois reposit?rios tempor?rios, outra branch rejeitada, mem?ria desatualizada rejeitada e junction para .local rejeitada. A mem?ria selecionada n?o captura conversas. Configura??es de clientes s?o registradas pelo relat?rio, sem indexa??o de seu conte?do potencialmente privado.
+
+Atualiza??o: python scripts/knowledge.py sync. Recupera??o: python scripts/knowledge.py recall contract; caminho do grafo em .local/knowledge/current.json. Sem daemon/agendamento oculto. O gate do contrato exige executar o sync ao encerrar mudan?as relevantes.
+
+Pend?ncias do ambiente selecionado: nenhuma. Requisitos/stack de produto permanecem no documento de produto para a pr?xima demanda. Componentes opcionais n?o selecionados n?o s?o apresentados como instalados ou testados.
+
+## Hist?rico
+
+A primeira entrega deste mesmo dia preparou apenas contratos e mapa local v1, com resultado geral PARTIAL. Seu relat?rio anterior est? preservado em .local/bootstrap-complete/before-final-docs/docs/bootstrap-report.md. Esta complementa??o substitui a prontid?o anterior ap?s executar as valida??es faltantes; n?o altera retroativamente seus resultados.
