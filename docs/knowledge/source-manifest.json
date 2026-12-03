@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "ci/macos-on-promotion",
+  "branch": "docs/fix-accents",
   "target_ref": "working-tree",
-  "base_ref": "2fa5f53e4cc7a88868c6ea0d4461f85554a45533",
+  "base_ref": "e48919f2195bf57478d07004738193a8f39ed6a0",
   "confidence": "verified",
   "sources": [
     {
@@ -39,7 +39,7 @@
     },
     {
       "path": "docs/bootstrap-report.md",
-      "sha256": "c99ec1d8addcaeae287d25dae0efc473646098b5cc856cfe28ea3fb4c353d513"
+      "sha256": "2ca1e3e2b02ddf351d6f8c32328e3e44c64b4c708e16899ede03b2f3f47317a7"
     },
     {
       "path": "docs/engineering-standards.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/knowledge/index.md",
-      "sha256": "3b6fedd22f12ad71e86c10f46fe24142ac292fb3d0418049b61bad2db5fcecb7"
+      "sha256": "e8e7d9187664eb8b422c62db88df5f584a55d4681f87c8da6ca0a20076965258"
     },
     {
       "path": "docs/knowledge/memory.json",
@@ -67,7 +67,7 @@
     },
     {
       "path": "docs/runbooks/development.md",
-      "sha256": "81b2f16f8dbee2c26c2bf22a2fbc0739b2cf4fb67eea80182e59891d9eebf959"
+      "sha256": "d3883aa878b70690d1f14e9ffe6ca0c63e3b1ec5bef5c4cd86555aa61949fca2"
     },
     {
       "path": "docs/runbooks/macos-migration.md",

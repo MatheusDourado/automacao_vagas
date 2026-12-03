@@ -1,19 +1,19 @@
-# ?ndice de conhecimento
+# Índice de conhecimento
 
-Backend: `local-document-map-v2` + mem?ria factual versionada + grafo estrutural Graphify 0.9.124. Sem LLM, embeddings, captura de conversas, servi?o residente ou upload de c?digo.
+Backend: `local-document-map-v2` + memória factual versionada + grafo estrutural Graphify 0.9.124. Sem LLM, embeddings, captura de conversas, serviço residente ou upload de código.
 
-Escopo: projeto `orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8`, ambiente local, branch obtida do Git. Fontes can?nicas prevalecem sobre os ?ndices. Data de ado??o: 03/12/2026; confian?a: verified para os fatos testados.
+Escopo: projeto `orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8`, ambiente local, branch obtida do Git. Fontes canônicas prevalecem sobre os índices. Data de adoção: 03/12/2026; confiança: verified para os fatos testados.
 
 | Tema | Fonte |
 |---|---|
-| Pol?tica compartilhada | [AGENTS.md](../../AGENTS.md) |
+| Política compartilhada | [AGENTS.md](../../AGENTS.md) |
 | Escopo e requisitos pendentes | [Produto](../product.md) |
 | Componentes e fronteiras | [Arquitetura](../architecture.md) |
-| Padr?es | [Engenharia](../engineering-standards.md) |
+| Padrões | [Engenharia](../engineering-standards.md) |
 | Entrega GitHub dev/homol/prod e gates | [Entrega](../runbooks/delivery.md) |
-| Comandos, seguran?a e rollback | [Opera??o](../runbooks/development.md) |
-| Evid?ncias e gates | [Bootstrap](../bootstrap-report.md) |
-| Proveni?ncia e auditoria | [Sync-log](sync-log.md) |
+| Comandos, segurança e rollback | [Operação](../runbooks/development.md) |
+| Evidências e gates | [Bootstrap](../bootstrap-report.md) |
+| Proveniência e auditoria | [Sync-log](sync-log.md) |
 
 ## Produto — adoção de 03/12/2026
 
@@ -40,12 +40,12 @@ O sync escreve `source-manifest.json` com hashes das fontes permitidas e `.local
 graphify query supervisor --budget 600 --graph <caminho-do-graph.json>
 ```
 
-Come?ar pelo mapa e por uma consulta limitada, depois ler arquivos e trechos exatos. N?o tratar resultados antigos como verdade: recall rejeita fonte com hash alterado e rejeita outra branch. Mudan?as aceitas exigem verificar o fato antes de atualizar seu hash; nunca apenas recalcular hashes para ocultar uma decis?o obsoleta.
+Começar pelo mapa e por uma consulta limitada, depois ler arquivos e trechos exatos. Não tratar resultados antigos como verdade: recall rejeita fonte com hash alterado e rejeita outra branch. Mudanças aceitas exigem verificar o fato antes de atualizar seu hash; nunca apenas recalcular hashes para ocultar uma decisão obsoleta.
 
 ## KNOW-01
 
-Ao concluir demanda: capturar `git diff <base>`, staged quando pertinente e `git ls-files --others --exclude-standard`; classificar renomes/dele??es e executar `python scripts/knowledge.py sync` uma vez depois das verifica??es. O Graphify reutiliza extra??o incremental; staging remove refer?ncias a arquivos removidos. Reconciliar fatos aceitos e registrar resultado aqui no sync-log. Validar recupera??o cruzada quando contrato/backend mudarem.
+Ao concluir demanda: capturar `git diff <base>`, staged quando pertinente e `git ls-files --others --exclude-standard`; classificar renomes/deleções e executar `python scripts/knowledge.py sync` uma vez depois das verificações. O Graphify reutiliza extração incremental; staging remove referências a arquivos removidos. Reconciliar fatos aceitos e registrar resultado aqui no sync-log. Validar recuperação cruzada quando contrato/backend mudarem.
 
-Allowlist: contratos raiz, `.gitignore`, documenta??o Markdown em docs, JSON espec?fico de identidade/mem?ria, Python em scripts e tests. Exclu?dos: configura??es de clientes, `.env`, logs, .local, depend?ncias, arquivos fora da allowlist, symlinks/junctions e fontes privadas. O manifesto n?o inclui a si pr?prio nem o log de auditoria, evitando autorrefer?ncia.
+Allowlist: contratos raiz, `.gitignore`, documentação Markdown em docs, JSON específico de identidade/memória, Python em scripts e tests. Excluídos: configurações de clientes, `.env`, logs, .local, dependências, arquivos fora da allowlist, symlinks/junctions e fontes privadas. O manifesto não inclui a si próprio nem o log de auditoria, evitando autorreferência.
 
-A sincroniza??o ? um comando execut?vel do gate de entrega, orientado pelo contrato; n?o foi criado daemon ou agendamento oculto. Claude-Mem autom?tico n?o ? usado: sua captura ampla n?o ? necess?ria para esta mem?ria factual isolada.
+A sincronização é um comando executável do gate de entrega, orientado pelo contrato; não foi criado daemon ou agendamento oculto. Claude-Mem automático não é usado: sua captura ampla não é necessária para esta memória factual isolada.
