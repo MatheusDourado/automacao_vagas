@@ -1,14 +1,32 @@
 // Smoke ao vivo: chama cada conector uma vez com fetch real. Não persiste nada; não roda em CI/testes.
-// Uso: node scripts/smoke_sources.ts
+// Uso: node scripts/smoke_sources.ts [conector ...]  (sem argumentos: todas as fontes)
 import { readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
-import { fetchAshby, fetchGreenhouse, fetchLever } from "../packages/discovery/src/index.ts";
+import {
+  fetchAshby,
+  fetchGreenhouse,
+  fetchHimalayas,
+  fetchLever,
+  fetchRemoteOk,
+  fetchWorkingNomads,
+} from "../packages/discovery/src/index.ts";
 import { validateSources } from "../packages/ingest/src/index.ts";
 
-const FETCHERS = { greenhouse: fetchGreenhouse, lever: fetchLever, ashby: fetchAshby } as const;
+const FETCHERS = {
+  greenhouse: fetchGreenhouse,
+  lever: fetchLever,
+  ashby: fetchAshby,
+  himalayas: fetchHimalayas,
+  remoteok: fetchRemoteOk,
+  workingnomads: fetchWorkingNomads,
+} as const;
 
 const raw = readFileSync(new URL("../config/sources.json", import.meta.url), "utf8");
-for (const s of validateSources(JSON.parse(raw), Object.keys(FETCHERS))) {
+const only = process.argv.slice(2);
+const unknown = only.filter((c) => !(c in FETCHERS));
+if (unknown.length > 0) throw new Error(`conector desconhecido: ${unknown.join(", ")}`);
+const sources = validateSources(JSON.parse(raw), Object.keys(FETCHERS));
+for (const s of sources.filter((x) => only.length === 0 || only.includes(x.connector))) {
   const label = `${s.connector}/${s.board}`.padEnd(28);
   try {
     const r = await FETCHERS[s.connector as keyof typeof FETCHERS](s.board);

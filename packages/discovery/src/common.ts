@@ -24,12 +24,13 @@ export interface ConnectorOptions {
 }
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
+export const USER_AGENT = "careerops-bot (+https://github.com/MatheusDourado/automacao_vagas)";
 
 /** GET JSON público sem autenticação; HTTP não-2xx, timeout e JSON inválido viram erro. */
 export async function getJson(url: string, options: ConnectorOptions): Promise<unknown> {
   const doFetch = options.fetch ?? globalThis.fetch;
   const response = await doFetch(url, {
-    headers: { accept: "application/json" },
+    headers: { accept: "application/json", "user-agent": USER_AGENT },
     signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status} em ${url}`);
@@ -83,6 +84,11 @@ const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 export function assertId(id: string): string {
   if (!ID_PATTERN.test(id)) throw new Error(`id de board/empresa inválido: ${JSON.stringify(id)}`);
   return id;
+}
+
+/** Feed único de agregador: só o board "all" é aceito; a URL nunca vem do argumento. */
+export function assertAllBoard(board: string): void {
+  if (board !== "all") throw new Error(`board inválido (use "all"): ${JSON.stringify(board)}`);
 }
 
 /** Valida cada item com rawJobSchema; item inválido é reportado, nunca derruba o lote. */

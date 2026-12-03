@@ -152,5 +152,26 @@
     "company": "Zapier",
     "why": "100% remota global",
     "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "himalayas",
+    "board": "all",
+    "company": "Himalayas",
+    "why": "Agregador de vagas 100% remotas (API publica oficial); restricoes de regiao ficam no local",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "remoteok",
+    "board": "all",
+    "company": "Remote OK",
+    "why": "Agregador de vagas 100% remotas (API publica); exige link de volta e mencao a fonte",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "workingnomads",
+    "board": "all",
+    "company": "Working Nomads",
+    "why": "Agregador de vagas 100% remotas (API publica de vagas expostas); todas as categorias",
+    "termsCheckedAt": "2026-12-03"
   }
 ]
