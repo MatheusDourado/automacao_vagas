@@ -10,7 +10,7 @@ permissions:
   pull-requests: read
 concurrency:
   group: governance-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: false # um run de review nao pode cancelar o do push mais novo
 jobs:
   governance:
     runs-on: ubuntu-latest

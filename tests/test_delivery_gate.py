@@ -49,6 +49,8 @@ class DeliveryGateTests(unittest.TestCase):
         self.assertTrue(check(reviews=[{**ok, 'body': 'agent-review: old APROVADO'}]))
         self.assertTrue(check(reviews=[{**ok, 'commit_id': 'old'}]))
         self.assertTrue(check(reviews=[ok, {**ok, 'body': f'agent-review: {HEAD} REPROVADO'}]))
+        self.assertTrue(check(reviews=[{**ok, 'state': 'DISMISSED'}]))
+        self.assertTrue(check(reviews=[{**REVIEW[0], 'state': 'DISMISSED'}]))
 
     def test_promotion_order_is_dev_homol_prod(self):
         self.assertEqual(check(base='homol', head='dev'), [])
@@ -57,6 +59,7 @@ class DeliveryGateTests(unittest.TestCase):
         self.assertTrue(check(base='prod', head='dev'))
         self.assertTrue(check(base='dev', head='prod'))
         self.assertTrue(check(base='main', head='feat/x'))
+        self.assertTrue(check(base='homol', head='dev', same_repo=False))
 
     def test_pending_suites_block_only_promotion(self):
         pending = {'unit': 'ci', 'ords': 'pending'}

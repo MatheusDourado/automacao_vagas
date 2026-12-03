@@ -20,7 +20,7 @@ def section(body, name):
 
 
 def reviewed(review, head_sha):
-    if review['commit_id'] != head_sha:
+    if review['commit_id'] != head_sha or review.get('state') == 'DISMISSED':
         return False
     if review['user']['login'] in REVIEWERS:
         return True
@@ -28,19 +28,19 @@ def reviewed(review, head_sha):
             and f'agent-review: {head_sha} APROVADO' in (review.get('body') or ''))
 
 
-def problems(title, body, base, head, head_sha, reviews, gates):
+def problems(title, body, base, head, head_sha, reviews, gates, same_repo=True):
     found = []
     if not TITLE.match(title or ''):
         found.append('titulo fora de Conventional Commits (vira a mensagem do squash)')
     found += [f'secao vazia ou ausente: ## {s}' for s in SECTIONS if not section(body or '', s)]
     if any(f'agent-review: {head_sha} REPROVADO' in (r.get('body') or '') and r.get('author_association') in TRUSTED
-           for r in reviews):
+           and r.get('state') != 'DISMISSED' for r in reviews):
         found.append(f'agent-review REPROVADO no HEAD {head_sha}')
     elif not any(reviewed(r, head_sha) for r in reviews):
         found.append(f'sem revisao de IA (Copilot ou agent-review APROVADO) no HEAD {head_sha}')
     if base not in ('dev', *FLOW):
         found.append(f'base {base} fora do fluxo dev -> homol -> prod')
-    elif base in FLOW and head != FLOW[base]:
+    elif base in FLOW and (head != FLOW[base] or not same_repo):
         found.append(f'{base} so aceita PR vindo de {FLOW[base]}')
     elif base == 'dev' and head in FLOW:
         found.append('promocao reversa para dev bloqueada')
@@ -68,7 +68,8 @@ def main():
     pr = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))['pull_request']
     gates = json.loads(GATES.read_text(encoding='utf-8'))['suites']
     found = problems(pr['title'], pr['body'], pr['base']['ref'], pr['head']['ref'], pr['head']['sha'],
-                     reviews(os.environ['GITHUB_REPOSITORY'], pr['number'], os.environ['GITHUB_TOKEN']), gates)
+                     reviews(os.environ['GITHUB_REPOSITORY'], pr['number'], os.environ['GITHUB_TOKEN']), gates,
+                     (pr['head']['repo'] or {}).get('full_name') == os.environ['GITHUB_REPOSITORY'])
     for item in found:
         print(f'::error::{item}')
     print('governance: ' + ('FAIL' if found else 'PASS'))

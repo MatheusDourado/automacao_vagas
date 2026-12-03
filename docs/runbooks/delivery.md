@@ -28,7 +28,9 @@ Aceitas no HEAD atual:
 gh pr review <n> --comment --body "agent-review: <sha> APROVADO`n<achados e verificações>"
 ```
 
-Após novo push, a revisão precisa ser refeita para o novo HEAD.
+Após novo push, a revisão precisa ser refeita para o novo HEAD. Reviews `DISMISSED` não contam.
+
+Limitação conhecida: `pull_request` executa o gate e o `ci.yml` da própria PR, então uma PR pode alterar suas regras. Mitigação: só o dono faz merge, e toda mudança em `.github/` ou `scripts/delivery_gate.py` deve ser apontada na seção Revisão. CODEOWNERS com revisão obrigatória travaria a conta única.
 
 ## Suítes pendentes
 
