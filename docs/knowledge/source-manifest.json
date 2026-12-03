@@ -1,13 +1,13 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/evals-filters",
+  "branch": "ci/promotion-macos-gate",
   "target_ref": "working-tree",
-  "base_ref": "249775802f67cfeeb340ccdc1fe3c7b5598159a9",
+  "base_ref": "e2e3403bf139a3d231b3f9da58822cddb53100f9",
   "confidence": "verified",
   "sources": [
     {
       "path": ".gitignore",
-      "sha256": "6574441dc5426a0d16e4fe5e0c5e6c4f98d6f8cc294cb133be8a4e7970af63ed"
+      "sha256": "19b7aaf93cb5d83222dc3328f84f2fea47402fc7d4cbe39a37dd2e1bfb27bfee"
     },
     {
       "path": "AGENTS.md",
@@ -75,7 +75,7 @@
     },
     {
       "path": "docs/runbooks/delivery.md",
-      "sha256": "7adfa50f7de82b648bd26259738aaea7e4757ae94ccd9f2a29d6b35e16781e6d"
+      "sha256": "48ff3e4657bf4351f2eb7eebbead1352033bd26dc704cbd80306e9039805872e"
     },
     {
       "path": "docs/runbooks/development.md",
