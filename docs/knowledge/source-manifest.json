@@ -1,13 +1,13 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/ingest-pipeline",
+  "branch": "feat/profile-loader",
   "target_ref": "working-tree",
-  "base_ref": "f6db95d1d755b2aaba903fd0e15a1d12c848a1b3",
+  "base_ref": "7fe7f36e02954aa76b17e55391e0b8fe4079542e",
   "confidence": "verified",
   "sources": [
     {
       "path": ".gitignore",
-      "sha256": "dd7011838bb6c7dd60ba9381dce931564706794024d6ee5109797c237e7e5a14"
+      "sha256": "6574441dc5426a0d16e4fe5e0c5e6c4f98d6f8cc294cb133be8a4e7970af63ed"
     },
     {
       "path": "AGENTS.md",
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/knowledge/memory.json",
-      "sha256": "ec7b58985d52d2d49788bd0473c0c8d957feec18797518bc1fb608b1b6c54611"
+      "sha256": "1569b57873da29022b96b84881d2235aff7c9d2bc5ec969bce6139a4eb248bd8"
     },
     {
       "path": "docs/knowledge/project.json",
@@ -71,7 +71,7 @@
     },
     {
       "path": "docs/product.md",
-      "sha256": "d7d528392953564860f46870d06c869e266b3545ac7963c7b1eac552d98e1cf4"
+      "sha256": "19383536e3adf66cc1746bdeb94fb427ed38b046bf6d89832a7d782542ba0f16"
     },
     {
       "path": "docs/runbooks/delivery.md",

@@ -11,6 +11,12 @@
 - delta: novos packages/ingest, packages/db/migrations/0002_job_facts.sql, packages/db/tests/upgrade.test.ts, docs/adr/0004-ingest-pipeline.md; alterados journal, schema.ts, transitions.ts (facts opcional), pnpm-lock.yaml, índice e manifesto. Sem renomes ou deleções. Correções da revisão: reavaliação de duplicatas em discovered, zod removido, unique tratado como duplicata, testes adicionais.
 - gates: pnpm verify 68 testes, task bb57742f5075478d8f8d202cdc8068f3 SUCCEEDED/0 (revisão: 489246955181400995317c69f606a403 na 1ª rodada).
 - local_sync: task d0b37c97ed204b3085549e02c43a34ed SUCCEEDED/0; segundo sync após esta edição.
+## profile-loader-2026-12-03
+
+- escopo: pacote packages/profile com loadPreferences (leitura de profile/preferences.json validada por preferencesSchema, erros sem conteúdo do arquivo) e config/preferences.example.json sintético; DEFAULT_PREFERENCES_PATH resolvido pela raiz do repo; .gitignore endurecido (/profile/, **/profile/preferences.*, config/preferences.json, /data/, /artifacts/, /backups/); docs/product.md aponta para profile/preferences.json.
+- delta: novos packages/profile (package.json, src/index.ts, tests/profile.test.ts), config/preferences.example.json; .gitignore; docs/product.md (yaml -> json); pnpm-lock.yaml (workspace packages/profile); docs/knowledge/source-manifest.json regenerado. Sem renomes ou deleções.
+- task ids: verify 8e45050a8f334976aad896486ae0adb7 FAILED/1 (formatação Biome; corrigida); verify d6309cab3e6049d8be45862384a2944c SUCCEEDED/0 (62 testes); sync 6b6301c70ab04f9887511d50fe3136bc e c07a55fef893473989f4361d1aa32784 SUCCEEDED/0; revisão: verify ffcb499041db41b8ab922f329f6da404 SUCCEEDED/0 (64 testes); sync 30f8c94d7c494aac95f583f84719170e SUCCEEDED/0.
+- git check-ignore: profile/preferences.json, packages/profile/profile/preferences.json, config/preferences.json, data/, artifacts/, backups/ ignorados; packages/profile/src/index.ts e config/preferences.example.json não ignorados; git ls-files -ci vazio.
 
 ## macos-on-promotion-2026-12-03
 
