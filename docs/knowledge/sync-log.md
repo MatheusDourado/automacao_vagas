@@ -7,6 +7,7 @@
 - gates: pnpm verify 93 testes, task dd34196851954c3b8a90819313d12939 SUCCEEDED/0 (anterior f3f1148b57704a3bbedaeac07aa15984 falhou só por formatação Biome, corrigida); install --frozen-lockfile 63139f64550249b68acda3ba4e91d865.
 - local_sync: task fc4310dfbd3c443a99fcdbf39a833902 SUCCEEDED/0; unittest 978fea16a80a446f84fc215e1a0e0184 SUCCEEDED/0 (17 testes). Recall contract OK.
 
+- revisão Opus: APROVADO com 4 ajustes aplicados (export duplicado, fileURLToPath no teste, flag sem valor falha, teste de withoutFacts); verify 2fc2936da0ac41d5a1702a0e42f71ec2, 94 testes.
 ## governance-review-race-2026-12-03
 
 - escopo: governance-review aguarda até 2 min o run governance do HEAD antes de reexecutar; corrige corrida observada no PR #13 (review publicado segundos após o push falhou com "sem run governance").

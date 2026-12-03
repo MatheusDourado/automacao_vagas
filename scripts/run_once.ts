@@ -11,7 +11,10 @@ import { DEFAULT_PREFERENCES_PATH, loadPreferences } from "../packages/profile/s
 
 const flag = (name: string) => {
   const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
+  if (i < 0) return undefined;
+  const v = process.argv[i + 1];
+  if (!v || v.startsWith("--")) throw new Error(`${name} exige um valor`);
+  return v;
 };
 const dbPath =
   flag("--db") ?? fileURLToPath(new URL("../.local/careerops.sqlite", import.meta.url));

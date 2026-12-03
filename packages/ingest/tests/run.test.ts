@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { applications, openDatabase } from "@careerops/db";
 import { expect, it } from "vitest";
 import { fetchAshby, fetchGreenhouse, fetchLever } from "../../discovery/src/index.ts";
@@ -26,10 +27,7 @@ const fetchers: Record<string, Fetcher> = {
 };
 const sources = [source("greenhouse", "a"), source("lever", "b"), source("ashby", "c")];
 const preferences = loadPreferences(
-  new URL("../../../config/preferences.example.json", import.meta.url).pathname.replace(
-    /^\/([A-Za-z]:)/,
-    "$1",
-  ),
+  fileURLToPath(new URL("../../../config/preferences.example.json", import.meta.url)),
 );
 const now = new Date("2026-12-03T12:00:00.000Z");
 
@@ -77,6 +75,24 @@ it(
     expect(r.sources.map((s) => s.error)).toEqual([undefined, "HTTP 500", undefined]);
     expect(r.totals.errors).toBe(1);
     expect(r.sources[2]?.inserted).toBeGreaterThan(0);
+  }),
+);
+
+it(
+  "conta vagas aceitas sem fatos extraídos",
+  withDb(async (db) => {
+    const noFacts: Fetcher = async (b, o) => {
+      const r = await fetchGreenhouse(b, { ...o, fetch: fakeFetch("greenhouse") });
+      return { ...r, accepted: r.accepted.map((x, i) => (i === 0 ? { ...x, facts: {} } : x)) };
+    };
+    const r = await runOnce({
+      sources: [sources[0] as Source],
+      fetchers: { greenhouse: noFacts },
+      db,
+      preferences,
+      now,
+    });
+    expect(r.sources[0]?.withoutFacts).toBe(1);
   }),
 );
 
