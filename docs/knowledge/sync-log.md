@@ -5,6 +5,12 @@
 - escopo: memória factual compartilhada por projeto (recall valida só project_id; frescor por hash); grafo segue por branch. Proveniência: decisão do usuário em 03/12/2026.
 - delta: scripts/knowledge.py, tests/test_knowledge.py, AGENTS.md, docs/knowledge/index.md, memory.json (sem campo branch; scope automacao_vagas/shared; hashes das 3 fatos conferidos, só environment.contract atualizado por edição do AGENTS.md, resumo reverificado verdadeiro), manifesto. Sem renomes ou deleções.
 - tasks: testes e1adb50cf3d446108557bba7e50fea49; sync b490d7777ff242e3bb4e0737717aa334.
+## ingest-pipeline-2026-12-03
+
+- escopo: pacote packages/ingest (persistência de vagas descobertas e filtros eliminatórios, offline), migração 0002_job_facts e ADR 0004.
+- delta: novos packages/ingest, packages/db/migrations/0002_job_facts.sql, packages/db/tests/upgrade.test.ts, docs/adr/0004-ingest-pipeline.md; alterados journal, schema.ts, transitions.ts (facts opcional), pnpm-lock.yaml, índice e manifesto. Sem renomes ou deleções. Correções da revisão: reavaliação de duplicatas em discovered, zod removido, unique tratado como duplicata, testes adicionais.
+- gates: pnpm verify 68 testes, task bb57742f5075478d8f8d202cdc8068f3 SUCCEEDED/0 (revisão: 489246955181400995317c69f606a403 na 1ª rodada).
+- local_sync: task d0b37c97ed204b3085549e02c43a34ed SUCCEEDED/0; segundo sync após esta edição.
 
 ## macos-on-promotion-2026-12-03
 

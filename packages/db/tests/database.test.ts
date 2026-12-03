@@ -168,7 +168,7 @@ describe("SQLite persistence and boundaries", () => {
       const fresh = openDatabase(freshFilename);
       connections.push(fresh);
       expect(fresh.$client.prepare("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual(
-        { n: 1 },
+        { n: 2 },
       );
     } finally {
       await Promise.all(workers.map((worker) => worker.terminate()));

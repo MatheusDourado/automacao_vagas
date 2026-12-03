@@ -1,4 +1,4 @@
-import type { ApplicationStatus } from "@careerops/contracts";
+import type { ApplicationStatus, JobFacts } from "@careerops/contracts";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const jobs = sqliteTable(
@@ -11,6 +11,7 @@ export const jobs = sqliteTable(
     title: text("title").notNull(),
     url: text("url").notNull(),
     description: text("description").notNull(),
+    facts: text("facts", { mode: "json" }).$type<JobFacts>(),
   },
   (table) => [uniqueIndex("jobs_source_identity").on(table.sourceId, table.externalId)],
 );

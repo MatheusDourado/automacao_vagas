@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/knowledge-shared-memory",
+  "branch": "feat/ingest-pipeline",
   "target_ref": "working-tree",
-  "base_ref": "af753bf248394d6670593ef0d837e5d6c7266bf6",
+  "base_ref": "f6db95d1d755b2aaba903fd0e15a1d12c848a1b3",
   "confidence": "verified",
   "sources": [
     {
@@ -42,6 +42,10 @@
       "sha256": "a803f58e2ebcf898e8ebbc7143e8a4eaa42097efc2d145c0c79c852220a2dff6"
     },
     {
+      "path": "docs/adr/0004-ingest-pipeline.md",
+      "sha256": "94968a515d3ad5fb91f8eb21b4acc61bef68478c7aebf10aeaa230fb51c4182a"
+    },
+    {
       "path": "docs/architecture.md",
       "sha256": "85e11b0d2a827edcb6a3b9612f748836eed800550fd04d25fe3b26df77665941"
     },
@@ -55,7 +59,7 @@
     },
     {
       "path": "docs/knowledge/index.md",
-      "sha256": "cc002d05de8f7a3c082a717856ea9b973ef76cceebd3d89921a9ad6055c9170d"
+      "sha256": "fa1b71916d286d394204cbaafc5ddaf1eae39885064a2ee555002598462d16f8"
     },
     {
       "path": "docs/knowledge/memory.json",
