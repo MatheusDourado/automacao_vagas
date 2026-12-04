@@ -26,12 +26,15 @@ export type ExecutorDeps = {
 const SCRIPT = `on run argv
   set theAttachment to POSIX file (item 4 of argv)
   tell application "Mail"
-    set m to make new outgoing message with properties {subject:(item 2 of argv), content:(item 3 of argv), visible:false}
+    -- visible:false or no sender makes Mail park the message in Drafts while send reports nothing
+    set m to make new outgoing message with properties {subject:(item 2 of argv), content:(item 3 of argv), visible:true}
     tell m
+      set sender to (item 1 of argv)
       make new to recipient at end of to recipients with properties {address:(item 1 of argv)}
       make new attachment with properties {file name:theAttachment} at after the last paragraph
     end tell
-    send m
+    delay 2
+    if not (send m) then error "Mail.app recusou o envio"
   end tell
 end run
 `;

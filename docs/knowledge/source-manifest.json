@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "tmp-e2e",
+  "branch": "feat/e2e-mvp",
   "target_ref": "working-tree",
-  "base_ref": "afc760d712c3774ccda4a5ed25430202b990465d",
+  "base_ref": "712d58c7fbcc04e5055bf752fa529c316b450f9e",
   "confidence": "verified",
   "sources": [
     {
@@ -303,7 +303,7 @@
     },
     {
       "path": "packages/executor/src/index.ts",
-      "sha256": "9e7fc5721b8997264df5288ee4715272b580b904f939afe4d4284c0cf07ab088"
+      "sha256": "b45a3af0beb2f5f166636a6ab1f9753f63c92a41ff3d378c76dd72aeb7166061"
     },
     {
       "path": "packages/executor/tests/executor.test.ts",
