@@ -134,3 +134,10 @@ it("selectSources ignora desabilitadas e, com onlyBrazil, só aceita companyCoun
   ]);
   expect(selectSources(all, { onlyBrazil: true }).map((s) => s.board)).toEqual(["br"]);
 });
+
+it("email-alerts exige senders e passa na seleção onlyBrazil mesmo como mixed", () => {
+  const s = { ...source("email-alerts", "linkedin"), companyCountry: "mixed" };
+  expect(() => validateSources([s], ["email-alerts"])).toThrow("senders");
+  const ok = validateSources([{ ...s, senders: ["a@b.com"] }], ["email-alerts"]);
+  expect(selectSources(ok, { onlyBrazil: true })).toHaveLength(1);
+});

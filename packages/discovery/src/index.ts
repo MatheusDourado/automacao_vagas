@@ -1,10 +1,20 @@
 export { ASHBY_SOURCE, fetchAshby } from "./ashby.ts";
+export { isBrazilLocation } from "./brazil.ts";
 export type {
   ConnectorOptions,
   DiscoveredJob,
   DiscoveryResult,
   RejectedItem,
 } from "./common.ts";
+export {
+  type AlertMessage,
+  EMAIL_ALERT_BOARDS,
+  EMAIL_ALERTS_SOURCE,
+  fetchEmailAlerts,
+  parseAlert,
+  plainFromSource,
+  readAlertMessages,
+} from "./email-alerts.ts";
 export { fetchGithubIssues, GITHUB_ISSUES_SOURCE } from "./github-issues.ts";
 export { fetchGreenhouse, GREENHOUSE_SOURCE } from "./greenhouse.ts";
 export { fetchHimalayas, HIMALAYAS_SOURCE } from "./himalayas.ts";

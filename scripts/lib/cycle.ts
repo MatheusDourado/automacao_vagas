@@ -9,6 +9,7 @@ import {
 } from "../../packages/db/src/index.ts";
 import {
   fetchAshby,
+  fetchEmailAlerts,
   fetchGithubIssues,
   fetchGreenhouse,
   fetchHimalayas,
@@ -44,6 +45,7 @@ const fetchers = {
   programathor: polite(fetchProgramathor),
   weworkremotely: polite(fetchWeworkremotely),
   "github-issues": polite(fetchGithubIssues),
+  "email-alerts": fetchEmailAlerts, // substituído em ingestAll (precisa de onlyBrazil); aqui só valida o nome
 };
 
 export async function ingestAll(db: CareerDatabase, preferences: Preferences) {
@@ -54,7 +56,11 @@ export async function ingestAll(db: CareerDatabase, preferences: Preferences) {
   ) as { onlyBrazil: boolean };
   return runOnce({
     sources: selectSources(sources, { onlyBrazil }),
-    fetchers,
+    fetchers: {
+      ...fetchers,
+      // lê o Mail.app local (sem pausa de rede); sob onlyBrazil filtra cada vaga pelo local
+      "email-alerts": async (board, o) => fetchEmailAlerts(board, { ...o, onlyBrazil }),
+    },
     db,
     preferences,
     now: new Date(),

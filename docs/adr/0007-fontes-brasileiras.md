@@ -14,3 +14,7 @@ Data: 03/12/2026. Status: adotado (MVP).
 ## Limites
 
 Os filtros não eliminam por cargo: vagas não técnicas e títulos com "Júnior" sem label passam. País da empresa é julgamento manual (Wildlife Studios: fundada em São Paulo, sede jurídica nos EUA). Termos de serviço não revisados.
+
+## Adendo: alertas por e-mail (tier 3)
+
+Conector `email-alerts` com uma fonte por plataforma (linkedin, indeed, glassdoor, catho, infojobs, vagascom, gupy) e campo `senders` obrigatório nessas entradas. Lê o Mail.app via osascript (script fixo por stdin; dias e remetentes por argv), filtrando no Mail por remetente e data; usa o `source` MIME porque o `content` do Mail descarta URLs. Plataformas globais ficam `mixed` e passam em `selectSources` sob `onlyBrazil` porque cada vaga é filtrada por `isBrazilLocation` (vaga sem local é descartada). Parsers são ancorados na URL canônica da vaga (hash estável como `externalId`) e tomam as linhas anteriores como título, empresa e local. Limites: só o formato do LinkedIn foi validado com e-mails reais (contagens, sem conteúdo); os demais seguem formatos públicos conhecidos e podem exigir ajuste; teto de 200 mensagens por leitura.
