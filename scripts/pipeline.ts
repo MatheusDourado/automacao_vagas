@@ -16,7 +16,7 @@ import {
 } from "../packages/profile/src/index.ts";
 import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
 import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
-import { ingestAll, scorePending } from "./lib/cycle.ts";
+import { activeSourceFilter, ingestAll, scorePending } from "./lib/cycle.ts";
 import { dataRoot, defaultDbPath, flag, loadEnv } from "./lib/env.ts";
 
 loadEnv();
@@ -39,7 +39,9 @@ try {
   summary.score = { pendentes: s.pending, ...s.stats };
 
   // `drafting` = pedido de ajuste do Telegram; `scored` = aprovadas pelo corte e ainda sem rascunho.
+  const active = activeSourceFilter();
   const candidates = draftableApplications(db)
+    .filter(active)
     .sort((a, b) => Number(b.status === "drafting") - Number(a.status === "drafting"))
     .slice(0, limit);
   summary.drafts = [];

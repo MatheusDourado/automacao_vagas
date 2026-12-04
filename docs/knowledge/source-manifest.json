@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/dash-pt",
   "target_ref": "working-tree",
-  "base_ref": "c177bc868bf441d62526f3311a50ab2793886185",
+  "base_ref": "04db0bf21fb9e9d8df156f3dc7466db76a323ea0",
   "confidence": "verified",
   "sources": [
     {
@@ -211,7 +211,7 @@
     },
     {
       "path": "packages/db/src/e2e.ts",
-      "sha256": "982288fa8a159a8ec1ddd2fb1cb8d501f3b2047e0db058e7d779be0ab0183eb4"
+      "sha256": "cc89946e514a746a54557c79eccf6030126c423d02f5a03e0782d3e7a2fec97d"
     },
     {
       "path": "packages/db/src/index.ts",
@@ -382,6 +382,10 @@
       "sha256": "2104ec95ed812963a47abe0eb52cc088d3b1591591e0df649c1246a76483ffa9"
     },
     {
+      "path": "packages/ingest/tests/active-sources.test.ts",
+      "sha256": "f8d6d6b947652bb3d9f590088433b1a128e0440c457afc99f801f391b5fdb77b"
+    },
+    {
       "path": "packages/ingest/tests/filters-invalid.test.ts",
       "sha256": "4f013493ec355691dc404a1dc09bb095cd964c76000ea2f29ac76de6693dab58"
     },
@@ -483,7 +487,7 @@
     },
     {
       "path": "scripts/lib/cycle.ts",
-      "sha256": "880bd038b31aae59454be30158684b35f09f8c21236600dbbb580c9faff71d15"
+      "sha256": "447a3bb42dbf05021bdd38983ac078c6978a9a1c56d23e8e2b84127dce9ae126"
     },
     {
       "path": "scripts/lib/env.ts",
@@ -491,7 +495,7 @@
     },
     {
       "path": "scripts/pipeline.ts",
-      "sha256": "eaa65635a6233601c6bd6d7234ab937e5d614154587d4dd9a98ff52a6dbc6018"
+      "sha256": "099af3bb5ac7a66a3d8bb8e5b2d47d27370f3e1ee20b728927e50af772ceaf5f"
     },
     {
       "path": "scripts/run_once.ts",

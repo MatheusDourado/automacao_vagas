@@ -55,6 +55,27 @@ const fetchers = {
 };
 
 /** `only` restringe a execução a esses conectores (ex.: smoke de fontes novas). */
+const ATS = new Set(["greenhouse", "lever", "ashby"]);
+
+/**
+ * Whether a stored job still belongs to the active source selection (onlyBrazil, enabled), so
+ * jobs scored before a source was disabled are not drafted. ATS boards are told apart by company.
+ */
+export function activeSourceFilter() {
+  const raw = readFileSync(new URL("../../config/sources.json", import.meta.url), "utf8");
+  const sources = validateSources(JSON.parse(raw), Object.keys(fetchers));
+  const { onlyBrazil } = JSON.parse(
+    readFileSync(new URL("../../config/discovery.json", import.meta.url), "utf8"),
+  ) as { onlyBrazil: boolean };
+  const active = selectSources(sources, { onlyBrazil });
+  const connectors = new Set(active.map((s) => s.connector));
+  const companies = new Set(
+    active.filter((s) => ATS.has(s.connector)).map((s) => s.company.toLowerCase()),
+  );
+  return (job: { sourceId: string; company: string }) =>
+    ATS.has(job.sourceId) ? companies.has(job.company.toLowerCase()) : connectors.has(job.sourceId);
+}
+
 export async function ingestAll(
   db: CareerDatabase,
   preferences: Preferences,

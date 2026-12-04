@@ -268,6 +268,7 @@ export function draftableApplications(db: CareerDatabase) {
       status: applications.status,
       company: jobs.company,
       title: jobs.title,
+      sourceId: jobs.sourceId,
     })
     .from(applications)
     .innerJoin(jobs, eq(jobs.id, applications.jobId))
