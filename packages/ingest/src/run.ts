@@ -8,6 +8,9 @@ export interface Source {
   company: string;
   why: string;
   termsCheckedAt: string;
+  /** País-sede da empresa (ISO 3166-1 alfa-2) ou "mixed" para agregadores. */
+  companyCountry: string;
+  enabled: boolean;
 }
 
 export type Fetcher = (
@@ -24,6 +27,10 @@ export function validateSources(data: unknown, connectors: readonly string[]): S
     for (const k of ["board", "company", "why", "termsCheckedAt"]) {
       if (typeof o[k] !== "string" || o[k] === "") throw new Error(`#${i}: campo ${k} inválido`);
     }
+    if (typeof o.companyCountry !== "string" || !/^([A-Z]{2}|mixed)$/.test(o.companyCountry)) {
+      throw new Error(`#${i}: companyCountry deve ser ISO de 2 letras maiúsculas ou "mixed"`);
+    }
+    if (typeof o.enabled !== "boolean") throw new Error(`#${i}: enabled deve ser booleano`);
     if (typeof o.connector !== "string" || !connectors.includes(o.connector)) {
       throw new Error(`#${i}: connector inválido: ${String(o.connector)}`);
     }
@@ -39,6 +46,14 @@ export function validateSources(data: unknown, connectors: readonly string[]): S
     seen.add(key);
     return o as unknown as Source;
   });
+}
+
+/** Fontes habilitadas; com onlyBrazil, só empresas brasileiras (agregadores "mixed" ficam de fora). */
+export function selectSources(
+  sources: readonly Source[],
+  config: { onlyBrazil: boolean },
+): Source[] {
+  return sources.filter((s) => s.enabled && (!config.onlyBrazil || s.companyCountry === "BR"));
 }
 
 export interface SourceRun {

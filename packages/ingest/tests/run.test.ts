@@ -6,7 +6,13 @@ import { applications, openDatabase } from "@careerops/db";
 import { expect, it } from "vitest";
 import { fetchAshby, fetchGreenhouse, fetchLever } from "../../discovery/src/index.ts";
 import { loadPreferences } from "../../profile/src/index.ts";
-import { type Fetcher, runOnce, type Source, validateSources } from "../src/index.ts";
+import {
+  type Fetcher,
+  runOnce,
+  type Source,
+  selectSources,
+  validateSources,
+} from "../src/index.ts";
 
 const fixture = (name: string) =>
   readFileSync(new URL(`../../discovery/tests/fixtures/${name}.json`, import.meta.url), "utf8");
@@ -19,6 +25,8 @@ const source = (connector: string, board: string): Source => ({
   company: "Example",
   why: "teste",
   termsCheckedAt: "2026-12-03",
+  companyCountry: "BR",
+  enabled: true,
 });
 const fetchers: Record<string, Fetcher> = {
   greenhouse: (b, o) => fetchGreenhouse(b, { ...o, fetch: fakeFetch("greenhouse") }),
@@ -101,4 +109,28 @@ it("validateSources rejeita conector desconhecido e duplicatas", () => {
   expect(() =>
     validateSources([source("greenhouse", "a"), source("greenhouse", "A")], ["greenhouse"]),
   ).toThrow("duplicada");
+});
+
+it("validateSources exige companyCountry (ISO ou mixed) e enabled booleano", () => {
+  const ok = source("greenhouse", "a");
+  expect(() => validateSources([{ ...ok, companyCountry: "brazil" }], ["greenhouse"])).toThrow(
+    "companyCountry",
+  );
+  expect(() => validateSources([{ ...ok, enabled: "yes" }], ["greenhouse"])).toThrow("enabled");
+  expect(validateSources([{ ...ok, companyCountry: "mixed" }], ["greenhouse"])).toHaveLength(1);
+});
+
+it("selectSources ignora desabilitadas e, com onlyBrazil, só aceita companyCountry BR", () => {
+  const all = [
+    source("greenhouse", "br"),
+    { ...source("greenhouse", "off"), enabled: false },
+    { ...source("greenhouse", "us"), companyCountry: "US" },
+    { ...source("greenhouse", "agg"), companyCountry: "mixed" },
+  ];
+  expect(selectSources(all, { onlyBrazil: false }).map((s) => s.board)).toEqual([
+    "br",
+    "us",
+    "agg",
+  ]);
+  expect(selectSources(all, { onlyBrazil: true }).map((s) => s.board)).toEqual(["br"]);
 });

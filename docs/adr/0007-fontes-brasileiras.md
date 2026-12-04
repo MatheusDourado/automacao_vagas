@@ -1,0 +1,16 @@
+# ADR 0007 — fontes só de empresas brasileiras
+
+Data: 03/12/2026. Status: adotado (MVP).
+
+## Decisão
+
+- `config/sources.json` ganha `companyCountry` (ISO alfa-2 ou `mixed`) e `enabled`, ambos obrigatórios em `validateSources`.
+- `config/discovery.json` com `onlyBrazil: true` (arquivo à parte para não quebrar o formato de array). `selectSources` mantém só `enabled` e, com `onlyBrazil`, só `companyCountry === "BR"`; `mixed` nunca roda nesse modo.
+- Multinacionais (GitLab, Docker, Sentry etc., Clara/Kavak como MX) e agregadores globais (Himalayas, Remote OK, Working Nomads, WWR) ficam `enabled: false`.
+- Novas fontes BR: boards GitHub (frontendbr, backend-br, react-brasil), Inter, Wildlife Studios, RD Station, Neon. Outras empresas sondadas (PicPay, Creditas, Loft, CloudWalk, Hotmart, Olist, Cora, iFood, ContaAzul etc.) não têm board público nos três ATS suportados.
+- Gupy: `portal.api.gupy.io` respondeu 404 nos endpoints de vagas; sem conector.
+- `junior` entra em `jobFactsSchema` só por label explícito e é sempre rejeitado pelos filtros.
+
+## Limites
+
+Os filtros não eliminam por cargo: vagas não técnicas e títulos com "Júnior" sem label passam. País da empresa é julgamento manual (Wildlife Studios: fundada em São Paulo, sede jurídica nos EUA). Termos de serviço não revisados.

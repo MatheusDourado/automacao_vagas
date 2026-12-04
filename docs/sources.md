@@ -4,7 +4,11 @@ Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao v
 
 ## Execução única
 
-`node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>]` (via `scripts/task_runner.py`, 29 fontes com pausa de 1 s) busca todas as fontes, persiste e aplica os filtros em SQLite (padrão `.local/careerops.sqlite`, ignorado pelo Git; preferências em `profile/preferences.json`). Somente GETs públicos e banco local; sem e-mail/Telegram. Imprime uma tabela de contagens por fonte e totais (nunca preferências); uma fonte com erro não interrompe as demais e o código de saída é 1. Rodar de novo não duplica vagas (contadas em `duplicates`). Lógica em `packages/ingest/src/run.ts`.
+`node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>]` (via `scripts/task_runner.py`, fontes com pausa de 1 s) busca as fontes habilitadas (ver abaixo), persiste e aplica os filtros em SQLite (padrão `.local/careerops.sqlite`, ignorado pelo Git; preferências em `profile/preferences.json`). Somente GETs públicos e banco local; sem e-mail/Telegram. Imprime uma tabela de contagens por fonte e totais (nunca preferências); uma fonte com erro não interrompe as demais e o código de saída é 1. Rodar de novo não duplica vagas (contadas em `duplicates`). Lógica em `packages/ingest/src/run.ts`.
+
+## Somente empresas brasileiras (MVP)
+
+Cada fonte de `config/sources.json` tem `companyCountry` (ISO 3166-1 alfa-2 da sede da empresa, ou `mixed` para agregadores globais) e `enabled`. `config/discovery.json` (`{ "onlyBrazil": true }`) faz o ciclo (`ingestAll`, usado por run_once/pipeline) rodar só fontes `enabled` com `companyCountry` `BR` (`selectSources` em `packages/ingest`). Multinacionais e agregadores globais ficam `enabled: false` e voltam com `onlyBrazil: false` + `enabled: true`. ProgramaThor e os boards do GitHub são `BR` (quadros brasileiros em português). Gupy (`portal.api.gupy.io`) não foi adicionada: os endpoints de vagas testados em 03/12/2026 devolveram 404, sem API pública utilizável. Decisão em [ADR 0007](adr/0007-fontes-brasileiras.md). Termos de serviço das fontes novas (Inter, Wildlife Studios, RD Station, Neon) NÃO foram revisados, como as demais; só os endpoints públicos foram sondados.
 
 ## Método e termos
 
@@ -59,6 +63,10 @@ A data por empresa é a da leitura da documentação do provedor (campo `termsCh
 | We Work Remotely (full-stack) | weworkremotely | remote-full-stack-programming-jobs | 347 | 2026-12-03 |
 | We Work Remotely (back-end) | weworkremotely | remote-back-end-programming-jobs | 33 | 2026-12-03 |
 | We Work Remotely (front-end) | weworkremotely | remote-front-end-programming-jobs | 47 | 2026-12-03 |
+| Inter | greenhouse | inter | 89 | 2026-12-03 |
+| Wildlife Studios | greenhouse | wildlifestudios | 13 | 2026-12-03 |
+| RD Station | greenhouse | rdstation | 1 | 2026-12-03 |
+| Neon | lever | neon | 8 | 2026-12-03 |
 | frontendbr/vagas | github-issues | frontendbr/vagas | 8 | 2026-12-03 |
 | backend-br/vagas | github-issues | backend-br/vagas | 30 | 2026-12-03 |
 | react-brasil/vagas | github-issues | react-brasil/vagas | 7 | 2026-12-03 |
