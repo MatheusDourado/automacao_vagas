@@ -63,15 +63,16 @@ const allowed: Record<ApplicationStatus, readonly ApplicationStatus[]> = {
   discovered: ["filtered_out", "scored"],
   scored: ["below_threshold", "drafting"],
   filtered_out: [],
-  below_threshold: [],
-  drafting: ["pending_approval", "draft_failed"],
+  below_threshold: ["scored", "drafting"], // scored: cutoff lowered; drafting: manual request from the dashboard
+  drafting: ["pending_approval", "draft_failed", "drafting"], // drafting→drafting = draft claim (optimistic, bumps version)
   draft_failed: [],
-  pending_approval: ["approved", "discarded", "snoozed", "drafting"],
+  pending_approval: ["approved", "discarded", "snoozed", "drafting", "submitted_manually"],
   approved: ["sending"],
   discarded: [],
   snoozed: [],
   sending: ["sent", "action_failed"],
-  sent: [],
+  sent: ["submitted_manually"],
+  submitted_manually: [],
   action_failed: ["sending"],
 };
 

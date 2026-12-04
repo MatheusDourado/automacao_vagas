@@ -78,3 +78,5 @@ A senha viaja só pelo stdin do `curl`. O `external_id` da ação passa a ser `s
 - A varredura é a automação "CareerOps varredura" do Orca (08/12/16/20h, America/Sao_Paulo), que executa `scripts/pipeline.ts --limit 3` em dry-run. Listar com `orca automations list`.
 - O bot só deve ser instalado depois de `careerops.telegram.bot_token` e `careerops.telegram.chat_id` existirem no Keychain (`node scripts/telegram_setup.ts`).
 - PWA: no Chrome do Android, abrir o endereço do túnel e usar "Instalar app". O app fica preso à URL; quando o túnel reinicia, o bot avisa o novo endereço no Telegram (lido de `.local/logs/tunnel.log`, no ciclo de 60 s) e o app deve ser reinstalado se parar de abrir. A sessão dura 30 dias.
+- Pedido de candidatura pelo painel: botão "Preparar candidatura" na vaga (`scored`/`below_threshold`) leva a `drafting`; a varredura de 60 s do bot responde "Preparando candidatura", gera o rascunho e envia o cartão. Se travar, o claim expira em 15 min. "Já me candidatei" no cartão registra `submitted_manually`.
+

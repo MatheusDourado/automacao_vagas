@@ -16,7 +16,7 @@ import {
   transition,
 } from "@careerops/db";
 import { and, eq } from "drizzle-orm";
-import { renderCard } from "./card.ts";
+import { escapeHtml, renderCard } from "./card.ts";
 import { type Api, type Fetch, telegramApi } from "./telegram.ts";
 
 export { type Api, type Fetch, telegramApi } from "./telegram.ts";
@@ -64,6 +64,7 @@ const ACTIONS = {
   adjust: "✏️ Ajuste solicitado",
   snooze: "⏰ Adiada",
   discard: "🗑️ Descartada",
+  applied: "✔️ Candidatura registrada",
 } as const;
 const STATUS_EMOJI = {
   discovered: "🔎",
@@ -78,6 +79,7 @@ const STATUS_EMOJI = {
   snoozed: "⏰",
   sending: "📤",
   sent: "📬",
+  submitted_manually: "✔️",
   action_failed: "❌",
 } as const;
 type Action = keyof typeof ACTIONS;
@@ -164,10 +166,44 @@ export async function notify(deps: BotDeps, approvalId: string) {
       inline_keyboard: [
         [button("approve", "✅ Aprovar"), button("adjust", "✏️ Ajustar")],
         [button("snooze", "⏰ Depois"), button("discard", "🗑️ Descartar")],
+        [button("applied", "✔️ Já me candidatei")],
       ],
     },
   });
   kvSet(db, `bot:notified:${approvalId}`, { at: new Date().toISOString() }, (deps.now ?? (() => new Date()))());
+}
+
+type DraftOutcome = { ok: true } | { ok: false; error: string; busy?: boolean };
+
+/** Applications in `drafting` (dashboard request or Telegram revision): ack, draft, then send the card. Any source. */
+export async function prepareRequested(
+  deps: BotDeps,
+  draft: (applicationId: string) => Promise<DraftOutcome>,
+  busy: (applicationId: string) => boolean = () => false,
+) {
+  const rows = deps.db
+    .select({ id: applications.id, company: jobs.company, title: jobs.title })
+    .from(applications)
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .where(eq(applications.status, "drafting"))
+    .all();
+  const say = (text: string) => deps.api("sendMessage", { chat_id: deps.chatId, text, parse_mode: "HTML" });
+  let done = 0;
+  for (const r of rows) {
+    if (busy(r.id)) continue; // another run (pipeline) holds the draft
+    await say(`⏳ Preparando candidatura: ${escapeHtml(r.company)} · ${escapeHtml(r.title)}`);
+    let out: DraftOutcome;
+    try {
+      out = await draft(r.id);
+    } catch (error) {
+      out = { ok: false, error: (error as Error).message };
+    }
+    if (out.ok) {
+      for (const id of unnotifiedApprovals(deps.db)) await notify(deps, id);
+      done++;
+    } else if (!out.busy) await say(`❌ Não consegui preparar: ${escapeHtml(clip(out.error, 200))}`);
+  }
+  return done;
 }
 
 /** Approvals still pending on applications awaiting approval that were not sent to Telegram yet. */
@@ -258,14 +294,23 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
   const app = db.select().from(applications).where(eq(applications.id, approval.applicationId)).get();
   if (!app) return void (await answer("Candidatura não encontrada."));
   const job = db.select().from(jobs).where(eq(jobs.id, app.jobId)).get();
-  const finish = async (label: string) => {
+  const mark = (a: Action, l: string) => ({
+    text: l,
+    callback_data: `${a}:${approval.id}:${callbackMac(deps.hmacKey, a, approval.id, approval.nonce, approval.artifactSetHash)}`,
+  });
+  const finish = async (label: string, keepApplied = true) => {
     await answer(label);
-    // Edit only the keyboard so the formatted card (bold, quote) is preserved.
+    // Edit only the keyboard so the formatted card (bold, quote) is preserved; an approved card keeps "Já me candidatei".
     if (cb.message)
       await api("editMessageReplyMarkup", {
         chat_id: chatId,
         message_id: cb.message.message_id,
-        reply_markup: { inline_keyboard: [[{ text: label, callback_data: "done" }]] },
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: label, callback_data: "done" }],
+            ...(keepApplied && action === "approve" ? [[mark("applied", "✔️ Já me candidatei")]] : []),
+          ],
+        },
       });
   };
   const queue = () =>
@@ -278,6 +323,23 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
       dryRun: deps.dryRun ?? true,
       at,
     });
+
+  if (action === "applied") {
+    // Manual application on the platform: allowed while pending or after sending; a repeat is a no-op.
+    if (app.status === "submitted_manually") return void (await finish(ACTIONS.applied, false));
+    if (app.status !== "pending_approval" && app.status !== "sent")
+      return void (await answer("A candidatura mudou de estado."));
+    const t = transition(db, {
+      applicationId: app.id,
+      expectedVersion: app.version,
+      to: "submitted_manually",
+      actor: "bot",
+      at,
+      detail: "candidatura feita na plataforma",
+    });
+    if (!t.ok) return void (await answer("A candidatura mudou de estado."));
+    return void (await finish(ACTIONS.applied, false));
+  }
 
   // Repeats are idempotent: the stored decision wins, the action key is unique.
   if (approval.status === "approved" && action === "approve") {
@@ -344,7 +406,8 @@ export async function runBot(deps: BotDeps, signal: AbortSignal, pollSeconds = 3
     if (Date.now() - lastSweep >= 60_000) {
       lastSweep = Date.now();
       await announceTunnel(deps).catch((e: Error) => (deps.log ?? console.error)(`tunnel: ${e.message}`));
-      await deps.sweep?.().catch((e: Error) => (deps.log ?? console.error)(`sweep: ${e.message}`));
+      // not awaited: a long draft must not stall Telegram polling (the sweep is single-flight)
+      void deps.sweep?.().catch((e: Error) => (deps.log ?? console.error)(`sweep: ${e.message}`));
     }
     if (Date.now() - lastBeat >= 60_000) {
       beat(deps.db, "bot", { offset }, now().toISOString());

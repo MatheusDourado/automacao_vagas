@@ -270,4 +270,41 @@ describe("login", () => {
     const k = await fetch(`${url}/?k=anything`, { redirect: "manual" });
     expect([k.status, k.headers.get("location"), k.headers.get("set-cookie")]).toEqual([302, "/login", null]);
   });
+
+  describe("prepare", () => {
+    const status = () => (db.$client.prepare("SELECT status FROM applications WHERE id='app-1'").get() as { status: string }).status;
+    const cookie = async () => (await post("/login", good)).headers.get("set-cookie")?.split(";")[0] ?? "";
+    const prepare = (headers: Record<string, string> = {}, id = "app-1") =>
+      fetch(`${url}/api/applications/${id}/prepare`, { method: "POST", headers: { origin: url, ...headers } });
+
+    it("requires a session and a same-origin Origin", async () => {
+      expect((await prepare()).status).toBe(401);
+      const c = await cookie();
+      expect((await prepare({ cookie: c, origin: "https://evil.test" })).status).toBe(403);
+      expect((await fetch(`${url}/api/applications/app-1/prepare`, { method: "POST", headers: { cookie: c } })).status).toBe(403);
+      expect(status()).toBe("discovered");
+    });
+
+    it("moves scored/below_threshold to drafting once (idempotent), 409 otherwise, 404 unknown", async () => {
+      const c = await cookie();
+      expect(await (await prepare({ cookie: c })).json()).toEqual({ error: "not_eligible", status: "discovered" });
+      transition(db, { applicationId: "app-1", expectedVersion: 0, to: "scored", actor: "t", at });
+      transition(db, { applicationId: "app-1", expectedVersion: 1, to: "below_threshold", actor: "t", at });
+      const [a, b] = await Promise.all([prepare({ cookie: c }), prepare({ cookie: c })]);
+      expect([a.status, b.status]).toEqual([200, 200]);
+      expect(status()).toBe("drafting");
+      const ev = db.$client.prepare("SELECT actor, detail FROM events WHERE to_status='drafting'").all();
+      expect(ev).toEqual([{ actor: "painel", detail: "solicitado pelo painel" }]);
+      expect((await (await prepare({ cookie: c })).json()).already).toBe(true);
+      expect((await prepare({ cookie: c }, "nope")).status).toBe(404);
+    });
+
+    it("GET routes never write", async () => {
+      const c = await cookie();
+      transition(db, { applicationId: "app-1", expectedVersion: 0, to: "scored", actor: "t", at });
+      for (const p of ["/api/applications/app-1/prepare", "/api/applications/app-1", "/api/summary", "/api/jobs"])
+        await fetch(`${url}${p}`, { headers: { cookie: c } });
+      expect(status()).toBe("scored");
+    });
+  });
 });

@@ -37,7 +37,7 @@ try {
     summary.ingest = r.totals;
   }
   const s = scorePending(db, profile, preferences);
-  summary.score = { pendentes: s.pending, ...s.stats };
+  summary.score = { pendentes: s.pending, promovidas: s.promoted, ...s.stats };
 
   // `drafting` = pedido de ajuste do Telegram; `scored` = aprovadas pelo corte e ainda sem rascunho.
   const active = activeSourceFilter();

@@ -13,6 +13,7 @@ const STATUS: Record<ApplicationStatus, string> = {
   snoozed: "adiada",
   sending: "enviando",
   sent: "enviada",
+  submitted_manually: "candidatura manual",
   action_failed: "falha no envio",
 };
 

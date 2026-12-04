@@ -14,7 +14,7 @@ import {
 } from "@careerops/db";
 import { type Llm, tailoredCvSchema } from "@careerops/writer";
 import { describe, expect, it } from "vitest";
-import { draftApplication } from "../src/index.ts";
+import { DRAFT_BUSY, draftApplication } from "../src/index.ts";
 
 const have = existsSync("/opt/homebrew/bin/typst") && existsSync("/opt/homebrew/bin/pdftotext");
 const profile = masterProfileSchema.parse(
@@ -149,5 +149,62 @@ describe.skipIf(!have)("draftApplication", () => {
     expect(r).toMatchObject({ ok: false });
     expect(r.ok === false && r.error).toContain("idioma inconsistente");
     expect(status(db)).toBe("draft_failed");
+  });
+});
+
+describe("draft claim", () => {
+  const drafting = () => {
+    const dir = mkdtempSync(join(tmpdir(), "claim-"));
+    const db = openDatabase(join(dir, "s.sqlite"));
+    createApplication(db, {
+      applicationId: "app-1",
+      jobId: "job-1",
+      job: {
+        sourceId: "s",
+        externalId: "1",
+        company: "Acme",
+        title: "Backend",
+        url: "https://example.com/1",
+        description: "d",
+      },
+      at,
+    });
+    for (const [v, to] of [
+      [0, "scored"],
+      [1, "drafting"],
+    ] as const)
+      transition(db, { applicationId: "app-1", expectedVersion: v, to, actor: "painel", at });
+    return { db, dir };
+  };
+  const base = (llm: Llm, now: Date) => ({ llm, profile, dataRoot: tmpdir(), now: () => now });
+
+  it("a second run does not draft while a fresh claim exists; a stale claim is taken over", async () => {
+    const { db } = drafting();
+    let calls = 0;
+    const llmFail: Llm = async () => {
+      calls++;
+      throw new Error("sem llm");
+    };
+    // another run just claimed it: status stays drafting, last event is a fresh draft claim
+    transition(db, {
+      applicationId: "app-1",
+      expectedVersion: 2,
+      to: "drafting",
+      actor: "draft",
+      at,
+      detail: "rascunho iniciado",
+    });
+    expect(await draftApplication(db, "app-1", base(llmFail, new Date(at)))).toEqual({
+      ok: false,
+      error: DRAFT_BUSY,
+    });
+    expect(calls).toBe(0);
+    expect(db.select().from(applications).get()?.status).toBe("drafting");
+    const later = new Date(Date.parse(at) + 20 * 60_000);
+    expect(await draftApplication(db, "app-1", base(llmFail, later))).toEqual({
+      ok: false,
+      error: "sem llm",
+    });
+    expect(calls).toBe(1);
   });
 });

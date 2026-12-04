@@ -50,11 +50,13 @@ afterEach(() => {
 const edges: Record<string, string[]> = {
   discovered: ["filtered_out", "scored"],
   scored: ["below_threshold", "drafting"],
-  drafting: ["pending_approval", "draft_failed"],
-  pending_approval: ["approved", "discarded", "snoozed", "drafting"],
+  below_threshold: ["scored", "drafting"],
+  drafting: ["pending_approval", "draft_failed", "drafting"],
+  pending_approval: ["approved", "discarded", "snoozed", "drafting", "submitted_manually"],
   approved: ["sending"],
   sending: ["sent", "action_failed"],
   action_failed: ["sending"],
+  sent: ["submitted_manually"],
 };
 
 describe("transition graph", () => {

@@ -13,6 +13,7 @@ export const applicationStatusSchema = z.enum([
   "snoozed",
   "sending",
   "sent",
+  "submitted_manually",
   "action_failed",
 ]);
 

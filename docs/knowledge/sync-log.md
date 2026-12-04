@@ -217,3 +217,7 @@ Correção 03/12/2026 21:34: o primeiro envio de teste ficou em Rascunhos do Mai
 ## 03/12/2026 — fontes brasileiras, portais, alertas por e-mail, PWA
 
 Delta sobre `feat/e2e-mvp`: dashboard em português com aba Vagas e detalhe; cards do Telegram em português (HTML); filtro onlyBrazil com fontes nacionais (ADR 0007); conectores gupy, coodesh, trampos e email-alerts (tier 3, Mail.app); bloqueio de cargos de entrada; PWA (manifest, service worker sem cache de dados, ícones) e novo visual; aviso de troca de URL do túnel. Estado: SYNCED, confiança verified.
+
+## 03/12/2026 — corte 0,65, botão do painel, candidatura manual, SMTP
+
+Delta: corte 0,65 com promoção `below_threshold→scored`; POST `/api/applications/:id/prepare` (única escrita do painel, sessão + Origin); bot prepara pedidos do painel com claim otimista; estado `submitted_manually` (migração 0005); envio headless via SMTP do Gmail (fallback Mail.app, que não envia com a tela bloqueada — verificado). Backup do banco antes da migração em `.local/data/careerops.before-0005.sqlite`. Estado: SYNCED, confiança verified.

@@ -4,7 +4,7 @@ export const LABELS = {
     discovered: "descoberta", filtered_out: "filtrada", below_threshold: "abaixo do corte",
     scored: "pontuada", drafting: "em rascunho", draft_failed: "falha no rascunho",
     pending_approval: "aguardando aprovação", approved: "aprovada", sending: "enviando",
-    sent: "enviada", action_failed: "falha no envio", discarded: "descartada", snoozed: "adiada",
+    sent: "enviada", submitted_manually: "candidatura manual", action_failed: "falha no envio", discarded: "descartada", snoozed: "adiada",
   },
   criterion: {
     required: "Requisitos obrigatórios", stack: "Stack principal", seniority: "Senioridade",
@@ -16,7 +16,7 @@ export const LABELS = {
     programathor: "ProgramaThor",
   },
   component: { worker: "varredura", bot: "bot", executor: "executor" },
-  actor: { worker: "varredura", bot: "bot", executor: "executor", draft: "rascunho", filters: "filtros", import: "importação" },
+  actor: { worker: "varredura", bot: "bot", executor: "executor", draft: "rascunho", filters: "filtros", import: "importação", painel: "painel", score: "pontuação" },
   mode: { remote: "remoto", hybrid: "híbrido", onsite: "presencial" },
   seniority: { junior: "júnior", pleno: "pleno", senior: "sênior", lead: "líder", staff: "staff", unknown: "não informada" },
   queue: { queued: "na fila", running: "em execução", done: "concluída", failed: "falhou", dry_run: "simulada" },

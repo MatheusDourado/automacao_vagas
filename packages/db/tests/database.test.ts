@@ -176,7 +176,7 @@ describe("SQLite persistence and boundaries", () => {
       const fresh = openDatabase(freshFilename);
       connections.push(fresh);
       expect(fresh.$client.prepare("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual(
-        { n: 4 },
+        { n: 5 },
       );
     } finally {
       await Promise.all(workers.map((worker) => worker.terminate()));
@@ -221,7 +221,7 @@ describe("application transitions", () => {
   it.each([
     ["discovered", "drafting"],
     ["filtered_out", "scored"],
-    ["below_threshold", "drafting"],
+    ["below_threshold", "approved"],
   ] as const)("blocks unsupported transition %s to %s", (from, to) => {
     if (from === "filtered_out")
       transition(db, { applicationId: "app-1", expectedVersion: 0, to: from, actor: "test", at });

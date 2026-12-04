@@ -1,6 +1,6 @@
 import { createServer as httpServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { openDatabase } from "../../../packages/db/src/index.ts";
+import { openDatabase, transition } from "../../../packages/db/src/index.ts";
 import { sameText, SESSION_SECONDS, signSession, validSession, verifyPassword } from "./auth.ts";
 import { loginPage, PAGE } from "./page.ts";
 import { LABELS } from "./labels.ts";
@@ -34,7 +34,10 @@ function jobsQuery(p: URLSearchParams): JobsQuery | null {
   return { query, status: p.get("status") ?? "", source: p.get("source") ?? "", mode: p.get("mode") ?? "", br, below, offset, limit };
 }
 
-/** Read-only view of the SQLite state. Nothing here writes, and no route serves files. */
+/**
+ * Read-only view of the SQLite state; no route serves files. The single write action is
+ * POST /api/applications/:id/prepare (request a draft), through a separate read-write connection.
+ */
 export function createServer({
   dbPath,
   port = 4310,
@@ -54,6 +57,8 @@ export function createServer({
     return n;
   };
   const db = openDatabase(dbPath, { readonly: true });
+  let rw: ReturnType<typeof openDatabase> | undefined; // opened on first prepare request, used only there
+  const prepareId = (p: string) => /^\/api\/applications\/([^/]+)\/prepare$/.exec(p)?.[1];
   const clients = new Set<import("node:http").ServerResponse>();
   let token = "";
   let ticks = 0;
@@ -91,7 +96,8 @@ export function createServer({
       send(code, "application/json; charset=utf-8", JSON.stringify(body), extra);
     const url = new URL(req.url ?? "/", "http://localhost");
     const path = url.pathname;
-    const post = req.method === "POST" && (path === "/login" || path === "/logout");
+    const prepare = req.method === "POST" ? prepareId(path) : undefined;
+    const post = req.method === "POST" && (path === "/login" || path === "/logout" || !!prepare);
     if (!post && req.method !== "GET" && req.method !== "HEAD") {
       res.setHeader("allow", "GET, HEAD");
       return json(405, { error: "method_not_allowed" });
@@ -119,6 +125,30 @@ export function createServer({
           // malformed Origin: stays rejected
         }
         if (!ok) return json(403, { error: "forbidden" });
+        if (prepare) {
+          if (!validSession(auth.sessionKey, auth.user, req.headers.cookie)) return json(401, { error: "unauthorized" });
+          try {
+            rw ??= openDatabase(dbPath);
+            const id = decodeURIComponent(prepare);
+            const request = () => {
+              const app = rw!.$client.prepare("SELECT status, version FROM applications WHERE id = ?").get(id) as { status: string; version: number } | undefined;
+              if (!app) return { code: 404, body: { error: "not_found" } };
+              if (app.status === "drafting") return { code: 200, body: { ok: true, status: "drafting", already: true } };
+              if (app.status !== "scored" && app.status !== "below_threshold")
+                return { code: 409, body: { error: "not_eligible", status: app.status } };
+              const t = transition(rw!, {
+                applicationId: id, expectedVersion: app.version, to: "drafting", actor: "painel",
+                at: new Date().toISOString(), detail: "solicitado pelo painel",
+              });
+              return t.ok ? { code: 200, body: { ok: true, status: "drafting" } } : null;
+            };
+            // a lost race re-reads once: the winner usually left it in `drafting` (idempotent) or ineligible (409)
+            const r = request() ?? request();
+            return r ? json(r.code, r.body) : json(409, { error: "conflict" });
+          } catch {
+            return json(500, { error: "internal" });
+          }
+        }
         if (path === "/logout") return redirect("/login", `cs=; ${COOKIE}; Max-Age=0`);
         const ip = String(req.headers["cf-connecting-ip"] ?? req.socket.remoteAddress);
         const now = Date.now();
@@ -192,6 +222,7 @@ export function createServer({
         for (const c of clients) c.end();
         server.close(() => {
           db.$client.close();
+          rw?.$client.close();
           resolve();
         });
         server.closeAllConnections();

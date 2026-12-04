@@ -24,8 +24,8 @@ const preferences = loadPreferences(flag("--preferences") ?? DEFAULT_PREFERENCES
 
 const db = openDatabase(dbPath);
 try {
-  const { pending, stats, scored } = scorePending(db, profile, preferences);
-  console.table([{ pendentes: pending, ...stats }]);
+  const { pending, stats, scored, promoted } = scorePending(db, profile, preferences);
+  console.table([{ pendentes: pending, promovidas: promoted, ...stats }]);
   console.log("top 10");
   console.table(scored.sort((a, b) => b.score - a.score).slice(0, 10));
   if (stats.conflicts > 0) process.exitCode = 1;

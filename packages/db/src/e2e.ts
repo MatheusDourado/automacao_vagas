@@ -260,11 +260,16 @@ export function currentArtifactSet(db: CareerDatabase, applicationId: string) {
 
 export const artifactSetHash = (hashes: string[]) => sha256([...hashes].sort().join("\n"));
 
+export function belowThresholdApplications(db: CareerDatabase) {
+  return db.select().from(applications).where(eq(applications.status, "below_threshold")).all();
+}
+
 /** Applications awaiting a draft: `drafting` (revision requested) or `scored` (passed the cutoff), best score first. */
 export function draftableApplications(db: CareerDatabase) {
   return db
     .select({
       id: applications.id,
+      version: applications.version,
       status: applications.status,
       company: jobs.company,
       title: jobs.title,

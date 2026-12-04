@@ -9,12 +9,13 @@ import {
   type CareerDatabase,
   createApproval,
   currentArtifactSet,
+  events,
   insertArtifact,
   jobs,
   transition,
 } from "@careerops/db";
 import { jobLang, type Llm, tailorCv, validateFidelity, writeEmail } from "@careerops/writer";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export const APPROVAL_TTL_MS = 72 * 3600_000;
 
@@ -31,6 +32,26 @@ export type DraftResult =
   | { ok: true; approvalId: string; dir: string; fidelity: { cv: number; email: number } }
   | { ok: false; error: string };
 
+const CLAIM = "rascunho iniciado";
+const CLAIM_TTL_MS = 15 * 60_000; // a crashed run frees the application after this
+export const DRAFT_BUSY = "rascunho já em andamento";
+
+/** True while another run holds a recent draft claim on an application in `drafting`. */
+export function draftInFlight(db: CareerDatabase, applicationId: string, at: Date) {
+  const last = db
+    .select()
+    .from(events)
+    .where(eq(events.applicationId, applicationId))
+    .orderBy(sql`rowid desc`)
+    .limit(1)
+    .get();
+  return (
+    last?.actor === "draft" &&
+    last.detail === CLAIM &&
+    at.getTime() - Date.parse(last.at) < CLAIM_TTL_MS
+  );
+}
+
 /** scored (or drafting, after a revision request) → pending_approval, or draft_failed with the error as event detail. */
 export async function draftApplication(
   db: CareerDatabase,
@@ -45,20 +66,22 @@ export async function draftApplication(
     .where(eq(applications.id, applicationId))
     .get();
   if (!row) throw new Error(`candidatura inexistente: ${applicationId}`);
-  let version = row.app.version;
-  if (row.app.status === "scored") {
-    const t = transition(db, {
-      applicationId,
-      expectedVersion: version,
-      to: "drafting",
-      actor: "draft",
-      at: now().toISOString(),
-    });
-    if (!t.ok) throw new Error(`transição para drafting falhou: ${t.error}`);
-    version = t.version;
-  } else if (row.app.status !== "drafting") {
+  // Claim = optimistic transition into `drafting` (scored→drafting or drafting→drafting, bumps the version).
+  // A fresh claim event by another run means it is already being drafted (bot sweep vs pipeline).
+  if (row.app.status !== "scored" && row.app.status !== "drafting")
     throw new Error(`status ${row.app.status} não permite rascunho`);
-  }
+  if (row.app.status === "drafting" && draftInFlight(db, applicationId, now()))
+    return { ok: false, error: DRAFT_BUSY };
+  const claim = transition(db, {
+    applicationId,
+    expectedVersion: row.app.version,
+    to: "drafting",
+    actor: "draft",
+    at: now().toISOString(),
+    detail: CLAIM,
+  });
+  if (!claim.ok) return { ok: false, error: DRAFT_BUSY };
+  const version = claim.version;
   const step = (to: "pending_approval" | "draft_failed", detail?: string) =>
     transition(db, {
       applicationId,

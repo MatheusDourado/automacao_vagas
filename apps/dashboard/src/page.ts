@@ -146,6 +146,14 @@ function render(){
 function fold(t,id){const s=String(t||"");if(!s)return '<span class="mut">vazio</span>';
  return s.length>800?'<details class="d"><summary>Mostrar texto</summary><div class="txt">'+esc(s)+'</div></details>':'<div class="txt">'+esc(s)+'</div>'}
 const sec=(h,b)=>'<h2>'+h+'</h2>'+b;
+const STATE={drafting:"Preparando o rascunho… o cartão chega no Telegram.",pending_approval:"Rascunho pronto: aprove ou ajuste no Telegram.",submitted_manually:"Candidatura feita manualmente na plataforma."};
+const act=a=>(a.status==="scored"||a.status==="below_threshold"?'<button class="btn primary" id="prep" style="width:100%;margin-bottom:12px" data-id="'+esc(a.id)+'">📨 Preparar candidatura</button>':"")
+  +(STATE[a.status]?'<div class="card" id="prepmsg" style="margin-bottom:12px">'+esc(STATE[a.status])+'</div>':'<div id="prepmsg" class="mut" role="status"></div>');
+async function prepare(b){b.disabled=true;const m=$("prepmsg");m.textContent="Enviando pedido…";
+ try{const r=await fetch("/api/applications/"+encodeURIComponent(b.dataset.id)+"/prepare",{method:"POST"});
+  if(r.ok){m.textContent="Pedido enviado: preparando o rascunho. O cartão chega no Telegram.";b.hidden=true}
+  else{m.textContent=r.status===409?"Esta candidatura não está mais disponível para preparo.":"Não foi possível pedir agora.";b.disabled=false}}
+ catch{m.textContent="Falha de rede. Tente de novo.";b.disabled=false}}
 async function showDetail(id,quiet){
  let r;try{r=await fetch("/api/applications/"+encodeURIComponent(id))}catch{return}if(!r.ok)return;const a=await r.json();
  open=id;openAt=a.updatedAt;
@@ -153,7 +161,7 @@ async function showDetail(id,quiet){
  const link=/^https?:[/][/]/.test(a.url)?'<a class="btn primary" style="width:100%" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">Abrir vaga original</a>':"";
  const row=(k,v)=>v?'<div class="row"><span class="mut">'+k+'</span><span>'+esc(v)+'</span></div>':"";
  let h='<div style="padding-top:12px"><div class="mut">'+esc(a.company)+'</div><div class="chips" style="margin:8px 0">'+sc(a.score)+chip(lb("status",a.status))+(f.workMode?chip(lb("mode",f.workMode)):"")+(f.seniority?chip(lb("seniority",f.seniority)):"")+chip(lb("source",a.source))+'</div></div>'
-  +'<div style="margin:12px 0">'+link+'</div><div class="card">'
+  +'<div style="margin:12px 0">'+link+'</div>'+act(a)+'<div class="card">'
   +row("Local",f.location)+(sal?'<div class="row"><span class="mut">Salário</span><span>'+sal+'</span></div>':"")+row("Publicada",f.postedAt&&dt(f.postedAt))+row("Atualizada",dt(a.updatedAt))+'</div>';
  h+=sec("Pontuação",'<div class="card">'+(a.criteria.map(c=>'<div style="padding:6px 0"><b>'+esc(lb("criterion",c.name))+'</b> <span class="mut">'+esc(num(c.value))+' · peso '+esc(num(c.weight))+'</span>'+pct(c.value)+'<div class="mut">'+esc(c.justification)+'</div></div>').join("")||'<span class="mut">Sem pontuação.</span>')+'</div>');
  if(a.gaps.length)h+=sec("Lacunas",'<div class="chips">'+a.gaps.map(g=>chip(lb("criterion",g),"warn")).join("")+'</div>');
@@ -170,7 +178,7 @@ async function showDetail(id,quiet){
  if(was){$("back").focus();document.body.style.overflow="hidden"}
 }
 function closeSheet(){open=null;$("sheet").hidden=true;document.body.style.overflow=""}
-document.body.onclick=e=>{const n=e.target.closest(".job");if(n)showDetail(n.dataset.id)};
+document.body.onclick=e=>{const p=e.target.closest("#prep");if(p)return void prepare(p);const n=e.target.closest(".job");if(n)showDetail(n.dataset.id)};
 $("back").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open)closeSheet()});
 function tab(v){view=v;for(const x of ["dash","jobs","health"]){$("v-"+x).hidden=x!==v;if(x===v)$("t-"+x).setAttribute("aria-current","page");else $("t-"+x).removeAttribute("aria-current")}

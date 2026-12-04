@@ -2,12 +2,21 @@
 
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { latestTunnelUrl, runBot, singleFlight, telegramApi } from "../apps/bot/src/index.ts";
+import {
+  latestTunnelUrl,
+  prepareRequested,
+  runBot,
+  singleFlight,
+  telegramApi,
+} from "../apps/bot/src/index.ts";
 import { openDatabase } from "../packages/db/src/index.ts";
+import { DRAFT_BUSY, draftApplication, draftInFlight } from "../packages/draft/src/index.ts";
 import { executePending } from "../packages/executor/src/index.ts";
+import { runJson } from "../packages/llm/src/index.ts";
+import { DEFAULT_MASTER_PROFILE_PATH, loadMasterProfile } from "../packages/profile/src/index.ts";
 import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
 import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
-import { defaultDbPath, flag, loadEnv } from "./lib/env.ts";
+import { dataRoot, defaultDbPath, flag, loadEnv } from "./lib/env.ts";
 import { mailSender } from "./lib/mail.ts";
 
 loadEnv();
@@ -23,27 +32,61 @@ const db = openDatabase(dbPath);
 const abort = new AbortController();
 for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => abort.abort());
 console.log("bot iniciado");
-const run = singleFlight(() => executePending(db, { env: process.env, send: mailSender() }));
+// One lane: the executor and manual drafts never overlap, and neither overlaps itself.
+let lane: Promise<unknown> = Promise.resolve();
+const exclusive = <T>(fn: () => Promise<T>) => {
+  const r = lane.then(fn);
+  lane = r.catch(() => {});
+  return r;
+};
+const run = singleFlight(() =>
+  exclusive(() => executePending(db, { env: process.env, send: mailSender() })),
+);
+const model = process.env.ORCA_LLM_MODEL || undefined;
+const botDeps = {
+  tunnelUrl: () => {
+    try {
+      return latestTunnelUrl(
+        readFileSync(new URL("../.local/logs/tunnel.log", import.meta.url), "utf8"),
+      );
+    } catch {
+      return undefined; // no log yet
+    }
+  },
+  db,
+  api: telegramApi(token),
+  chatId,
+  hmacKey: hmacKey(),
+  cutoff: DEFAULT_SCORING_CONFIG.cutoff,
+  dryRun: process.env.ORCA_DRY_RUN !== "0",
+};
+const prepare = singleFlight(() =>
+  exclusive(() =>
+    prepareRequested(
+      botDeps,
+      async (id) => {
+        const r = await draftApplication(db, id, {
+          profile: loadMasterProfile(DEFAULT_MASTER_PROFILE_PATH),
+          dataRoot: dataRoot(),
+          llm: (schema, req) => runJson(schema, { ...req, ...(model && { model }) }),
+          ...(model && { model }),
+        });
+        return r.ok ? r : { ...r, busy: r.error === DRAFT_BUSY };
+      },
+      (id) => draftInFlight(db, id, new Date()),
+    ),
+  ),
+);
+const sweep = async () => {
+  await prepare();
+  return run();
+};
 try {
   await runBot(
     {
+      ...botDeps,
       afterApprove: async () => ({ ...(await run()), to: process.env.ORCA_TEST_EMAIL?.trim() }),
-      sweep: run,
-      tunnelUrl: () => {
-        try {
-          return latestTunnelUrl(
-            readFileSync(new URL("../.local/logs/tunnel.log", import.meta.url), "utf8"),
-          );
-        } catch {
-          return undefined; // no log yet
-        }
-      },
-      db,
-      api: telegramApi(token),
-      chatId,
-      hmacKey: hmacKey(),
-      cutoff: DEFAULT_SCORING_CONFIG.cutoff,
-      dryRun: process.env.ORCA_DRY_RUN !== "0",
+      sweep,
     },
     abort.signal,
   );

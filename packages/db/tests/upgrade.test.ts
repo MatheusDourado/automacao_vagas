@@ -45,7 +45,7 @@ it("upgrades a database that only has migration 0001 and keeps its rows", () => 
         score: null,
       });
       expect(db.select().from(events).all()).toHaveLength(1);
-      expect(applied()).toEqual({ n: 4 });
+      expect(applied()).toEqual({ n: 5 });
       db.update(jobs)
         .set({ facts: { seniority: "senior" } })
         .run();
@@ -58,7 +58,7 @@ it("upgrades a database that only has migration 0001 and keeps its rows", () => 
       expect(
         reopened.$client.prepare("SELECT count(*) AS n FROM __drizzle_migrations").get(),
       ).toEqual({
-        n: 4,
+        n: 5,
       });
     } finally {
       reopened.$client.close();

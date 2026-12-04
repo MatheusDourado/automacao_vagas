@@ -4,6 +4,7 @@ export {
   artifactSetHash,
   artifactVersions,
   beat,
+  belowThresholdApplications,
   completeAction,
   createApproval,
   currentArtifactSet,

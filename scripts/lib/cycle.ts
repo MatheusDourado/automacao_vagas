@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import {
+  belowThresholdApplications,
   type CareerDatabase,
   discoveredApplications,
   setAssessment,
@@ -29,7 +30,7 @@ import {
   validateSources,
 } from "../../packages/ingest/src/index.ts";
 import type { MasterProfile, Preferences } from "../../packages/profile/src/index.ts";
-import { assessFit } from "../../packages/scoring/src/index.ts";
+import { assessFit, DEFAULT_SCORING_CONFIG } from "../../packages/scoring/src/index.ts";
 
 // pausa entre fontes para não sobrecarregar os provedores
 const polite =
@@ -101,8 +102,28 @@ export async function ingestAll(
   });
 }
 
+/** Cutoff lowered: `below_threshold` with stored score >= cutoff and no blocking reason go back to `scored` (idempotent). */
+export function promoteBelowThreshold(db: CareerDatabase, cutoff: number) {
+  let n = 0;
+  for (const a of belowThresholdApplications(db)) {
+    const blocking = (a.assessment as { blocking?: unknown[] } | null)?.blocking;
+    if (a.score === null || a.score < cutoff || (blocking?.length ?? 0) > 0) continue;
+    const t = transition(db, {
+      applicationId: a.id,
+      expectedVersion: a.version,
+      to: "scored",
+      actor: "score",
+      at: new Date().toISOString(),
+      detail: `corte ${cutoff}`,
+    });
+    if (t.ok) n++;
+  }
+  return n;
+}
+
 /** Pontua candidaturas em `discovered`; devolve as avaliadas e contagens. */
 export function scorePending(db: CareerDatabase, profile: MasterProfile, preferences: Preferences) {
+  const promoted = promoteBelowThreshold(db, DEFAULT_SCORING_CONFIG.cutoff);
   const pending = discoveredApplications(db);
   const scored: { title: string; company: string; score: number; passes: boolean }[] = [];
   const stats = { scored: 0, below_threshold: 0, conflicts: 0 };
@@ -132,5 +153,5 @@ export function scorePending(db: CareerDatabase, profile: MasterProfile, prefere
     stats[fit.passes ? "scored" : "below_threshold"]++;
     scored.push({ title: job.title, company: job.company, score: fit.score, passes: fit.passes });
   }
-  return { pending: pending.length, stats, scored };
+  return { pending: pending.length, stats, scored, promoted };
 }

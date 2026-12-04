@@ -16,7 +16,7 @@ import {
 } from "@careerops/db";
 import { describe, expect, it } from "vitest";
 import { escapeHtml, renderCard } from "../src/card.ts";
-import { announceTunnel, type BotDeps, callbackMac, latestTunnelUrl, handleUpdate, notify, runBot, singleFlight, unnotifiedApprovals } from "../src/index.ts";
+import { announceTunnel, type BotDeps, callbackMac, latestTunnelUrl, handleUpdate, notify, prepareRequested, runBot, singleFlight, unnotifiedApprovals } from "../src/index.ts";
 
 const at = "2026-12-03T12:00:00.000Z";
 const KEY = "k".repeat(64);
@@ -94,7 +94,7 @@ describe("bot", () => {
     expect(msg.text).toContain('<a href="https://example.com/1">Abrir vaga</a>');
     expect((t.calls[0]?.params as { caption: string }).caption).toBe("CV — Acme — Backend");
     const buttons = msg.reply_markup.inline_keyboard.flat();
-    expect(buttons.map((b) => b.text)).toEqual(["✅ Aprovar", "✏️ Ajustar", "⏰ Depois", "🗑️ Descartar"]);
+    expect(buttons.map((b) => b.text)).toEqual(["✅ Aprovar", "✏️ Ajustar", "⏰ Depois", "🗑️ Descartar", "✔️ Já me candidatei"]);
     for (const b of buttons) expect(Buffer.byteLength(b.callback_data)).toBeLessThanOrEqual(64);
   });
 
@@ -283,3 +283,58 @@ describe("card", () => {
     expect(t).not.toMatch(/&(?!amp;|lt;|gt;|quot;)/);
   });
 });
+
+describe("manual apply and requested drafts", () => {
+  it("applied callback records submitted_manually from pending_approval, is idempotent, HMAC-checked", async () => {
+    const t = setup();
+    await handleUpdate(t.deps, t.click("applied:ap-1:0000000000"));
+    expect(t.status()).toBe("pending_approval");
+    await handleUpdate(t.deps, t.click(t.data("applied")));
+    await handleUpdate(t.deps, t.click(t.data("applied")));
+    expect(t.status()).toBe("submitted_manually");
+    const ev = t.db.select().from(events).all().filter((e) => e.to === "submitted_manually");
+    expect(ev).toHaveLength(1);
+    expect(ev[0]).toMatchObject({ actor: "bot", detail: "candidatura feita na plataforma" });
+    expect(answers(t.calls)).toEqual(["Botão inválido ou adulterado.", "✔️ Candidatura registrada", "✔️ Candidatura registrada"]);
+  });
+
+  it("applied works after sending; approve keeps the button on the card", async () => {
+    const t = setup();
+    await handleUpdate(t.deps, t.click(t.data("approve")));
+    const kb = (t.calls.find((c) => c.method === "editMessageReplyMarkup")?.params as { reply_markup: { inline_keyboard: { text: string }[][] } }).reply_markup.inline_keyboard;
+    expect(kb[1]?.[0]?.text).toBe("✔️ Já me candidatei");
+    for (const to of ["sending", "sent"] as const)
+      transition(t.db, { applicationId: "app-1", expectedVersion: t.db.select().from(applications).get()?.version ?? 0, to, actor: "t", at });
+    await handleUpdate(t.deps, t.click(t.data("applied")));
+    expect(t.status()).toBe("submitted_manually");
+  });
+
+  it("sweep drafts a requested application once: ack, draft, card; failure reports the reason", async () => {
+    const t = setup();
+    transition(t.db, { applicationId: "app-1", expectedVersion: 3, to: "drafting", actor: "painel", at });
+    t.db.update(approvals).set({ status: "superseded" }).run(); // old approval is not re-notified
+    let drafts = 0;
+    const draft = async () => {
+      drafts++;
+      transition(t.db, { applicationId: "app-1", expectedVersion: 4, to: "pending_approval", actor: "draft", at });
+      t.db.update(approvals).set({ status: "pending" }).run();
+      return { ok: true } as const;
+    };
+    expect(await prepareRequested(t.deps, draft)).toBe(1);
+    expect(await prepareRequested(t.deps, draft)).toBe(0);
+    expect(drafts).toBe(1);
+    const texts = t.calls.filter((c) => c.method === "sendMessage").map((c) => c.params.text as string);
+    expect(texts[0]).toBe("⏳ Preparando candidatura: Acme · Backend");
+    expect(t.calls.map((c) => c.method)).toEqual(["sendMessage", "sendDocument", "sendMessage"]);
+
+    const f = setup();
+    transition(f.db, { applicationId: "app-1", expectedVersion: 3, to: "drafting", actor: "painel", at });
+    await prepareRequested(f.deps, async () => ({ ok: false, error: "idioma <x>" }));
+    expect(f.calls.at(-1)?.params.text).toBe("❌ Não consegui preparar: idioma &lt;x&gt;");
+    const busy = setup();
+    transition(busy.db, { applicationId: "app-1", expectedVersion: 3, to: "drafting", actor: "painel", at });
+    expect(await prepareRequested(busy.deps, async () => ({ ok: false, error: "x", busy: true }), () => true)).toBe(0);
+    expect(busy.calls).toEqual([]);
+  });
+});
+
