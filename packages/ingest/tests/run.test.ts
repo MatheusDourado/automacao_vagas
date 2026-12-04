@@ -142,3 +142,10 @@ it("validateSources aceita termo com espaços só para gupy", () => {
     "board",
   );
 });
+
+it("email-alerts exige senders e passa na seleção onlyBrazil mesmo como mixed", () => {
+  const s = { ...source("email-alerts", "linkedin"), companyCountry: "mixed" };
+  expect(() => validateSources([s], ["email-alerts"])).toThrow("senders");
+  const ok = validateSources([{ ...s, senders: ["a@b.com"] }], ["email-alerts"]);
+  expect(selectSources(ok, { onlyBrazil: true })).toHaveLength(1);
+});

@@ -37,6 +37,22 @@ O pipeline não faz polling: só envia as aprovações pendentes. Sem token/chat
 Ajustar: a próxima mensagem de texto vira nota de revisão (evento `drafting`); o ciclo seguinte redige de novo.
 A nota ainda não é enviada ao LLM.
 
+## Alertas de vaga por e-mail
+
+Conector `email-alerts` (tier 3, ADR 0007): lê no Mail.app (conta "Google", Gmail) os alertas de vaga que você assina nas plataformas, sem scraping. Só entram mensagens dos remetentes listados em `config/sources.json` (`senders`) dos últimos 3 dias; nenhuma outra mensagem tem o corpo lido, e corpos nunca são gravados em log.
+
+Como assinar (use o Gmail já configurado no Mail.app; frequência diária):
+
+- LinkedIn: Vagas, busque "Desenvolvedor Full Stack" (e depois "React Native"), local Brasil, ative "Receber alertas" e escolha e-mail diário.
+- Indeed: busque o cargo com local "Brasil" ou "Remoto" e clique em "Receber vagas por e-mail".
+- Glassdoor: busque o cargo, filtre Brasil e ative "Criar alerta de vagas".
+- Catho: Minha conta, Alertas de vagas, crie um alerta por cargo e cidade/remoto.
+- InfoJobs: busque a vaga e use "Criar alerta" (receber por e-mail).
+- Vagas.com: busque a vaga e use "Criar alerta de vagas".
+- Gupy: no portal de candidatos (portal.gupy.io), salve a busca e ative o alerta por e-mail.
+
+Requisitos: Mail.app aberto e sincronizando a conta; na primeira execução, conceder em Ajustes do Sistema, Privacidade e Segurança, Automação, permissão do terminal/Node para controlar o Mail. Sem permissão ou sem o Mail, a fonte acusa erro (contado em `errors`) e as demais seguem. Mensagem de remetente conhecido em formato não reconhecido conta em `rejected`. Com `onlyBrazil`, cada vaga só passa se o local indicar Brasil (UF, cidade conhecida ou "Brasil"); vaga sem local é descartada. Cada plataforma é uma fonte (`email-alerts/<plataforma>`); os padrões de remetente podem ser ajustados no JSON.
+
 ## Garantias do dry-run
 
 - Só o chat da allowlist (`careerops.telegram.chat_id`) é atendido; o resto é ignorado.

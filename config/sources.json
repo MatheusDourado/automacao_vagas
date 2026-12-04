@@ -394,5 +394,79 @@
     "termsCheckedAt": "2026-12-03",
     "companyCountry": "BR",
     "enabled": true
+  },
+  {
+    "connector": "email-alerts",
+    "board": "linkedin",
+    "company": "LinkedIn (alertas)",
+    "why": "Alerta de vaga assinado pelo usuario, lido do Mail.app local (tier 3; sem scraping)",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": true,
+    "senders": [
+      "jobalerts-noreply@linkedin.com",
+      "jobs-noreply@linkedin.com",
+      "jobs-listings@linkedin.com"
+    ]
+  },
+  {
+    "connector": "email-alerts",
+    "board": "indeed",
+    "company": "Indeed (alertas)",
+    "why": "Alerta de vaga assinado pelo usuario, lido do Mail.app local (tier 3; sem scraping)",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": true,
+    "senders": ["alert@indeed.com", "indeedemail.com"]
+  },
+  {
+    "connector": "email-alerts",
+    "board": "glassdoor",
+    "company": "Glassdoor (alertas)",
+    "why": "Alerta de vaga assinado pelo usuario, lido do Mail.app local (tier 3; sem scraping)",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": true,
+    "senders": ["noreply@glassdoor.com"]
+  },
+  {
+    "connector": "email-alerts",
+    "board": "catho",
+    "company": "Catho (alertas)",
+    "why": "Alerta de vaga assinado pelo usuario, lido do Mail.app local (tier 3; sem scraping)",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true,
+    "senders": ["catho.com.br"]
+  },
+  {
+    "connector": "email-alerts",
+    "board": "infojobs",
+    "company": "InfoJobs (alertas)",
+    "why": "Alerta de vaga assinado pelo usuario, lido do Mail.app local (tier 3; sem scraping)",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true,
+    "senders": ["infojobs.com.br"]
+  },
+  {
+    "connector": "email-alerts",
+    "board": "vagascom",
+    "company": "Vagas.com (alertas)",
+    "why": "Alerta de vaga assinado pelo usuario, lido do Mail.app local (tier 3; sem scraping)",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true,
+    "senders": ["vagas.com.br"]
+  },
+  {
+    "connector": "email-alerts",
+    "board": "gupy",
+    "company": "Gupy (alertas)",
+    "why": "Alerta de vaga assinado pelo usuario, lido do Mail.app local (tier 3; sem scraping)",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true,
+    "senders": ["gupy.io"]
   }
 ]

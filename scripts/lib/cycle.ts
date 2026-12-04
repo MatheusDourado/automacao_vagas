@@ -10,6 +10,7 @@ import {
 import {
   fetchAshby,
   fetchCoodesh,
+  fetchEmailAlerts,
   fetchGithubIssues,
   fetchGreenhouse,
   fetchGupy,
@@ -50,6 +51,7 @@ const fetchers = {
   gupy: polite(fetchGupy),
   coodesh: polite(fetchCoodesh),
   trampos: polite(fetchTrampos),
+  "email-alerts": fetchEmailAlerts, // substituído em ingestAll (precisa de onlyBrazil); aqui só valida o nome
 };
 
 /** `only` restringe a execução a esses conectores (ex.: smoke de fontes novas). */
@@ -67,7 +69,11 @@ export async function ingestAll(
     sources: selectSources(sources, { onlyBrazil }).filter(
       (x) => !only || only.includes(x.connector),
     ),
-    fetchers,
+    fetchers: {
+      ...fetchers,
+      // lê o Mail.app local (sem pausa de rede); sob onlyBrazil filtra cada vaga pelo local
+      "email-alerts": async (board, o) => fetchEmailAlerts(board, { ...o, onlyBrazil }),
+    },
     db,
     preferences,
     now: new Date(),
