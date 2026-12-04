@@ -200,3 +200,7 @@ Delta sobre `ddd76ae` (branch `chore/macos-bootstrap`): supervisor POSIX em `scr
 ## 03/12/2026 — perfil mestre (feat/master-profile)
 
 Delta sobre `dev`: `masterProfileSchema` e `evidenceIndex` em `packages/contracts/src/master-profile.ts`, `loadMasterProfile` em `packages/profile`, exemplo sintético em `config/master_profile.example.json`, divergência JSON registrada em `docs/product.md`. Perfil real permanece em `profile/` (fora do Git, não indexado). Estado: SYNCED, confiança verified.
+
+## 03/12/2026 — fatia ponta a ponta (feat/e2e-mvp)
+
+Delta sobre `dev`: ADR 0005; migrações 0003/0004 (artifacts, approvals, actions, heartbeats, score, detail); `assessFit` com rubrica e filtro de cargo (`config/scoring.json`); pacotes llm, writer, cv, draft, secrets, executor; apps bot e dashboard; scripts pipeline, bot, dashboard, telegram_setup, score_pending, draft_one; runbook de operação. Ciclo real no Mac: 1.017 vagas pontuadas, 8 acima do corte, 1 rascunho com 0 violações de fidelidade. Estado: SYNCED, confiança verified.

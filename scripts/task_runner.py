@@ -212,8 +212,7 @@ def supervise_windows(folder):
 def kill_group(pgid, sig):
     try:
         os.killpg(pgid, sig)
-    except (ProcessLookupError, PermissionError):
-        # macOS returns EPERM when only zombies remain in the group: nothing left to kill.
+    except ProcessLookupError:
         pass
 
 

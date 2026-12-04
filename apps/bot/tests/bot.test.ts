@@ -1,0 +1,178 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  actions,
+  applications,
+  approvals,
+  createApplication,
+  createApproval,
+  currentArtifactSet,
+  events,
+  insertArtifact,
+  openDatabase,
+  setAssessment,
+  transition,
+} from "@careerops/db";
+import { describe, expect, it } from "vitest";
+import { type BotDeps, callbackMac, handleUpdate, notify, runBot, unnotifiedApprovals } from "../src/index.ts";
+
+const at = "2026-12-03T12:00:00.000Z";
+const KEY = "k".repeat(64);
+const CHAT = "42";
+
+function setup() {
+  const dir = mkdtempSync(join(tmpdir(), "bot-"));
+  const db = openDatabase(join(dir, "s.sqlite"));
+  createApplication(db, {
+    applicationId: "app-1",
+    jobId: "job-1",
+    job: { sourceId: "s", externalId: "1", company: "Acme", title: "Backend", url: "https://example.com/1", description: "d" },
+    at,
+  });
+  setAssessment(db, "app-1", 0.8, {
+    score: 0.8,
+    passes: true,
+    blocking: [],
+    criteria: [{ name: "stack", weight: 0.2, value: 0.4, justification: "pouca stack", evidenceIds: [] }],
+  });
+  for (const [v, to] of [[0, "scored"], [1, "drafting"], [2, "pending_approval"]] as const)
+    transition(db, { applicationId: "app-1", expectedVersion: v, to, actor: "t", at });
+  const v1 = join(dir, "artifacts", "app-1", "v1");
+  mkdirSync(v1, { recursive: true });
+  writeFileSync(join(v1, "cv.pdf"), "pdf");
+  writeFileSync(join(v1, "cv.json"), "{}");
+  writeFileSync(join(v1, "email.json"), JSON.stringify({ subject: "Olá", body: "Corpo do e-mail" }));
+  insertArtifact(db, { id: "a1", applicationId: "app-1", kind: "cv_pdf", path: join(v1, "cv.pdf"), sha256: "a".repeat(64), generator: {}, at });
+  const set = currentArtifactSet(db, "app-1");
+  const approval = createApproval(db, {
+    id: "ap-1",
+    applicationId: "app-1",
+    artifactSetHash: set?.hash ?? "",
+    nonce: "n1",
+    expiresAt: "2026-12-06T12:00:00.000Z",
+    at,
+  });
+  const calls: { method: string; params: Record<string, unknown> }[] = [];
+  const deps: BotDeps = {
+    db,
+    chatId: CHAT,
+    hmacKey: KEY,
+    now: () => new Date(at),
+    log: () => {},
+    api: async (method, params = {}) => {
+      calls.push({ method, params });
+      return [];
+    },
+  };
+  const data = (action: string, id = "ap-1") =>
+    `${action}:${id}:${callbackMac(KEY, action, id, approval.nonce, approval.artifactSetHash)}`;
+  const click = (d: string, from = 42) => ({
+    update_id: 1,
+    callback_query: { id: "cb", from: { id: from }, data: d, message: { message_id: 7, chat: { id: from }, text: "msg" } },
+  });
+  const status = () => db.select().from(applications).get()?.status;
+  return { dir, db, deps, calls, data, click, status, v1 };
+}
+const answers = (calls: { method: string; params: Record<string, unknown> }[]) =>
+  calls.filter((c) => c.method === "answerCallbackQuery").map((c) => c.params.text);
+
+describe("bot", () => {
+  it("notifies with the CV document and signed buttons within the 64-byte limit", async () => {
+    const t = setup();
+    expect(unnotifiedApprovals(t.db)).toEqual(["ap-1"]);
+    await notify(t.deps, "ap-1");
+    expect(unnotifiedApprovals(t.db)).toEqual([]);
+    expect(t.calls.map((c) => c.method)).toEqual(["sendDocument", "sendMessage"]);
+    const msg = t.calls[1]?.params as { text: string; reply_markup: { inline_keyboard: { text: string; callback_data: string }[][] } };
+    expect(msg.text).toContain("Acme — Backend");
+    expect(msg.text).toContain("Score 80%");
+    expect(msg.text).toContain("Assunto: Olá");
+    const buttons = msg.reply_markup.inline_keyboard.flat();
+    expect(buttons.map((b) => b.text)).toEqual(["Aprovar", "Ajustar", "Depois", "Descartar"]);
+    for (const b of buttons) expect(Buffer.byteLength(b.callback_data)).toBeLessThanOrEqual(64);
+  });
+
+  it("approve queues one action; a duplicate callback does not queue another", async () => {
+    const t = setup();
+    await handleUpdate(t.deps, t.click(t.data("approve")));
+    await handleUpdate(t.deps, t.click(t.data("approve")));
+    expect(t.status()).toBe("approved");
+    const queued = t.db.select().from(actions).all();
+    expect(queued).toHaveLength(1);
+    expect(queued[0]).toMatchObject({ idempotencyKey: "ap-1", status: "queued", dryRun: 1 });
+    expect(answers(t.calls)).toEqual(["Aprovado", "já aprovado"]);
+    expect(t.calls.some((c) => c.method === "editMessageText")).toBe(true);
+    await handleUpdate(t.deps, t.click(t.data("discard")));
+    expect(answers(t.calls).at(-1)).toBe("já decidido: approved");
+    expect(t.status()).toBe("approved");
+  });
+
+  it("ignores non-allowlisted senders without touching state", async () => {
+    const t = setup();
+    await handleUpdate(t.deps, t.click(t.data("approve"), 999));
+    await handleUpdate(t.deps, { update_id: 2, message: { chat: { id: 999 }, from: { id: 999 }, text: "/status" } });
+    expect(t.calls).toEqual([]);
+    expect(t.status()).toBe("pending_approval");
+  });
+
+  it("rejects tampered HMAC, changed artifacts, superseded and expired approvals", async () => {
+    const t = setup();
+    await handleUpdate(t.deps, t.click("approve:ap-1:0000000000"));
+    expect(answers(t.calls).at(-1)).toBe("assinatura inválida");
+    writeFileSync(join(t.v1, "cv.pdf"), "tampered");
+    await handleUpdate(t.deps, t.click(t.data("approve")));
+    expect(answers(t.calls).at(-1)).toBe("artefatos mudaram; aprovação inválida");
+    expect(t.status()).toBe("pending_approval");
+    expect(t.db.select().from(actions).all()).toHaveLength(0);
+
+    const e = setup();
+    await handleUpdate({ ...e.deps, now: () => new Date("2026-12-07T00:00:00.000Z") }, e.click(e.data("approve")));
+    expect(answers(e.calls).at(-1)).toBe("aprovação expirada");
+    expect(e.status()).toBe("pending_approval");
+
+    const s = setup();
+    createApproval(s.db, { id: "ap-2", applicationId: "app-1", artifactSetHash: "x", nonce: "n2", expiresAt: "2026-12-06T12:00:00.000Z", at });
+    await handleUpdate(s.deps, s.click(s.data("approve")));
+    expect(answers(s.calls).at(-1)).toBe("aprovação substituída");
+  });
+
+  it("discard rejects, snooze snoozes, adjust stores the next text as a revision note", async () => {
+    const d = setup();
+    await handleUpdate(d.deps, d.click(d.data("discard")));
+    expect(d.status()).toBe("discarded");
+    expect(d.db.select().from(approvals).get()?.status).toBe("rejected");
+
+    const s = setup();
+    await handleUpdate(s.deps, s.click(s.data("snooze")));
+    expect(s.status()).toBe("snoozed");
+
+    const a = setup();
+    await handleUpdate(a.deps, a.click(a.data("adjust")));
+    expect(a.status()).toBe("pending_approval");
+    await handleUpdate(a.deps, { update_id: 3, message: { chat: { id: 42 }, from: { id: 42 }, text: "mais foco em Node" } });
+    expect(a.status()).toBe("drafting");
+    expect(a.db.select().from(events).all().at(-1)?.detail).toBe("revisão: mais foco em Node");
+  });
+
+  it("answers /status with the funnel and persists the polling offset", async () => {
+    const t = setup();
+    await handleUpdate(t.deps, { update_id: 2, message: { chat: { id: 42 }, from: { id: 42 }, text: "/status" } });
+    expect((t.calls[0]?.params as { text: string }).text).toBe("pending_approval: 1");
+    const ac = new AbortController();
+    let polls = 0;
+    const deps: BotDeps = {
+      ...t.deps,
+      api: async (method) => {
+        if (method !== "getUpdates") return [];
+        if (polls++ > 0) ac.abort();
+        return polls === 1 ? [{ update_id: 10, message: { chat: { id: 1 }, from: { id: 1 }, text: "x" } }] : [];
+      },
+    };
+    await runBot(deps, ac.signal, 0);
+    const resumed: unknown[] = [];
+    const ac2 = new AbortController();
+    await runBot({ ...t.deps, api: async (m, p) => (resumed.push(p), ac2.abort(), []) }, ac2.signal, 0);
+    expect((resumed[0] as { offset: number }).offset).toBe(11);
+  });
+});

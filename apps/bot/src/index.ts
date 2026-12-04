@@ -1,0 +1,284 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import {
+  applications,
+  approvals,
+  type CareerDatabase,
+  currentArtifactSet,
+  decideApproval,
+  enqueueAction,
+  funnelCounts,
+  heartbeats,
+  jobs,
+  beat,
+  transition,
+} from "@careerops/db";
+import { and, eq } from "drizzle-orm";
+import { type Api, type Fetch, telegramApi } from "./telegram.ts";
+
+export { type Api, type Fetch, telegramApi } from "./telegram.ts";
+
+export type BotDeps = {
+  db: CareerDatabase;
+  api: Api;
+  chatId: string;
+  hmacKey: string;
+  now?: () => Date;
+  log?: (message: string) => void;
+  /** Recorded on the queued action; the executor still enforces ORCA_DRY_RUN itself. */
+  dryRun?: boolean;
+};
+
+const ACTIONS = { approve: "Aprovado", adjust: "Ajuste solicitado", snooze: "Adiado", discard: "Descartado" } as const;
+type Action = keyof typeof ACTIONS;
+
+export const callbackMac = (
+  key: string,
+  action: string,
+  approvalId: string,
+  nonce: string,
+  artifactSetHash: string,
+) =>
+  createHmac("sha256", key)
+    .update([action, approvalId, nonce, artifactSetHash].join("|"))
+    .digest("hex")
+    .slice(0, 10);
+
+// Small key/value store on the heartbeats table (offset, pending revision, notified approvals).
+const kvGet = (db: CareerDatabase, key: string) =>
+  db.select().from(heartbeats).where(eq(heartbeats.component, key)).get()?.info as
+    | Record<string, unknown>
+    | null
+    | undefined;
+const kvSet = (db: CareerDatabase, key: string, value: unknown, at: Date) =>
+  beat(db, key, value ?? undefined, at.toISOString());
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+type Criterion = { name: string; value: number; justification: string };
+type Assessment = { criteria?: Criterion[]; blocking?: string[] };
+
+/** Sends the CV PDF and the approval message with signed buttons; marks the approval as notified. */
+export async function notify(deps: BotDeps, approvalId: string) {
+  const { db, api, chatId } = deps;
+  const row = db
+    .select({ approval: approvals, app: applications, job: jobs })
+    .from(approvals)
+    .innerJoin(applications, eq(applications.id, approvals.applicationId))
+    .innerJoin(jobs, eq(jobs.id, applications.jobId))
+    .where(eq(approvals.id, approvalId))
+    .get();
+  if (!row) throw new Error(`aprovação inexistente: ${approvalId}`);
+  const set = currentArtifactSet(db, row.app.id);
+  if (set?.hash !== row.approval.artifactSetHash) throw new Error("artefatos não conferem com a aprovação");
+  const email = JSON.parse(readFileSync(set.paths.email, "utf8")) as { subject: string; body: string };
+  const assessment = (row.app.assessment ?? {}) as Assessment;
+  const criteria = (assessment.criteria ?? []).map(
+    (c) => `• ${c.name} ${c.value.toFixed(2)}: ${clip(c.justification, 90)}`,
+  );
+  const gaps = [
+    ...(assessment.blocking ?? []),
+    ...(assessment.criteria ?? []).filter((c) => c.value < 0.5).map((c) => c.name),
+  ];
+  const text = clip(
+    [
+      `${row.job.company} — ${row.job.title}`,
+      `Score ${Math.round((row.app.score ?? 0) * 100)}%`,
+      ...criteria,
+      `Lacunas: ${gaps.length ? gaps.join(", ") : "nenhuma"}`,
+      "",
+      `Assunto: ${email.subject}`,
+      clip(email.body, 1200),
+    ].join("\n"),
+    3900,
+  );
+  const button = (action: Action, label: string) => ({
+    text: label,
+    callback_data: `${action}:${approvalId}:${callbackMac(deps.hmacKey, action, approvalId, row.approval.nonce, row.approval.artifactSetHash)}`,
+  });
+  await api(
+    "sendDocument",
+    { chat_id: chatId, caption: clip(`CV — ${row.job.company}`, 200) },
+    { field: "document", path: set.paths.pdf },
+  );
+  await api("sendMessage", {
+    chat_id: chatId,
+    text,
+    reply_markup: {
+      inline_keyboard: [
+        [button("approve", "Aprovar"), button("adjust", "Ajustar")],
+        [button("snooze", "Depois"), button("discard", "Descartar")],
+      ],
+    },
+  });
+  kvSet(db, `bot:notified:${approvalId}`, { at: new Date().toISOString() }, (deps.now ?? (() => new Date()))());
+}
+
+/** Approvals still pending on applications awaiting approval that were not sent to Telegram yet. */
+export function unnotifiedApprovals(db: CareerDatabase) {
+  return db
+    .select({ id: approvals.id })
+    .from(approvals)
+    .innerJoin(applications, eq(applications.id, approvals.applicationId))
+    .where(and(eq(approvals.status, "pending"), eq(applications.status, "pending_approval")))
+    .all()
+    .map((a) => a.id)
+    .filter((id) => !kvGet(db, `bot:notified:${id}`));
+}
+
+type Update = {
+  update_id: number;
+  message?: { chat: { id: number }; from?: { id: number }; text?: string };
+  callback_query?: {
+    id: string;
+    from: { id: number };
+    data?: string;
+    message?: { message_id: number; chat: { id: number }; text?: string };
+  };
+};
+
+export async function handleUpdate(deps: BotDeps, update: Update) {
+  const { db, api, chatId } = deps;
+  const now = (deps.now ?? (() => new Date()))();
+  const at = now.toISOString();
+  const cb = update.callback_query;
+  const msg = update.message;
+  const fromId = cb?.from.id ?? msg?.from?.id;
+  const inChat = cb ? cb.message?.chat.id : msg?.chat.id;
+  if (String(fromId) !== chatId || String(inChat) !== chatId) {
+    (deps.log ?? console.warn)(`update ${update.update_id} ignorado: remetente fora da allowlist`);
+    return;
+  }
+
+  if (msg?.text !== undefined) {
+    const text = msg.text.trim();
+    if (text === "/status") {
+      const lines = Object.entries(funnelCounts(db)).map(([k, v]) => `${k}: ${v}`);
+      await api("sendMessage", { chat_id: chatId, text: lines.join("\n") || "sem candidaturas" });
+      return;
+    }
+    const awaiting = kvGet(db, "bot:awaiting") as { approvalId?: string } | null | undefined;
+    if (awaiting?.approvalId && !text.startsWith("/")) {
+      const ap = db.select().from(approvals).where(eq(approvals.id, awaiting.approvalId)).get();
+      const app = ap && db.select().from(applications).where(eq(applications.id, ap.applicationId)).get();
+      kvSet(db, "bot:awaiting", undefined, now);
+      const t =
+        app?.status === "pending_approval" &&
+        transition(db, {
+          applicationId: app.id,
+          expectedVersion: app.version,
+          to: "drafting",
+          actor: "bot",
+          at,
+          detail: `revisão: ${clip(text, 1000)}`,
+        });
+      await api("sendMessage", {
+        chat_id: chatId,
+        text: t && t.ok ? "Ajuste registrado; novo rascunho na próxima execução." : "Candidatura não está mais aguardando aprovação.",
+      });
+    }
+    return;
+  }
+  if (!cb?.data) return;
+
+  const answer = (text: string) => api("answerCallbackQuery", { callback_query_id: cb.id, text });
+  const [action, approvalId, mac] = cb.data.split(":");
+  const approval = approvalId ? db.select().from(approvals).where(eq(approvals.id, approvalId)).get() : undefined;
+  if (!approval || !(action && action in ACTIONS)) return void (await answer("aprovação inexistente"));
+  const expected = Buffer.from(callbackMac(deps.hmacKey, action, approval.id, approval.nonce, approval.artifactSetHash));
+  const given = Buffer.from(mac ?? "");
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+    (deps.log ?? console.warn)(`callback ${cb.id} com assinatura inválida`);
+    return void (await answer("assinatura inválida"));
+  }
+  const app = db.select().from(applications).where(eq(applications.id, approval.applicationId)).get();
+  if (!app) return void (await answer("candidatura inexistente"));
+  const job = db.select().from(jobs).where(eq(jobs.id, app.jobId)).get();
+  const finish = async (label: string) => {
+    await answer(label);
+    if (cb.message)
+      await api("editMessageText", {
+        chat_id: chatId,
+        message_id: cb.message.message_id,
+        text: clip(`${cb.message.text ?? ""}\n\n— ${label}`, 4000),
+        reply_markup: { inline_keyboard: [] },
+      });
+  };
+  const queue = () =>
+    enqueueAction(db, {
+      id: `act-${approval.id}`,
+      applicationId: app.id,
+      approvalId: approval.id,
+      idempotencyKey: approval.id,
+      destination: job?.url ?? "desconhecido",
+      dryRun: deps.dryRun ?? true,
+      at,
+    });
+
+  // Repeats are idempotent: the stored decision wins, the action key is unique.
+  if (approval.status === "approved" && action === "approve") {
+    queue();
+    return void (await answer("já aprovado"));
+  }
+  if (approval.status === "approved" || approval.status === "rejected")
+    return void (await answer(`já decidido: ${approval.status}`));
+  if (approval.status === "superseded") return void (await answer("aprovação substituída"));
+  if (approval.status === "expired" || approval.expiresAt <= at) {
+    decideApproval(db, { nonce: approval.nonce, decision: "rejected", by: "bot", at }); // marks expired
+    return void (await answer("aprovação expirada"));
+  }
+  if (app.status !== "pending_approval") return void (await answer("candidatura mudou de estado"));
+  if (currentArtifactSet(db, app.id)?.hash !== approval.artifactSetHash)
+    return void (await answer("artefatos mudaram; aprovação inválida"));
+
+  const move = (to: "approved" | "discarded" | "snoozed") =>
+    transition(db, { applicationId: app.id, expectedVersion: app.version, to, actor: "bot", at });
+  if (action === "approve" || action === "discard") {
+    const d = decideApproval(db, {
+      nonce: approval.nonce,
+      decision: action === "approve" ? "approved" : "rejected",
+      by: String(cb.from.id),
+      at,
+    });
+    if (!d.ok) return void (await answer(`aprovação ${d.error}`));
+    move(action === "approve" ? "approved" : "discarded");
+    if (action === "approve") queue();
+  } else if (action === "snooze") move("snoozed");
+  else {
+    kvSet(db, "bot:awaiting", { approvalId: approval.id }, now);
+    await api("sendMessage", { chat_id: chatId, text: "Envie o texto do ajuste desejado." });
+  }
+  await finish(ACTIONS[action as Action]);
+}
+
+/** Long polling loop; stops when `signal` aborts. Offset survives restarts in the heartbeats table. */
+export async function runBot(deps: BotDeps, signal: AbortSignal, pollSeconds = 30) {
+  const now = deps.now ?? (() => new Date());
+  let offset = (kvGet(deps.db, "bot:offset")?.offset as number | undefined) ?? 0;
+  let lastBeat = 0;
+  while (!signal.aborted) {
+    if (Date.now() - lastBeat >= 60_000) {
+      beat(deps.db, "bot", { offset }, now().toISOString());
+      lastBeat = Date.now();
+    }
+    try {
+      const updates = (await deps.api("getUpdates", {
+        offset,
+        timeout: pollSeconds,
+        allowed_updates: ["message", "callback_query"],
+      })) as Update[];
+      for (const u of updates) {
+        try {
+          await handleUpdate(deps, u);
+        } catch (error) {
+          (deps.log ?? console.error)(`update ${u.update_id}: ${(error as Error).message}`);
+        }
+        offset = u.update_id + 1;
+        kvSet(deps.db, "bot:offset", { offset }, now());
+      }
+    } catch (error) {
+      (deps.log ?? console.error)(`getUpdates: ${(error as Error).message}`);
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+}

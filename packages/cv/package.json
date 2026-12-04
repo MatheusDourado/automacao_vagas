@@ -1,0 +1,13 @@
+{
+  "name": "@careerops/cv",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@careerops/contracts": "workspace:*",
+    "@careerops/writer": "workspace:*"
+  }
+}

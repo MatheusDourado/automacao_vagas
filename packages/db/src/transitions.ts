@@ -55,14 +55,24 @@ const transitionSchema = z.strictObject({
   to: applicationStatusSchema,
   actor: idSchema,
   at: timestampSchema,
+  detail: z.string().optional(),
 });
 
+// RFC 4.3 restricted to the e2e slice (ADR 0005); snoozed/sent/discarded have no exit yet.
 const allowed: Record<ApplicationStatus, readonly ApplicationStatus[]> = {
   discovered: ["filtered_out", "scored"],
   scored: ["below_threshold", "drafting"],
   filtered_out: [],
   below_threshold: [],
-  drafting: [],
+  drafting: ["pending_approval", "draft_failed"],
+  draft_failed: [],
+  pending_approval: ["approved", "discarded", "snoozed", "drafting"],
+  approved: ["sending"],
+  discarded: [],
+  snoozed: [],
+  sending: ["sent", "action_failed"],
+  sent: [],
+  action_failed: ["sending"],
 };
 
 export type TransitionInput = z.input<typeof transitionSchema>;
@@ -71,7 +81,7 @@ export type TransitionResult =
   | { ok: false; error: "not_found" | "version_conflict" | "invalid_transition" };
 
 export function transition(db: CareerDatabase, input: TransitionInput): TransitionResult {
-  const { applicationId, expectedVersion, to, actor, at } = transitionSchema.parse(input);
+  const { applicationId, expectedVersion, to, actor, at, detail } = transitionSchema.parse(input);
   return db.transaction(
     (tx): TransitionResult => {
       const current = tx
@@ -95,6 +105,7 @@ export function transition(db: CareerDatabase, input: TransitionInput): Transiti
           to,
           actor,
           at,
+          detail: detail ?? null,
         })
         .run();
       return { ok: true, version };

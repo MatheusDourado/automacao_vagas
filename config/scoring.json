@@ -1,0 +1,30 @@
+{
+  "weights": {
+    "required": 0.4,
+    "stack": 0.2,
+    "seniority": 0.15,
+    "domain": 0.1,
+    "niceToHave": 0.1,
+    "preferences": 0.05
+  },
+  "cutoff": 0.75,
+  "roles": [
+    "desenvolvedor",
+    "desenvolvedora",
+    "developer",
+    "engineer",
+    "engenheiro",
+    "engenheira",
+    "programador",
+    "programmer",
+    "full stack",
+    "fullstack",
+    "full-stack",
+    "frontend",
+    "front-end",
+    "backend",
+    "back-end",
+    "mobile",
+    "software"
+  ]
+}

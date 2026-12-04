@@ -179,11 +179,32 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
 
+  apps/bot:
+    dependencies:
+      '@careerops/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@careerops/secrets':
+        specifier: workspace:*
+        version: link:../../packages/secrets
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+
   packages/contracts:
     dependencies:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  packages/cv:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@careerops/writer':
+        specifier: workspace:*
+        version: link:../writer
 
   packages/db:
     dependencies:
@@ -210,6 +231,36 @@ importers:
         specifier: workspace:*
         version: link:../contracts
 
+  packages/draft:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@careerops/cv':
+        specifier: workspace:*
+        version: link:../cv
+      '@careerops/db':
+        specifier: workspace:*
+        version: link:../db
+      '@careerops/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      '@careerops/writer':
+        specifier: workspace:*
+        version: link:../writer
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+
+  packages/executor:
+    dependencies:
+      '@careerops/db':
+        specifier: workspace:*
+        version: link:../db
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+
   packages/ingest:
     dependencies:
       '@careerops/contracts':
@@ -225,6 +276,12 @@ importers:
         specifier: 0.45.4
         version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
 
+  packages/llm:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/profile:
     dependencies:
       '@careerops/contracts':
@@ -238,6 +295,17 @@ importers:
         version: 4.6.7
 
   packages/scoring:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  packages/secrets: {}
+
+  packages/writer:
     dependencies:
       '@careerops/contracts':
         specifier: workspace:*

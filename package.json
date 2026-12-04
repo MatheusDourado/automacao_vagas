@@ -11,7 +11,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check package.json tsconfig.json biome.json vitest.config.ts packages scripts config evals/capture.ts evals/run.ts evals/cases.json evals/preferences.json",
+    "lint": "biome check package.json tsconfig.json biome.json vitest.config.ts apps packages scripts config evals/capture.ts evals/run.ts evals/cases.json evals/preferences.json",
     "evals": "node evals/run.ts",
     "verify": "pnpm lint && pnpm typecheck && pnpm test"
   },

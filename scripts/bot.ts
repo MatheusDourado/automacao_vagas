@@ -1,0 +1,35 @@
+// Bot do Telegram (long polling). Uso: node scripts/bot.ts [--db <caminho>]
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { runBot, telegramApi } from "../apps/bot/src/index.ts";
+import { openDatabase } from "../packages/db/src/index.ts";
+import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
+import { defaultDbPath, flag, loadEnv } from "./lib/env.ts";
+
+loadEnv();
+const token = readSecret(SERVICES.botToken);
+const chatId = readSecret(SERVICES.chatId);
+if (!token || !chatId) {
+  console.error("telegram não configurado: veja docs/runbooks/operation.md");
+  process.exit(1);
+}
+const dbPath = flag("--db") ?? defaultDbPath();
+mkdirSync(dirname(dbPath), { recursive: true });
+const db = openDatabase(dbPath);
+const abort = new AbortController();
+for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => abort.abort());
+console.log("bot iniciado");
+try {
+  await runBot(
+    {
+      db,
+      api: telegramApi(token),
+      chatId,
+      hmacKey: hmacKey(),
+      dryRun: process.env.ORCA_DRY_RUN !== "0",
+    },
+    abort.signal,
+  );
+} finally {
+  db.$client.close();
+}

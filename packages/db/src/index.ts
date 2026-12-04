@@ -1,5 +1,35 @@
 export { type CareerDatabase, openDatabase } from "./database.ts";
-export { applications, events, jobs, tasks } from "./schema.ts";
+export {
+  ARTIFACT_FILES,
+  artifactSetHash,
+  artifactVersions,
+  beat,
+  completeAction,
+  createApproval,
+  currentArtifactSet,
+  type DecideResult,
+  decideApproval,
+  discoveredApplications,
+  draftableApplications,
+  enqueueAction,
+  failAction,
+  funnelCounts,
+  insertArtifact,
+  listHeartbeats,
+  recentApplications,
+  recentEvents,
+  setAssessment,
+} from "./e2e.ts";
+export {
+  actions,
+  applications,
+  approvals,
+  artifacts,
+  events,
+  heartbeats,
+  jobs,
+  tasks,
+} from "./schema.ts";
 export { claimTask, enqueue } from "./tasks.ts";
 export {
   createApplication,

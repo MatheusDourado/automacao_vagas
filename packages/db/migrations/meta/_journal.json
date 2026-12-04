@@ -9,6 +9,20 @@
       "when": 1796385600000,
       "tag": "0002_job_facts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796472000000,
+      "tag": "0003_e2e",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796558400000,
+      "tag": "0004_event_detail",
+      "breakpoints": true
     }
   ]
 }

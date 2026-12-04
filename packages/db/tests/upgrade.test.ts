@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import SQLite from "better-sqlite3";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { expect, it } from "vitest";
-import { jobs, openDatabase } from "../src/index.ts";
+import { applications, events, jobs, openDatabase } from "../src/index.ts";
 
 it("upgrades a database that only has migration 0001 and keeps its rows", () => {
   const directory = mkdtempSync(join(tmpdir(), "careerops-upgrade-"));
@@ -26,6 +26,12 @@ it("upgrades a database that only has migration 0001 and keeps its rows", () => 
     legacy.exec(
       "INSERT INTO jobs (id, source_id, external_id, company, title, url, description) VALUES ('j1','s','1','Example','Engineer','https://example.com/1','Build.')",
     );
+    legacy.exec(
+      "INSERT INTO applications (id, job_id, status, version, updated_at) VALUES ('a1','j1','scored',1,'2026-12-03T12:00:00.000Z')",
+    );
+    legacy.exec(
+      "INSERT INTO events (id, application_id, from_status, to_status, actor, at) VALUES ('a1:1','a1','discovered','scored','x','2026-12-03T12:00:00.000Z')",
+    );
     legacy.close();
 
     const db = openDatabase(filename);
@@ -33,7 +39,13 @@ it("upgrades a database that only has migration 0001 and keeps its rows", () => 
       expect(db.select().from(jobs).get()).toMatchObject({ id: "j1", facts: null });
       const applied = () =>
         db.$client.prepare("SELECT count(*) AS n FROM __drizzle_migrations").get();
-      expect(applied()).toEqual({ n: 2 });
+      expect(db.select().from(applications).get()).toMatchObject({
+        id: "a1",
+        status: "scored",
+        score: null,
+      });
+      expect(db.select().from(events).all()).toHaveLength(1);
+      expect(applied()).toEqual({ n: 4 });
       db.update(jobs)
         .set({ facts: { seniority: "senior" } })
         .run();
@@ -46,7 +58,7 @@ it("upgrades a database that only has migration 0001 and keeps its rows", () => 
       expect(
         reopened.$client.prepare("SELECT count(*) AS n FROM __drizzle_migrations").get(),
       ).toEqual({
-        n: 2,
+        n: 4,
       });
     } finally {
       reopened.$client.close();

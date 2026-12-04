@@ -1,0 +1,80 @@
+// Etapas compartilhadas por run_once.ts, score_pending.ts e pipeline.ts.
+import { readFileSync } from "node:fs";
+import { setTimeout } from "node:timers/promises";
+import {
+  type CareerDatabase,
+  discoveredApplications,
+  setAssessment,
+  transition,
+} from "../../packages/db/src/index.ts";
+import {
+  fetchAshby,
+  fetchGreenhouse,
+  fetchHimalayas,
+  fetchLever,
+  fetchProgramathor,
+  fetchRemoteOk,
+  fetchWeworkremotely,
+  fetchWorkingNomads,
+} from "../../packages/discovery/src/index.ts";
+import { type Fetcher, runOnce, validateSources } from "../../packages/ingest/src/index.ts";
+import type { MasterProfile, Preferences } from "../../packages/profile/src/index.ts";
+import { assessFit } from "../../packages/scoring/src/index.ts";
+
+// pausa entre fontes para não sobrecarregar os provedores
+const polite =
+  (f: Fetcher): Fetcher =>
+  async (board, options) => {
+    await setTimeout(1000);
+    return f(board, options);
+  };
+const fetchers = {
+  greenhouse: polite(fetchGreenhouse),
+  lever: polite(fetchLever),
+  ashby: polite(fetchAshby),
+  himalayas: polite(fetchHimalayas),
+  remoteok: polite(fetchRemoteOk),
+  workingnomads: polite(fetchWorkingNomads),
+  programathor: polite(fetchProgramathor),
+  weworkremotely: polite(fetchWeworkremotely),
+};
+
+export async function ingestAll(db: CareerDatabase, preferences: Preferences) {
+  const raw = readFileSync(new URL("../../config/sources.json", import.meta.url), "utf8");
+  const sources = validateSources(JSON.parse(raw), Object.keys(fetchers));
+  return runOnce({ sources, fetchers, db, preferences, now: new Date() });
+}
+
+/** Pontua candidaturas em `discovered`; devolve as avaliadas e contagens. */
+export function scorePending(db: CareerDatabase, profile: MasterProfile, preferences: Preferences) {
+  const pending = discoveredApplications(db);
+  const scored: { title: string; company: string; score: number; passes: boolean }[] = [];
+  const stats = { scored: 0, below_threshold: 0, conflicts: 0 };
+  for (const { app, job } of pending) {
+    const fit = assessFit(job.facts ?? {}, profile, preferences, job);
+    const at = new Date().toISOString();
+    setAssessment(db, app.id, fit.score, fit);
+    let result = transition(db, {
+      applicationId: app.id,
+      expectedVersion: app.version,
+      to: "scored",
+      actor: "score",
+      at,
+    });
+    if (result.ok && !fit.passes)
+      result = transition(db, {
+        applicationId: app.id,
+        expectedVersion: result.version,
+        to: "below_threshold",
+        actor: "score",
+        at,
+      });
+    if (!result.ok) {
+      stats.conflicts++;
+      continue;
+    }
+    stats[fit.passes ? "scored" : "below_threshold"]++;
+    scored.push({ title: job.title, company: job.company, score: fit.score, passes: fit.passes });
+  }
+  return { pending: pending.length, stats, scored };
+}

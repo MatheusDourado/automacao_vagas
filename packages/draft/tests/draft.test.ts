@@ -1,0 +1,115 @@
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { masterProfileSchema } from "@careerops/contracts";
+import {
+  applications,
+  approvals,
+  artifacts,
+  createApplication,
+  currentArtifactSet,
+  events,
+  openDatabase,
+  transition,
+} from "@careerops/db";
+import { type Llm, tailoredCvSchema } from "@careerops/writer";
+import { describe, expect, it } from "vitest";
+import { draftApplication } from "../src/index.ts";
+
+const have = existsSync("/opt/homebrew/bin/typst") && existsSync("/opt/homebrew/bin/pdftotext");
+const profile = masterProfileSchema.parse(
+  JSON.parse(
+    readFileSync(new URL("../../../config/master_profile.example.json", import.meta.url), "utf8"),
+  ),
+);
+const cv = {
+  summary: "Engenheira de software com foco em desempenho.",
+  experiences: [
+    {
+      experienceId: "exp-empresa-fake-2022",
+      bullets: [
+        {
+          text: "Reduzi a latencia da API em 40% para 150 mil usuarios ativos",
+          evidenceIds: ["ach-fake-latencia"],
+          metricsUsed: ["40%", "150 mil"],
+        },
+      ],
+    },
+  ],
+  skills: ["typescript"],
+  keywordsCovered: [],
+  gaps: [],
+};
+const email = {
+  subject: "Candidatura – Backend – Pessoa Exemplo",
+  body: "Olá, reduzi a latência da API em 40% na Empresa Fake. Vamos conversar?",
+  evidenceIds: ["ach-fake-latencia"],
+};
+const llm: Llm = async (schema) => ((schema as unknown) === tailoredCvSchema ? cv : email) as never;
+const at = "2026-12-03T12:00:00.000Z";
+
+function setup() {
+  const dir = mkdtempSync(join(tmpdir(), "draft-"));
+  const db = openDatabase(join(dir, "s.sqlite"));
+  const job = {
+    sourceId: "s",
+    externalId: "1",
+    company: "Acme",
+    title: "Backend",
+    url: "https://example.com/1",
+    description: "Build APIs.",
+  };
+  createApplication(db, { applicationId: "app-1", jobId: "job-1", job, at });
+  transition(db, { applicationId: "app-1", expectedVersion: 0, to: "scored", actor: "t", at });
+  return { dir, db };
+}
+const status = (db: ReturnType<typeof setup>["db"]) => db.select().from(applications).get()?.status;
+
+describe.skipIf(!have)("draftApplication", () => {
+  it("drafts artifacts, hash and approval; a redraft supersedes the old approval", async () => {
+    const { dir, db } = setup();
+    const r = await draftApplication(db, "app-1", {
+      llm,
+      profile,
+      dataRoot: dir,
+      now: () => new Date(at),
+    });
+    expect(r).toMatchObject({ ok: true, fidelity: { cv: 0, email: 0 } });
+    expect(status(db)).toBe("pending_approval");
+    expect(
+      db
+        .select()
+        .from(artifacts)
+        .all()
+        .map((a) => a.kind)
+        .sort(),
+    ).toEqual(["cv_json", "cv_pdf", "email"]);
+    const [first] = db.select().from(approvals).all();
+    expect(first?.artifactSetHash).toBe(currentArtifactSet(db, "app-1")?.hash);
+    expect(first && Date.parse(first.expiresAt) - Date.parse(first.createdAt)).toBe(72 * 3600_000);
+
+    const t = transition(db, {
+      applicationId: "app-1",
+      expectedVersion: 3,
+      to: "drafting",
+      actor: "bot",
+      at,
+    });
+    expect(t.ok).toBe(true);
+    await draftApplication(db, "app-1", { llm, profile, dataRoot: dir, now: () => new Date(at) });
+    const all = db.select().from(approvals).all();
+    expect(all.map((a) => a.status).sort()).toEqual(["pending", "superseded"]);
+    expect(currentArtifactSet(db, "app-1")?.dir).toMatch(/v2$/);
+  });
+
+  it("moves to draft_failed with the error as event detail", async () => {
+    const { dir, db } = setup();
+    const bad: Llm = async () => {
+      throw new Error("llm indisponível");
+    };
+    const r = await draftApplication(db, "app-1", { llm: bad, profile, dataRoot: dir });
+    expect(r).toEqual({ ok: false, error: "llm indisponível" });
+    expect(status(db)).toBe("draft_failed");
+    expect(db.select().from(events).all().at(-1)?.detail).toBe("llm indisponível");
+  });
+});

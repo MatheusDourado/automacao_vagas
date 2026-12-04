@@ -6,6 +6,14 @@ export const applicationStatusSchema = z.enum([
   "scored",
   "below_threshold",
   "drafting",
+  "draft_failed",
+  "pending_approval",
+  "approved",
+  "discarded",
+  "snoozed",
+  "sending",
+  "sent",
+  "action_failed",
 ]);
 
 export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
