@@ -9,6 +9,7 @@ import {
 } from "../../packages/db/src/index.ts";
 import {
   fetchAshby,
+  fetchGithubIssues,
   fetchGreenhouse,
   fetchHimalayas,
   fetchLever,
@@ -17,7 +18,12 @@ import {
   fetchWeworkremotely,
   fetchWorkingNomads,
 } from "../../packages/discovery/src/index.ts";
-import { type Fetcher, runOnce, validateSources } from "../../packages/ingest/src/index.ts";
+import {
+  type Fetcher,
+  runOnce,
+  selectSources,
+  validateSources,
+} from "../../packages/ingest/src/index.ts";
 import type { MasterProfile, Preferences } from "../../packages/profile/src/index.ts";
 import { assessFit } from "../../packages/scoring/src/index.ts";
 
@@ -37,12 +43,22 @@ const fetchers = {
   workingnomads: polite(fetchWorkingNomads),
   programathor: polite(fetchProgramathor),
   weworkremotely: polite(fetchWeworkremotely),
+  "github-issues": polite(fetchGithubIssues),
 };
 
 export async function ingestAll(db: CareerDatabase, preferences: Preferences) {
   const raw = readFileSync(new URL("../../config/sources.json", import.meta.url), "utf8");
   const sources = validateSources(JSON.parse(raw), Object.keys(fetchers));
-  return runOnce({ sources, fetchers, db, preferences, now: new Date() });
+  const { onlyBrazil } = JSON.parse(
+    readFileSync(new URL("../../config/discovery.json", import.meta.url), "utf8"),
+  ) as { onlyBrazil: boolean };
+  return runOnce({
+    sources: selectSources(sources, { onlyBrazil }),
+    fetchers,
+    db,
+    preferences,
+    now: new Date(),
+  });
 }
 
 /** Pontua candidaturas em `discovered`; devolve as avaliadas e contagens. */

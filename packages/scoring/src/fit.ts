@@ -104,7 +104,7 @@ const STOP = new Set([
 ]);
 // A single recognised term is weak evidence of a technical match; coverage saturates only from 2 terms.
 const MIN_TERMS = 2;
-const LEVEL = { pleno: 1, senior: 2, lead: 3, staff: 4 } as const;
+const LEVEL = { junior: 0, pleno: 1, senior: 2, lead: 3, staff: 4 } as const;
 const round = (n: number) => Math.round(n * 1000) / 1000;
 const clip = (s: string) => (s.length > 200 ? `${s.slice(0, 197)}...` : s);
 export const has = (text: string, term: string) =>
@@ -185,7 +185,7 @@ export function assessFit(
   const level = facts.seniority && facts.seniority !== "unknown" ? facts.seniority : undefined;
   const seniority = !level
     ? c("seniority", 0.5, "Senioridade da vaga desconhecida; avaliação neutra.")
-    : prefs.acceptedSeniorities.includes(level)
+    : (prefs.acceptedSeniorities as readonly string[]).includes(level)
       ? c("seniority", 1, `Senioridade ${level} está entre as aceitas.`)
       : c(
           "seniority",

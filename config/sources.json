@@ -4,202 +4,323 @@
     "board": "quintoandar",
     "company": "QuintoAndar",
     "why": "Proptech brasileira; engenharia no Brasil",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   },
   {
     "connector": "greenhouse",
     "board": "vtex",
     "company": "VTEX",
     "why": "Plataforma de e-commerce brasileira; engenharia com opcao remota",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   },
   {
     "connector": "greenhouse",
     "board": "ebanx",
     "company": "EBANX",
     "why": "Fintech brasileira de pagamentos cross-border",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   },
   {
     "connector": "greenhouse",
     "board": "stone",
     "company": "Stone",
     "why": "Fintech brasileira com grande volume de vagas de tecnologia",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   },
   {
     "connector": "greenhouse",
     "board": "c6bank",
     "company": "C6 Bank",
     "why": "Banco digital brasileiro; vagas de engenharia",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   },
   {
     "connector": "greenhouse",
     "board": "gympass",
     "company": "Wellhub (Gympass)",
     "why": "Origem brasileira; times remotos na LATAM",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   },
   {
     "connector": "greenhouse",
     "board": "clara",
     "company": "Clara",
     "why": "Fintech LATAM com times distribuidos",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "MX",
+    "enabled": false
   },
   {
     "connector": "greenhouse",
     "board": "wizeline",
     "company": "Wizeline",
     "why": "Consultoria de engenharia com times na LATAM",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "greenhouse",
     "board": "gitlab",
     "company": "GitLab",
     "why": "All-remote global; contrata no Brasil",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "greenhouse",
     "board": "grafanalabs",
     "company": "Grafana Labs",
     "why": "Remote-first global; contrata na LATAM",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "greenhouse",
     "board": "tailscale",
     "company": "Tailscale",
     "why": "Remote-first global",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "CA",
+    "enabled": false
   },
   {
     "connector": "greenhouse",
     "board": "elastic",
     "company": "Elastic",
     "why": "Empresa distribuida (distributed by design)",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "NL",
+    "enabled": false
   },
   {
     "connector": "lever",
     "board": "toptal",
     "company": "Toptal",
     "why": "Empresa 100% remota global",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "lever",
     "board": "kavak",
     "company": "Kavak",
     "why": "Marketplace automotivo LATAM; vagas de tecnologia",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "MX",
+    "enabled": false
   },
   {
     "connector": "ashby",
     "board": "nubank",
     "company": "Nubank",
     "why": "Maior fintech do Brasil; engenharia",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   },
   {
     "connector": "ashby",
     "board": "supabase",
     "company": "Supabase",
     "why": "Remote-first global",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "ashby",
     "board": "posthog",
     "company": "PostHog",
     "why": "Remote-first global",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "ashby",
     "board": "linear",
     "company": "Linear",
     "why": "Remote-friendly global",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "ashby",
     "board": "docker",
     "company": "Docker",
     "why": "Remote-first global",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "ashby",
     "board": "sentry",
     "company": "Sentry",
     "why": "Contrata remoto em varias regioes",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "ashby",
     "board": "temporal",
     "company": "Temporal",
     "why": "Remote-first global",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "ashby",
     "board": "zapier",
     "company": "Zapier",
     "why": "100% remota global",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "US",
+    "enabled": false
   },
   {
     "connector": "himalayas",
     "board": "all",
     "company": "Himalayas",
     "why": "Agregador de vagas 100% remotas (API publica oficial); restricoes de regiao ficam no local",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": false
   },
   {
     "connector": "remoteok",
     "board": "all",
     "company": "Remote OK",
     "why": "Agregador de vagas 100% remotas (API publica); exige link de volta e mencao a fonte",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": false
   },
   {
     "connector": "workingnomads",
     "board": "all",
     "company": "Working Nomads",
     "why": "Agregador de vagas 100% remotas (API publica de vagas expostas); todas as categorias",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": false
   },
   {
     "connector": "programathor",
     "board": "jobs",
     "company": "ProgramaThor",
     "why": "Agregador brasileiro de vagas de tecnologia; a empresa de cada vaga nao vem no feed",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   },
   {
     "connector": "weworkremotely",
     "board": "remote-full-stack-programming-jobs",
     "company": "We Work Remotely",
     "why": "Agregador de vagas 100% remotas globais; categoria full-stack",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": false
   },
   {
     "connector": "weworkremotely",
     "board": "remote-back-end-programming-jobs",
     "company": "We Work Remotely",
     "why": "Agregador de vagas 100% remotas globais; categoria back-end",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": false
   },
   {
     "connector": "weworkremotely",
     "board": "remote-front-end-programming-jobs",
     "company": "We Work Remotely",
     "why": "Agregador de vagas 100% remotas globais; categoria front-end",
-    "termsCheckedAt": "2026-12-03"
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "mixed",
+    "enabled": false
+  },
+  {
+    "connector": "github-issues",
+    "board": "frontendbr/vagas",
+    "company": "frontendbr/vagas",
+    "why": "Comunidade brasileira de front-end; vagas publicadas como issues",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "github-issues",
+    "board": "backend-br/vagas",
+    "company": "backend-br/vagas",
+    "why": "Comunidade brasileira de back-end; vagas publicadas como issues",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "github-issues",
+    "board": "react-brasil/vagas",
+    "company": "react-brasil/vagas",
+    "why": "Comunidade brasileira de React; vagas publicadas como issues",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "greenhouse",
+    "board": "inter",
+    "company": "Inter",
+    "why": "Banco digital brasileiro (Inter&Co); board Inter Carreiras",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "greenhouse",
+    "board": "wildlifestudios",
+    "company": "Wildlife Studios",
+    "why": "Estudio de jogos fundado em Sao Paulo (sede juridica nos EUA); vagas em Sao Paulo",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "greenhouse",
+    "board": "rdstation",
+    "company": "RD Station",
+    "why": "Software de marketing e vendas brasileiro (TOTVS); Florianopolis",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "lever",
+    "board": "neon",
+    "company": "Neon",
+    "why": "Banco digital brasileiro; vagas em Sao Paulo e remoto",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   }
 ]
