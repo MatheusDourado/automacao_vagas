@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { applicationStatusSchema, statusLabel } from "@careerops/contracts";
 import {
   actions,
   applications,
@@ -15,6 +16,7 @@ import {
   transition,
 } from "@careerops/db";
 import { and, eq } from "drizzle-orm";
+import { renderCard } from "./card.ts";
 import { type Api, type Fetch, telegramApi } from "./telegram.ts";
 
 export { type Api, type Fetch, telegramApi } from "./telegram.ts";
@@ -28,6 +30,8 @@ export type BotDeps = {
   log?: (message: string) => void;
   /** Recorded on the queued action; the executor still enforces ORCA_DRY_RUN itself. */
   dryRun?: boolean;
+  /** Score cutoff shown on the card (from config/scoring.json). */
+  cutoff?: number;
   /** Runs the executor after a new approval; the result drives the follow-up message. `to` is the destination address. */
   afterApprove?: () => Promise<{ sent: number; failed: number; to?: string | undefined }>;
   /** Safety-net run every 60 s in runBot. */
@@ -42,7 +46,27 @@ export const singleFlight = <T>(fn: () => Promise<T>) => {
 
 const mask = (email: string) => email.replace(/^(.{1,2})[^@]*(@.*)$/, "$1***$2");
 
-const ACTIONS = { approve: "Aprovado", adjust: "Ajuste solicitado", snooze: "Adiado", discard: "Descartado" } as const;
+const ACTIONS = {
+  approve: "✅ Aprovado — envio de teste em andamento",
+  adjust: "✏️ Ajuste solicitado",
+  snooze: "⏰ Adiada",
+  discard: "🗑️ Descartada",
+} as const;
+const STATUS_EMOJI = {
+  discovered: "🔎",
+  filtered_out: "🚫",
+  scored: "🧮",
+  below_threshold: "📉",
+  drafting: "📝",
+  draft_failed: "💥",
+  pending_approval: "⏳",
+  approved: "✅",
+  discarded: "🗑️",
+  snoozed: "⏰",
+  sending: "📤",
+  sent: "📬",
+  action_failed: "❌",
+} as const;
 type Action = keyof typeof ACTIONS;
 
 export const callbackMac = (
@@ -68,9 +92,9 @@ const kvSet = (db: CareerDatabase, key: string, value: unknown, at: Date) =>
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-type Criterion = { name: string; value: number; justification: string };
+type Criterion = { name: string; value: number };
 type AtsLine = { coverage: number; missingTerms: string[]; lang: string; languageOk: boolean };
-type Assessment = { criteria?: Criterion[]; blocking?: string[] };
+type Assessment = { criteria?: Criterion[]; blocking?: string[]; passes?: boolean };
 
 /** Sends the CV PDF and the approval message with signed buttons; marks the approval as notified. */
 export async function notify(deps: BotDeps, approvalId: string) {
@@ -87,45 +111,46 @@ export async function notify(deps: BotDeps, approvalId: string) {
   if (set?.hash !== row.approval.artifactSetHash) throw new Error("artefatos não conferem com a aprovação");
   const email = JSON.parse(readFileSync(set.paths.email, "utf8")) as { subject: string; body: string };
   const assessment = (row.app.assessment ?? {}) as Assessment;
-  const criteria = (assessment.criteria ?? []).map(
-    (c) => `• ${c.name} ${c.value.toFixed(2)}: ${clip(c.justification, 90)}`,
-  );
   const gaps = [
     ...(assessment.blocking ?? []),
     ...(assessment.criteria ?? []).filter((c) => c.value < 0.5).map((c) => c.name),
   ];
-  const ats = (JSON.parse(readFileSync(set.paths.json, "utf8")) as { ats?: AtsLine }).ats;
-  const text = clip(
-    [
-      `${row.job.company} — ${row.job.title}`,
-      `Score ${Math.round((row.app.score ?? 0) * 100)}%`,
-      ...criteria,
-      `Lacunas: ${gaps.length ? gaps.join(", ") : "nenhuma"}`,
-      ...(ats
-        ? [`ATS: ${Math.round(ats.coverage * 100)}% palavras-chave (faltam: ${ats.missingTerms.join(", ") || "nenhuma"}) · idioma: ${ats.lang} ${ats.languageOk ? "✓" : "✗"}`]
-        : []),
-      "",
-      `Assunto: ${email.subject}`,
-      clip(email.body, 1200),
-    ].join("\n"),
-    3900,
-  );
+  const cv = JSON.parse(readFileSync(set.paths.json, "utf8")) as { ats?: AtsLine };
+  const text = renderCard({
+    company: row.job.company,
+    title: row.job.title,
+    url: row.job.url,
+    sourceId: row.job.sourceId,
+    facts: row.job.facts,
+    score: row.app.score ?? 0,
+    cutoff: deps.cutoff,
+    passes: assessment.passes,
+    criteria: assessment.criteria ?? [],
+    gaps,
+    ats: cv.ats,
+    email,
+  });
   const button = (action: Action, label: string) => ({
     text: label,
     callback_data: `${action}:${approvalId}:${callbackMac(deps.hmacKey, action, approvalId, row.approval.nonce, row.approval.artifactSetHash)}`,
   });
   await api(
     "sendDocument",
-    { chat_id: chatId, caption: clip(`CV — ${row.job.company}`, 200) },
+    {
+      chat_id: chatId,
+      caption: clip(`CV — ${row.job.company} — ${row.job.title}${cv.ats ? ` (${cv.ats.lang === "en" ? "inglês" : "português"})` : ""}`, 200),
+    },
     { field: "document", path: set.paths.pdf },
   );
   await api("sendMessage", {
     chat_id: chatId,
     text,
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
     reply_markup: {
       inline_keyboard: [
-        [button("approve", "Aprovar"), button("adjust", "Ajustar")],
-        [button("snooze", "Depois"), button("discard", "Descartar")],
+        [button("approve", "✅ Aprovar"), button("adjust", "✏️ Ajustar")],
+        [button("snooze", "⏰ Depois"), button("discard", "🗑️ Descartar")],
       ],
     },
   });
@@ -171,8 +196,15 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
   if (msg?.text !== undefined) {
     const text = msg.text.trim();
     if (text === "/status") {
-      const lines = Object.entries(funnelCounts(db)).map(([k, v]) => `${k}: ${v}`);
-      await api("sendMessage", { chat_id: chatId, text: lines.join("\n") || "sem candidaturas" });
+      const counts = funnelCounts(db);
+      const lines = applicationStatusSchema.options
+        .filter((k) => counts[k])
+        .map((k) => `${STATUS_EMOJI[k]} ${statusLabel(k).replace(/^./, (c) => c.toUpperCase())}: <b>${counts[k]}</b>`);
+      await api("sendMessage", {
+        chat_id: chatId,
+        parse_mode: "HTML",
+        text: ["📊 <b>Funil de candidaturas</b>", ...(lines.length ? lines : ["Nenhuma candidatura ainda."])].join("\n"),
+      });
       return;
     }
     const awaiting = kvGet(db, "bot:awaiting") as { approvalId?: string } | null | undefined;
@@ -192,7 +224,7 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
         });
       await api("sendMessage", {
         chat_id: chatId,
-        text: t && t.ok ? "Ajuste registrado; novo rascunho na próxima execução." : "Candidatura não está mais aguardando aprovação.",
+        text: t && t.ok ? "✏️ Ajuste registrado; novo rascunho na próxima execução." : "⚠️ A candidatura não está mais aguardando aprovação.",
       });
     }
     return;
@@ -201,25 +233,26 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
 
   const answer = (text: string) => api("answerCallbackQuery", { callback_query_id: cb.id, text });
   const [action, approvalId, mac] = cb.data.split(":");
+  if (action === "done") return void (await answer("Decisão já registrada."));
   const approval = approvalId ? db.select().from(approvals).where(eq(approvals.id, approvalId)).get() : undefined;
-  if (!approval || !(action && action in ACTIONS)) return void (await answer("aprovação inexistente"));
+  if (!approval || !(action && action in ACTIONS)) return void (await answer("Aprovação não encontrada."));
   const expected = Buffer.from(callbackMac(deps.hmacKey, action, approval.id, approval.nonce, approval.artifactSetHash));
   const given = Buffer.from(mac ?? "");
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
     (deps.log ?? console.warn)(`callback ${cb.id} com assinatura inválida`);
-    return void (await answer("assinatura inválida"));
+    return void (await answer("Botão inválido ou adulterado."));
   }
   const app = db.select().from(applications).where(eq(applications.id, approval.applicationId)).get();
-  if (!app) return void (await answer("candidatura inexistente"));
+  if (!app) return void (await answer("Candidatura não encontrada."));
   const job = db.select().from(jobs).where(eq(jobs.id, app.jobId)).get();
   const finish = async (label: string) => {
     await answer(label);
+    // Edit only the keyboard so the formatted card (bold, quote) is preserved.
     if (cb.message)
-      await api("editMessageText", {
+      await api("editMessageReplyMarkup", {
         chat_id: chatId,
         message_id: cb.message.message_id,
-        text: clip(`${cb.message.text ?? ""}\n\n— ${label}`, 4000),
-        reply_markup: { inline_keyboard: [] },
+        reply_markup: { inline_keyboard: [[{ text: label, callback_data: "done" }]] },
       });
   };
   const queue = () =>
@@ -236,18 +269,18 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
   // Repeats are idempotent: the stored decision wins, the action key is unique.
   if (approval.status === "approved" && action === "approve") {
     queue();
-    return void (await answer("já aprovado"));
+    return void (await answer("Já aprovada."));
   }
   if (approval.status === "approved" || approval.status === "rejected")
-    return void (await answer(`já decidido: ${approval.status}`));
-  if (approval.status === "superseded") return void (await answer("aprovação substituída"));
+    return void (await answer(`Já decidida: ${approval.status === "approved" ? "aprovada" : "rejeitada"}.`));
+  if (approval.status === "superseded") return void (await answer("Aprovação substituída por uma versão mais nova."));
   if (approval.status === "expired" || approval.expiresAt <= at) {
     decideApproval(db, { nonce: approval.nonce, decision: "rejected", by: "bot", at }); // marks expired
-    return void (await answer("aprovação expirada"));
+    return void (await answer("Aprovação expirada."));
   }
-  if (app.status !== "pending_approval") return void (await answer("candidatura mudou de estado"));
+  if (app.status !== "pending_approval") return void (await answer("A candidatura mudou de estado."));
   if (currentArtifactSet(db, app.id)?.hash !== approval.artifactSetHash)
-    return void (await answer("artefatos mudaram; aprovação inválida"));
+    return void (await answer("Os artefatos mudaram; aprovação inválida."));
 
   const move = (to: "approved" | "discarded" | "snoozed") =>
     transition(db, { applicationId: app.id, expectedVersion: app.version, to, actor: "bot", at });
@@ -258,7 +291,7 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
       by: String(cb.from.id),
       at,
     });
-    if (!d.ok) return void (await answer(`aprovação ${d.error}`));
+    if (!d.ok) return void (await answer(`Aprovação não registrada (${d.error}).`));
     move(action === "approve" ? "approved" : "discarded");
     if (action === "approve") {
       queue();
@@ -267,7 +300,7 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
   } else if (action === "snooze") move("snoozed");
   else {
     kvSet(db, "bot:awaiting", { approvalId: approval.id }, now);
-    await api("sendMessage", { chat_id: chatId, text: "Envie o texto do ajuste desejado." });
+    await api("sendMessage", { chat_id: chatId, text: "✏️ Envie o texto do ajuste desejado." });
   }
   await finish(ACTIONS[action as Action]);
 }
@@ -279,12 +312,12 @@ async function followUp(deps: BotDeps, approvalId: string) {
     const row = deps.db.select().from(actions).where(eq(actions.id, `act-${approvalId}`)).get();
     const text =
       r.sent > 0 && row?.status === "done"
-        ? `Envio de teste concluído para ${mask(r.to ?? "destino de teste")}`
-        : `Envio falhou: ${clip(row?.error ?? "sem detalhe", 200)}`;
+        ? `📬 Envio de teste concluído para ${mask(r.to ?? "destino de teste")}`
+        : `❌ Envio falhou: ${clip(row?.error ?? "sem detalhe", 200)}`;
     await deps.api("sendMessage", { chat_id: deps.chatId, text });
   } catch (error) {
     (deps.log ?? console.error)(`afterApprove: ${(error as Error).message}`);
-    await deps.api("sendMessage", { chat_id: deps.chatId, text: `Envio falhou: ${clip((error as Error).message, 200)}` }).catch(() => {});
+    await deps.api("sendMessage", { chat_id: deps.chatId, text: `❌ Envio falhou: ${clip((error as Error).message, 200)}` }).catch(() => {});
   }
 }
 

@@ -15,6 +15,7 @@ import {
   transition,
 } from "@careerops/db";
 import { describe, expect, it } from "vitest";
+import { escapeHtml, renderCard } from "../src/card.ts";
 import { type BotDeps, callbackMac, handleUpdate, notify, runBot, singleFlight, unnotifiedApprovals } from "../src/index.ts";
 
 const at = "2026-12-03T12:00:00.000Z";
@@ -85,11 +86,15 @@ describe("bot", () => {
     expect(unnotifiedApprovals(t.db)).toEqual([]);
     expect(t.calls.map((c) => c.method)).toEqual(["sendDocument", "sendMessage"]);
     const msg = t.calls[1]?.params as { text: string; reply_markup: { inline_keyboard: { text: string; callback_data: string }[][] } };
-    expect(msg.text).toContain("Acme — Backend");
-    expect(msg.text).toContain("Score 80%");
-    expect(msg.text).toContain("Assunto: Olá");
+    expect(msg).toMatchObject({ parse_mode: "HTML" });
+    expect(msg.text).toContain("🏢 <b>Acme</b> · <b>Backend</b>");
+    expect(msg.text).toContain("<b>Score 0,80</b>");
+    expect(msg.text).toContain("Stack principal");
+    expect(msg.text).toContain("<b>Olá</b>");
+    expect(msg.text).toContain('<a href="https://example.com/1">Abrir vaga</a>');
+    expect((t.calls[0]?.params as { caption: string }).caption).toBe("CV — Acme — Backend");
     const buttons = msg.reply_markup.inline_keyboard.flat();
-    expect(buttons.map((b) => b.text)).toEqual(["Aprovar", "Ajustar", "Depois", "Descartar"]);
+    expect(buttons.map((b) => b.text)).toEqual(["✅ Aprovar", "✏️ Ajustar", "⏰ Depois", "🗑️ Descartar"]);
     for (const b of buttons) expect(Buffer.byteLength(b.callback_data)).toBeLessThanOrEqual(64);
   });
 
@@ -99,7 +104,7 @@ describe("bot", () => {
     const set = currentArtifactSet(t.db, "app-1");
     t.db.update(approvals).set({ artifactSetHash: set?.hash ?? "" }).run();
     await notify(t.deps, "ap-1");
-    expect((t.calls[1]?.params as { text: string }).text).toContain("ATS: 78% palavras-chave (faltam: kafka, go) · idioma: en ✓");
+    expect((t.calls[1]?.params as { text: string }).text).toContain("ATS:</b> 78% palavras-chave · idioma do CV: inglês ✓");
   });
 
   it("afterApprove runs once per approval, reports to the user and survives errors", async () => {
@@ -114,7 +119,7 @@ describe("bot", () => {
     await handleUpdate({ ...t.deps, afterApprove }, t.click(t.data("approve")));
     expect(n).toBe(1);
     const texts = t.calls.filter((c) => c.method === "sendMessage").map((c) => c.params.text);
-    expect(texts).toEqual(["Envio de teste concluído para te***@example.com"]);
+    expect(texts).toEqual(["📬 Envio de teste concluído para te***@example.com"]);
 
     const u = setup();
     const afterBoom = async () => {
@@ -122,7 +127,7 @@ describe("bot", () => {
     };
     await handleUpdate({ ...u.deps, afterApprove: afterBoom }, u.click(u.data("approve")));
     expect(u.status()).toBe("approved");
-    expect(u.calls.some((c) => c.params.text === "Envio falhou: boom")).toBe(true);
+    expect(u.calls.some((c) => c.params.text === "❌ Envio falhou: boom")).toBe(true);
   });
 
   it("singleFlight never overlaps runs", async () => {
@@ -147,10 +152,10 @@ describe("bot", () => {
     const queued = t.db.select().from(actions).all();
     expect(queued).toHaveLength(1);
     expect(queued[0]).toMatchObject({ idempotencyKey: "ap-1", status: "queued", dryRun: 1 });
-    expect(answers(t.calls)).toEqual(["Aprovado", "já aprovado"]);
-    expect(t.calls.some((c) => c.method === "editMessageText")).toBe(true);
+    expect(answers(t.calls)).toEqual(["✅ Aprovado — envio de teste em andamento", "Já aprovada."]);
+    expect(t.calls.some((c) => c.method === "editMessageReplyMarkup")).toBe(true);
     await handleUpdate(t.deps, t.click(t.data("discard")));
-    expect(answers(t.calls).at(-1)).toBe("já decidido: approved");
+    expect(answers(t.calls).at(-1)).toBe("Já decidida: aprovada.");
     expect(t.status()).toBe("approved");
   });
 
@@ -165,22 +170,22 @@ describe("bot", () => {
   it("rejects tampered HMAC, changed artifacts, superseded and expired approvals", async () => {
     const t = setup();
     await handleUpdate(t.deps, t.click("approve:ap-1:0000000000"));
-    expect(answers(t.calls).at(-1)).toBe("assinatura inválida");
+    expect(answers(t.calls).at(-1)).toBe("Botão inválido ou adulterado.");
     writeFileSync(join(t.v1, "cv.pdf"), "tampered");
     await handleUpdate(t.deps, t.click(t.data("approve")));
-    expect(answers(t.calls).at(-1)).toBe("artefatos mudaram; aprovação inválida");
+    expect(answers(t.calls).at(-1)).toBe("Os artefatos mudaram; aprovação inválida.");
     expect(t.status()).toBe("pending_approval");
     expect(t.db.select().from(actions).all()).toHaveLength(0);
 
     const e = setup();
     await handleUpdate({ ...e.deps, now: () => new Date("2026-12-07T00:00:00.000Z") }, e.click(e.data("approve")));
-    expect(answers(e.calls).at(-1)).toBe("aprovação expirada");
+    expect(answers(e.calls).at(-1)).toBe("Aprovação expirada.");
     expect(e.status()).toBe("pending_approval");
 
     const s = setup();
     createApproval(s.db, { id: "ap-2", applicationId: "app-1", artifactSetHash: "x", nonce: "n2", expiresAt: "2026-12-06T12:00:00.000Z", at });
     await handleUpdate(s.deps, s.click(s.data("approve")));
-    expect(answers(s.calls).at(-1)).toBe("aprovação substituída");
+    expect(answers(s.calls).at(-1)).toBe("Aprovação substituída por uma versão mais nova.");
   });
 
   it("discard rejects, snooze snoozes, adjust stores the next text as a revision note", async () => {
@@ -204,7 +209,7 @@ describe("bot", () => {
   it("answers /status with the funnel and persists the polling offset", async () => {
     const t = setup();
     await handleUpdate(t.deps, { update_id: 2, message: { chat: { id: 42 }, from: { id: 42 }, text: "/status" } });
-    expect((t.calls[0]?.params as { text: string }).text).toBe("pending_approval: 1");
+    expect((t.calls[0]?.params as { text: string }).text).toBe("📊 <b>Funil de candidaturas</b>\n⏳ Aguardando aprovação: <b>1</b>");
     const ac = new AbortController();
     let polls = 0;
     const deps: BotDeps = {
@@ -220,5 +225,41 @@ describe("bot", () => {
     const ac2 = new AbortController();
     await runBot({ ...t.deps, api: async (m, p) => (resumed.push(p), ac2.abort(), []) }, ac2.signal, 0);
     expect((resumed[0] as { offset: number }).offset).toBe(11);
+  });
+});
+
+describe("card", () => {
+  const base = {
+    company: "Acme",
+    title: "Dev",
+    url: "https://x.io/?a=1&b=2",
+    sourceId: "gupy",
+    facts: { workMode: "hybrid" as const, location: "São Paulo", seniority: "senior" as const },
+    score: 0.85,
+    cutoff: 0.75,
+    criteria: [{ name: "required", value: 1 }, { name: "stack", value: 0.4 }],
+    gaps: ["stack"],
+    ats: { coverage: 1, lang: "en", languageOk: true },
+    email: { subject: "Oi", body: "corpo" },
+  };
+  it("escapes HTML", () => {
+    expect(escapeHtml(`<script>&"`)).toBe("&lt;script&gt;&amp;&quot;");
+    const t = renderCard({ ...base, title: "<script>alert(1)</script> & \"x\"", company: "A&B" });
+    expect(t).not.toContain("<script>");
+    expect(t).toContain("&lt;script&gt;");
+    expect(t).toContain("A&amp;B");
+    expect(t).toContain("a=1&amp;b=2");
+  });
+  it("renders Portuguese labels, score, ATS and link", () => {
+    const t = renderCard(base);
+    for (const s of ["Requisitos obrigatórios", "▰▰▰▰▰", "Híbrido – São Paulo", "Sênior", "Score 0,85", "acima do corte (0,75)", "100% palavras-chave", "inglês ✓", "Lacunas:</b> Stack principal", "Abrir vaga"])
+      expect(t).toContain(s);
+    expect(renderCard({ ...base, gaps: [] })).toContain("nenhuma");
+  });
+  it("caps length at 4096 even with entity-heavy bodies", () => {
+    const t = renderCard({ ...base, email: { subject: "S", body: "<&>".repeat(5000) } });
+    expect(t.length).toBeLessThanOrEqual(4096);
+    expect(t).toContain("…</blockquote>");
+    expect(t).not.toMatch(/&(?!amp;|lt;|gt;|quot;)/);
   });
 });

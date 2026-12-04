@@ -1,5 +1,6 @@
 // Um ciclo: ingestão → pontuação → rascunho dos N melhores → notificação (Telegram) → execução (dry-run).
 // Uso: node scripts/pipeline.ts [--db <caminho>] [--limit N] [--no-ingest]
+
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { notify, telegramApi, unnotifiedApprovals } from "../apps/bot/src/index.ts";
@@ -13,6 +14,7 @@ import {
   loadMasterProfile,
   loadPreferences,
 } from "../packages/profile/src/index.ts";
+import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
 import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
 import { ingestAll, scorePending } from "./lib/cycle.ts";
 import { dataRoot, defaultDbPath, flag, loadEnv } from "./lib/env.ts";
@@ -60,6 +62,7 @@ try {
       api: telegramApi(token),
       chatId,
       hmacKey: hmacKey(),
+      cutoff: DEFAULT_SCORING_CONFIG.cutoff,
       dryRun: process.env.ORCA_DRY_RUN !== "0",
     };
     const ids = unnotifiedApprovals(db);

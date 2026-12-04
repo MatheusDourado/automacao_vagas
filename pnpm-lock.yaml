@@ -181,6 +181,9 @@ importers:
 
   apps/bot:
     dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@careerops/db':
         specifier: workspace:*
         version: link:../../packages/db
