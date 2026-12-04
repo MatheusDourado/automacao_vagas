@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/dash-pt",
   "target_ref": "working-tree",
-  "base_ref": "f87298afe2e8ff9b814964fedcc818b61ddbbb88",
+  "base_ref": "761dbc929eb4f8a5e392b39845308623465ce0d3",
   "confidence": "verified",
   "sources": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "path": "apps/bot/src/index.ts",
-      "sha256": "0c5dc49997bd0b5f6fe3e4156f40bd43e232efabb94bfe4b6c258a8df9d2a909"
+      "sha256": "f4c69b58e30f8f107a9a6f0ea9e6c1a551f095d4cce1a5771e895f4b3da63e25"
     },
     {
       "path": "apps/bot/src/telegram.ts",
@@ -35,11 +35,11 @@
     },
     {
       "path": "apps/bot/tests/bot.test.ts",
-      "sha256": "33c35293867b1ba21ebf7c2ce896d7aa861e2baa39e6fdd6409121fd8f1010dd"
+      "sha256": "b3d6dbe2a29f7d8d3bff08d44a5abdd9b9c38cbac26926135cc2997922b0cf7b"
     },
     {
       "path": "apps/dashboard/src/auth.ts",
-      "sha256": "2fab6f9a7c782828623209006f3b7e59cb9a0e4d6f4401cd9c72605552720d86"
+      "sha256": "01acf782e665cecfb7689b9ead8dde829eb94f1b9683d3d4dce61cc17827d73b"
     },
     {
       "path": "apps/dashboard/src/labels.ts",
@@ -47,19 +47,23 @@
     },
     {
       "path": "apps/dashboard/src/page.ts",
-      "sha256": "9387953dc3f20bf0c88869124929d8eb74d47f41b0c686cf6d4034d611cf5992"
+      "sha256": "a19bcdc49b6087e7c3f38b46a0b5408e5205adecc6cda57377696e4e7fcb906e"
+    },
+    {
+      "path": "apps/dashboard/src/pwa.ts",
+      "sha256": "36438691a51c2fda8d0369208e271fc481206b093bea54d0f1a3f01e3df36847"
     },
     {
       "path": "apps/dashboard/src/server.ts",
-      "sha256": "e0e350dcc5ee5c8cb0ddfc85cdaba0800d68bc4df5b5318475d6f915d798f764"
+      "sha256": "96be03b158231342db492fe8515aa8f0a4134447a568a029d4c84ebac56e831e"
     },
     {
       "path": "apps/dashboard/src/summary.ts",
-      "sha256": "0036ac3d3c4fa52fef9288bcfa234f77e532686cebd08a9e3f6937e3d0d479f7"
+      "sha256": "de5e0e23c56102e3f586966fd937375c534c52902e8dec7274aac76871db02fd"
     },
     {
       "path": "apps/dashboard/tests/server.test.ts",
-      "sha256": "74f7aae5cb121a080445a033b8fa7480c382035981ad0641ba3bd116b92f37de"
+      "sha256": "550929f6c3eb7df7daf6ebd455f758d6ab8d5e7c4a45133a02c9772cdaff7d1e"
     },
     {
       "path": "docs/RFC-001-v2.md",
@@ -91,11 +95,11 @@
     },
     {
       "path": "docs/adr/0006-acesso-remoto-dashboard.md",
-      "sha256": "217c2290df3807e0678794d879065aee564b67ae5745ce471536da5a3531a48e"
+      "sha256": "1adff7dffea29c5ad5a835174e612a4d750367c1b63e69348d88de9472bf0e5a"
     },
     {
       "path": "docs/adr/0007-fontes-brasileiras.md",
-      "sha256": "68cb2400f47ecf56f672816f6f6a1777708ac2dea1b87f747a38603a05a8642e"
+      "sha256": "92427288bf698c4a6dfcfc9697cbbe81ef310a4bf5639eda5f8ed822029acb67"
     },
     {
       "path": "docs/architecture.md",
@@ -143,11 +147,11 @@
     },
     {
       "path": "docs/runbooks/operation.md",
-      "sha256": "6ee66964d0b100a24e5e8b1715cbb3891d7cb4a298995d2040bac52f84647582"
+      "sha256": "8d0a79fb352912250608a219045578a99341f4ceb8f1ebbb3132d5c1c83d8c93"
     },
     {
       "path": "docs/sources.md",
-      "sha256": "330f56ffdb3dff80f09385200ecb072403b6a9d7cd813feb663a453a7e65859a"
+      "sha256": "ddcbaeb42c4ea62e06375089fe382a7fc5544a475c9b8d455bbdfa537609fde2"
     },
     {
       "path": "docs/superpowers/plans/2026-12-03-environment-ready.md",
@@ -254,8 +258,20 @@
       "sha256": "1df7c8a73e91922125568412c545c868b2d0d08de90bf1e0a695a00dcbf06e7c"
     },
     {
+      "path": "packages/discovery/src/brazil.ts",
+      "sha256": "59216ba2a911db62e142ea414ceb54004e0e434d81eab9e2367327e003186feb"
+    },
+    {
       "path": "packages/discovery/src/common.ts",
-      "sha256": "1ba9dfc89e25654042b48bc37a1cfaf314392d7ab255366d2eb451ec9a19abdb"
+      "sha256": "dad78d93725f34d6658103e09d87c36317318f6000ab384ea9f87c4251bc8707"
+    },
+    {
+      "path": "packages/discovery/src/coodesh.ts",
+      "sha256": "8d6a950d92ddb43d0a61e85598e0cef7e53ddf906ace8406274c65baf40b81bc"
+    },
+    {
+      "path": "packages/discovery/src/email-alerts.ts",
+      "sha256": "32564c8c615ad3e97a226c1056173e4c7977345df7dcd3d1afd70a7448e1e07b"
     },
     {
       "path": "packages/discovery/src/github-issues.ts",
@@ -264,6 +280,10 @@
     {
       "path": "packages/discovery/src/greenhouse.ts",
       "sha256": "d3de0fe9679faad2328b68a37e40635170e848161b499515119cddc86d9e7fd8"
+    },
+    {
+      "path": "packages/discovery/src/gupy.ts",
+      "sha256": "e8673204b68a2f1e6e0e65665f0fe2e90807bad0a60fd9b9cb0639f4963fc991"
     },
     {
       "path": "packages/discovery/src/heuristics.ts",
@@ -275,7 +295,7 @@
     },
     {
       "path": "packages/discovery/src/index.ts",
-      "sha256": "fc09af2809d0c557fe39649d9a832e853d697deaa8973263e8595fbee4bbe5fa"
+      "sha256": "021b2ca852d0871a244b5b74094bfc0f0c634434d191fd9317a77d3baa3ff340"
     },
     {
       "path": "packages/discovery/src/lever.ts",
@@ -294,6 +314,10 @@
       "sha256": "e31bf4fd7cbcb28f6e2a3558bc8bb19d5d3129c937839e0a938c473ecccf316d"
     },
     {
+      "path": "packages/discovery/src/trampos.ts",
+      "sha256": "f1ffb83e0fa53036f94f513979203bfa8b226c76ace26fd1b0f825c4a8f77b5d"
+    },
+    {
       "path": "packages/discovery/src/weworkremotely.ts",
       "sha256": "1d2e9617a75b7f8c704cfc8ec66c8829a4df818da49fb858c9c4e2ea8b297802"
     },
@@ -310,12 +334,20 @@
       "sha256": "c8485de046706280da209b0bb6c642f62f9fd5f4c593d9c42b7a03aecd76ecf5"
     },
     {
+      "path": "packages/discovery/tests/email-alerts.test.ts",
+      "sha256": "3597860bf9526f515251a44f8dd9b60d579f6d3a0484064b5fdf563a0d7123dd"
+    },
+    {
       "path": "packages/discovery/tests/github-issues.test.ts",
       "sha256": "f37e0debde3164bc6c716cfa9b7e878f8e9b550600927e4b20c54457155c0d4a"
     },
     {
       "path": "packages/discovery/tests/heuristics.test.ts",
       "sha256": "9721284a833561dc6212236328fccc9c30520ced3807cfc13c7d5f1805f80a9b"
+    },
+    {
+      "path": "packages/discovery/tests/portals.test.ts",
+      "sha256": "921b491070943a3498d97d0211d6dac5706dcb494646b565e139e556d55cb312"
     },
     {
       "path": "packages/discovery/tests/rss.test.ts",
@@ -347,7 +379,7 @@
     },
     {
       "path": "packages/ingest/src/run.ts",
-      "sha256": "d3f46a9dc7a5d1d477a78066f18aedc5ecb167069610864b3567108069479f19"
+      "sha256": "2104ec95ed812963a47abe0eb52cc088d3b1591591e0df649c1246a76483ffa9"
     },
     {
       "path": "packages/ingest/tests/filters-invalid.test.ts",
@@ -359,7 +391,7 @@
     },
     {
       "path": "packages/ingest/tests/run.test.ts",
-      "sha256": "8f89f43a02ff6c90a723b4bb9d829af6e82edf0c7e313af72a53068cd7687067"
+      "sha256": "9ac5fc51bd8ea02da92edd8dd95308525191351bbd90cc5c8d874cb08298f17e"
     },
     {
       "path": "packages/llm/src/index.ts",
@@ -427,7 +459,7 @@
     },
     {
       "path": "scripts/bot.ts",
-      "sha256": "82386b48c13c8e043f89bdf559afc4095e8aedd5d76ea232c58a3fe5dab601cc"
+      "sha256": "f4529ab48af7b771da546d9d0dee274462a10d898310ffa4fd6c05ed15e63e5b"
     },
     {
       "path": "scripts/dashboard.ts",
@@ -451,7 +483,7 @@
     },
     {
       "path": "scripts/lib/cycle.ts",
-      "sha256": "571622c502bcfe4fa86b2aeb3d4472b3710c4e311d23f022e1e133134c1fb45b"
+      "sha256": "880bd038b31aae59454be30158684b35f09f8c21236600dbbb580c9faff71d15"
     },
     {
       "path": "scripts/lib/env.ts",
@@ -463,7 +495,7 @@
     },
     {
       "path": "scripts/run_once.ts",
-      "sha256": "645c28045c12fcac9141a512b191eb8348d743ad9c4fff77d8913aeb07d455d1"
+      "sha256": "9c9b0d25e1692f5c0f1808418b65342d52f7be6249ae37543a723d7c5d82fdc7"
     },
     {
       "path": "scripts/score_pending.ts",

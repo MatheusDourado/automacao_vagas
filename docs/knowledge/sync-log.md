@@ -213,3 +213,7 @@ Delta sobre `dev`: `masterProfileSchema` e `evidenceIndex` em `packages/contract
 Delta sobre `dev`: ADR 0005; migrações 0003/0004 (artifacts, approvals, actions, heartbeats, score, detail); `assessFit` com rubrica e filtro de cargo (`config/scoring.json`); pacotes llm, writer, cv, draft, secrets, executor; apps bot e dashboard; scripts pipeline, bot, dashboard, telegram_setup, score_pending, draft_one; runbook de operação. Ciclo real no Mac: 1.017 vagas pontuadas, 8 acima do corte, 1 rascunho com 0 violações de fidelidade. Estado: SYNCED, confiança verified.
 
 Correção 03/12/2026 21:34: o primeiro envio de teste ficou em Rascunhos do Mail.app (mensagem invisível e sem remetente) embora o executor registrasse sucesso. A ação foi recolocada na fila uma única vez, com backup do banco em `.local/data/careerops.before-resend.sqlite`; o executor agora define remetente, abre a mensagem e falha se `send` não confirmar. Reenvio verificado em "E-mails enviados".
+
+## 03/12/2026 — fontes brasileiras, portais, alertas por e-mail, PWA
+
+Delta sobre `feat/e2e-mvp`: dashboard em português com aba Vagas e detalhe; cards do Telegram em português (HTML); filtro onlyBrazil com fontes nacionais (ADR 0007); conectores gupy, coodesh, trampos e email-alerts (tier 3, Mail.app); bloqueio de cargos de entrada; PWA (manifest, service worker sem cache de dados, ícones) e novo visual; aviso de troca de URL do túnel. Estado: SYNCED, confiança verified.
