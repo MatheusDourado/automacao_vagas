@@ -20,11 +20,18 @@ async function generate<T extends TailoredCv | EmailDraft>(
   evidence: Map<string, Evidence>,
   profile: MasterProfile,
 ): Promise<T> {
-  let output = await llm(schema, req);
+  // The CV skills list is presentational: keep only skills the profile backs instead of failing the draft.
+  const known = new Set([
+    ...Object.keys(profile.skills),
+    ...profile.experiences.flatMap((e) => e.stack.map((t) => t.toLowerCase())),
+  ]);
+  const prune = (o: T): T =>
+    "skills" in o ? { ...o, skills: o.skills.filter((k) => known.has(k.trim().toLowerCase())) } : o;
+  let output = prune(await llm(schema, req));
   let violations = validateFidelity(output, evidence, profile);
   if (violations.length > 0) {
     const prompt = `${req.prompt}\n\nA versão anterior violou as regras:\n- ${violations.join("\n- ")}\nCorrija usando somente as evidências.`;
-    output = await llm(schema, { ...req, prompt });
+    output = prune(await llm(schema, { ...req, prompt }));
     violations = validateFidelity(output, evidence, profile);
   }
   if (violations.length > 0) throw new Error(`fidelidade reprovada: ${violations.join("; ")}`);

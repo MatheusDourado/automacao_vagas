@@ -58,4 +58,7 @@ es.onopen=()=>{$("conn").textContent="ao vivo"};
 es.onerror=()=>{$("conn").textContent="reconectando"};
 es.addEventListener("update",e=>{data=JSON.parse(e.data);at=Date.now();render();if(open)showDetail(open)});
 setInterval(render,1000);
+// Fallback when a proxy holds the SSE stream: fetch now and every 4 s (CA-06 < 5 s).
+const pull=()=>fetch("/api/summary").then(r=>r.ok?r.json():null).then(d=>{if(d){data=d;at=Date.now();render()}}).catch(()=>{});
+pull();setInterval(pull,4000);
 </script></body></html>`;

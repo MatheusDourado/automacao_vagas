@@ -172,3 +172,11 @@ describe("language", () => {
     expect(seen[0]).toContain("inteiramente em Portuguese");
   });
 });
+
+describe("skills pruning", () => {
+  it("drops CV skills the profile does not back instead of failing the draft", async () => {
+    const llm = (async () => ({ ...goodCv, skills: ["typescript", "API integration"] })) as Llm;
+    const out = await tailorCv(job("x"), profile, evidence, llm);
+    expect(out.skills).toEqual(["typescript"]);
+  });
+});

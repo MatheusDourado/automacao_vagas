@@ -81,9 +81,12 @@ export function createServer({
       if (path === "/events") {
         res.writeHead(200, {
           "content-type": "text/event-stream",
-          "cache-control": "no-store",
+          // no-transform/x-accel-buffering + 2 KB padding: proxies (the cloudflared tunnel) otherwise buffer SSE
+          "cache-control": "no-store, no-transform",
+          "x-accel-buffering": "no",
           connection: "keep-alive",
         });
+        res.write(`:${" ".repeat(2048)}\n\n`);
         res.write(`event: update\ndata: ${JSON.stringify(summary(db))}\n\n`);
         token ||= changeToken(db);
         clients.add(res);

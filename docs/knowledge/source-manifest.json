@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/e2e-mvp",
   "target_ref": "working-tree",
-  "base_ref": "476ac3474903bf0cae69cc4e82db49f2328e5bf4",
+  "base_ref": "215d6399bd5e1201d878b3d2c6863cfe2df8a3d1",
   "confidence": "verified",
   "sources": [
     {
@@ -35,11 +35,11 @@
     },
     {
       "path": "apps/dashboard/src/page.ts",
-      "sha256": "da7094222cdf45850275d734a05db18f1bece62f3850becdb9da25eca07f1b55"
+      "sha256": "ae038421a902636c2267f185c329aa1ffff7585a7bdbfc61e9ec1c06cf9f77f5"
     },
     {
       "path": "apps/dashboard/src/server.ts",
-      "sha256": "958f044293fdb0d2cad05c0eec1d8a88c2fe74c6e4deddb44f8eddfc95c20a46"
+      "sha256": "44b2cb821320ab14ea48ce9a8d88f4c52db1295689410ae626756932c32fabc0"
     },
     {
       "path": "apps/dashboard/src/summary.ts",
@@ -383,7 +383,7 @@
     },
     {
       "path": "packages/writer/src/index.ts",
-      "sha256": "b581ff0d937d7eab0f69946051c93452b3ce954dc59ebf3d6c2e470f53ce39da"
+      "sha256": "c8a68ce31fc3427fde5b228d6276bb79ae495084acb190561841d1bb6e59e74e"
     },
     {
       "path": "packages/writer/src/prompts.ts",
@@ -395,7 +395,7 @@
     },
     {
       "path": "packages/writer/tests/writer.test.ts",
-      "sha256": "931e82ac54a9a858d2430f0377550ba887ff2988e888df905fb512353da84798"
+      "sha256": "74aed8192b8fd5d69224bc37d0c6f4d57c0ce35da9ab5eef90415a14663281a1"
     },
     {
       "path": "scripts/bot.ts",
