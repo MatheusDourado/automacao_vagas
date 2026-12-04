@@ -1,0 +1,52 @@
+{
+  "person": {
+    "name": "Pessoa Exemplo",
+    "email": "pessoa@example.com",
+    "phone": "+55 00 00000-0000",
+    "location": "Cidade Exemplo",
+    "links": { "github": "https://github.com/exemplo", "linkedin": "", "portfolio": "" }
+  },
+  "experiences": [
+    {
+      "id": "exp-empresa-fake-2022",
+      "company": "Empresa Fake",
+      "title": "Engenheira de Software Senior",
+      "start": "2022-03",
+      "end": null,
+      "stack": ["typescript", "react"],
+      "achievements": [
+        {
+          "id": "ach-fake-latencia",
+          "text": "Reduzi a latencia da API em 40% para 150 mil usuarios ativos",
+          "metrics": [
+            { "value": "40%", "what": "reducao de latencia" },
+            { "value": "150 mil", "what": "usuarios ativos" }
+          ],
+          "proof": "dashboard fake, Q3/2023"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-exemplo-cli",
+      "name": "Exemplo CLI",
+      "text": "Ferramenta de linha de comando com 200 testes automatizados",
+      "stack": ["typescript"],
+      "metrics": [{ "value": "200", "what": "testes automatizados" }]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-universidade-fake",
+      "institution": "Universidade Fake",
+      "degree": "Bacharelado em Ciencia da Computacao",
+      "start": "2014-02",
+      "end": "2018-12"
+    }
+  ],
+  "skills": {
+    "typescript": { "years": 5, "level": "expert" },
+    "react": { "years": 3, "level": "advanced" }
+  }
+}

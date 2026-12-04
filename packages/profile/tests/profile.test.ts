@@ -3,7 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_PREFERENCES_PATH, loadPreferences } from "../src/index.ts";
+import {
+  DEFAULT_MASTER_PROFILE_PATH,
+  DEFAULT_PREFERENCES_PATH,
+  loadMasterProfile,
+  loadPreferences,
+} from "../src/index.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const examplePath = join(repoRoot, "config", "preferences.example.json");
@@ -86,5 +91,44 @@ describe("loadPreferences", () => {
     const path = join(dir, "missing.json");
     expect(() => loadPreferences(path)).toThrow();
     expect(messageOf(() => loadPreferences(path))).toContain(path);
+  });
+});
+
+describe("loadMasterProfile", () => {
+  const masterPath = join(repoRoot, "config", "master_profile.example.json");
+  const master = JSON.parse(readFileSync(masterPath, "utf8"));
+  const writeMaster = (data: unknown) => {
+    const path = join(dir, "master_profile.json");
+    writeFileSync(path, typeof data === "string" ? data : JSON.stringify(data));
+    return path;
+  };
+
+  it("loads the synthetic example file", () => {
+    expect(loadMasterProfile(masterPath).person.name).toBe("Pessoa Exemplo");
+  });
+
+  it("default path resolves to <repo root>/profile/master_profile.json", () => {
+    expect(DEFAULT_MASTER_PROFILE_PATH).toBe(join(repoRoot, "profile", "master_profile.json"));
+  });
+
+  it("throws on invalid JSON without echoing content", () => {
+    const path = writeMaster('{"secretMarker": "SEGREDO-XYZ",');
+    const message = messageOf(() => loadMasterProfile(path));
+    expect(message).toContain(path);
+    expect(message).toContain("not valid JSON");
+    expect(message).not.toContain("SEGREDO-XYZ");
+  });
+
+  it("names the invariant path without echoing the offending value", () => {
+    const bad = structuredClone(master);
+    bad.projects[0].metrics[0].value = "SEGREDO-XYZ";
+    const message = messageOf(() => loadMasterProfile(writeMaster(bad)));
+    expect(message).toContain("projects.0.metrics.0.value");
+    expect(message).not.toContain("SEGREDO-XYZ");
+  });
+
+  it("throws with the path when the file is missing", () => {
+    const path = join(dir, "missing.json");
+    expect(messageOf(() => loadMasterProfile(path))).toContain(path);
   });
 });

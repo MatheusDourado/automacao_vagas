@@ -197,3 +197,6 @@ A primeira entrega deste mesmo dia preparou apenas contratos e mapa local v1, co
 ## 03/12/2026 — bootstrap Mac mini M4
 
 Delta sobre `ddd76ae` (branch `chore/macos-bootstrap`): supervisor POSIX em `scripts/task_runner.py`, testes Python portáveis, matriz `infra` no CI, `.node-version`, runbooks, `docs/bootstrap-report.md` (seção Mac) e `docs/rfc-gap-analysis.md`. Grafo e `.local/knowledge` regenerados no Mac, sem ponteiros do Windows. Recall de `environment.contract` conferido no Claude e no Codex. Estado: SYNCED, confiança verified.
+## 03/12/2026 — perfil mestre (feat/master-profile)
+
+Delta sobre `dev`: `masterProfileSchema` e `evidenceIndex` em `packages/contracts/src/master-profile.ts`, `loadMasterProfile` em `packages/profile`, exemplo sintético em `config/master_profile.example.json`, divergência JSON registrada em `docs/product.md`. Perfil real permanece em `profile/` (fora do Git, não indexado). Estado: SYNCED, confiança verified.
