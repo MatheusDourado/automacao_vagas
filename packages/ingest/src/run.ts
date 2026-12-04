@@ -8,11 +8,16 @@ export interface Source {
   company: string;
   why: string;
   termsCheckedAt: string;
+  /** País-sede da empresa (ISO 3166-1 alfa-2) ou "mixed" para agregadores. */
+  companyCountry: string;
+  enabled: boolean;
+  /** Só email-alerts: padrões de remetente que o Mail.app pode ler. */
+  senders?: string[];
 }
 
 export type Fetcher = (
   board: string,
-  options: { company: string },
+  options: { company: string; senders?: string[] },
 ) => Promise<{ accepted: IngestItem[]; rejected: unknown[] }>;
 
 /** Valida config/sources.json; `connectors` são os nomes de conectores conhecidos. */
@@ -24,18 +29,47 @@ export function validateSources(data: unknown, connectors: readonly string[]): S
     for (const k of ["board", "company", "why", "termsCheckedAt"]) {
       if (typeof o[k] !== "string" || o[k] === "") throw new Error(`#${i}: campo ${k} inválido`);
     }
+    if (typeof o.companyCountry !== "string" || !/^([A-Z]{2}|mixed)$/.test(o.companyCountry)) {
+      throw new Error(`#${i}: companyCountry deve ser ISO de 2 letras maiúsculas ou "mixed"`);
+    }
+    if (typeof o.enabled !== "boolean") throw new Error(`#${i}: enabled deve ser booleano`);
+    if (o.connector === "email-alerts") {
+      const ok = Array.isArray(o.senders) && o.senders.length > 0;
+      if (!ok || !(o.senders as unknown[]).every((x) => typeof x === "string" && x !== "")) {
+        throw new Error(`#${i}: senders deve ser lista não vazia de textos`);
+      }
+    }
     if (typeof o.connector !== "string" || !connectors.includes(o.connector)) {
       throw new Error(`#${i}: connector inválido: ${String(o.connector)}`);
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.termsCheckedAt as string)) {
       throw new Error(`#${i}: termsCheckedAt deve ser AAAA-MM-DD`);
     }
-    if (!/^[A-Za-z0-9_-]+$/.test(o.board as string)) throw new Error(`#${i}: board inválido`);
+    // "dono/repo" só para github-issues, termo de busca (com espaços) para gupy; demais usam token simples
+    const boardPattern =
+      o.connector === "github-issues"
+        ? /^[\w.-]+\/[\w.-]+$/
+        : o.connector === "gupy"
+          ? /^[A-Za-z0-9 -]+$/
+          : /^[A-Za-z0-9_-]+$/;
+    if (!boardPattern.test(o.board as string)) throw new Error(`#${i}: board inválido`);
     const key = `${o.connector}/${o.board}`.toLowerCase();
     if (seen.has(key)) throw new Error(`#${i}: fonte duplicada ${key}`);
     seen.add(key);
     return o as unknown as Source;
   });
+}
+
+/** Fontes habilitadas; com onlyBrazil, só empresas brasileiras ("mixed" fora), salvo email-alerts (filtrado por vaga). */
+export function selectSources(
+  sources: readonly Source[],
+  config: { onlyBrazil: boolean },
+): Source[] {
+  return sources.filter(
+    (s) =>
+      s.enabled &&
+      (!config.onlyBrazil || s.companyCountry === "BR" || s.connector === "email-alerts"),
+  );
 }
 
 export interface SourceRun {
@@ -89,7 +123,10 @@ export async function runOnce(args: {
     try {
       const fetcher = args.fetchers[s.connector];
       if (!fetcher) throw new Error(`sem fetcher para ${s.connector}`);
-      const r = await fetcher(s.board, { company: s.company });
+      const r = await fetcher(s.board, {
+        company: s.company,
+        ...(s.senders ? { senders: s.senders } : {}),
+      });
       const i = ingest(args.db, r.accepted, args.preferences, args.now);
       run.fetched = r.accepted.length;
       run.rejected = r.rejected.length;

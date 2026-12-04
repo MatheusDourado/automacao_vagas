@@ -1,0 +1,130 @@
+[
+  {
+    "number": 8577,
+    "title": "[Remoto] Angular Front-End Developer Pleno na DataBite",
+    "html_url": "https://github.com/frontendbr/vagas/issues/8577",
+    "created_at": "2026-11-28T22:20:02Z",
+    "labels": [
+      {
+        "name": "Pleno"
+      },
+      {
+        "name": "PJ"
+      },
+      {
+        "name": "Remoto"
+      }
+    ],
+    "body": "## Nossa empresa\nA DataBite desenvolve software para restaurantes, integrando PDV, ERP, CRM e cardápio digital.\n\n## Descrição da vaga\nVocê vai evoluir o front-end do CRM V2 e do cardápio digital V3 em Angular. As entregas incluem segmentação de clientes, fidelização e acompanhamento de conversões no checkout. Também vai integrar APIs em Node.js, revisar código e acompanhar testes e homologação do PDV e do CRM.\n\n## Local\n100% remoto, Brasil.\n\n## R"
+  },
+  {
+    "number": 8578,
+    "title": "[Valinhos/SP] Desenvolvedor(a) Full-stack .NET + React Sênior na Hause Tech",
+    "html_url": "https://github.com/frontendbr/vagas/issues/8578",
+    "created_at": "2026-12-01T14:39:16Z",
+    "labels": [
+      {
+        "name": "Sênior"
+      },
+      {
+        "name": "PJ"
+      }
+    ],
+    "body": "## Nossa empresa\n\nA **Hause Tech** desenvolve aplicações para grandes empresas: ERP, WMS, TMS, meios de pagamento e outros sistemas de gestão. Estamos buscando uma pessoa sênior para construir soluções completas com a gente.\n\n## Descrição da vaga\n\nBuscamos um(a) Desenvolvedor(a) Full-stack Sênior para atuar na construção e evolução de produtos corporativos de missão crítica, participando desde a arquitetura e desenvolvimento até testes, documenta"
+  },
+  {
+    "number": 7263,
+    "title": "ATENÇÃO: Leia nossas regras",
+    "html_url": "https://github.com/frontendbr/vagas/issues/7263",
+    "created_at": "2022-08-05T19:33:32Z",
+    "labels": [
+      {
+        "name": "⚠️ Avisos"
+      }
+    ],
+    "body": "Com o objetivo de manter a qualidade das vagas postadas e respeitar todas as pessoas e empresas, **NÃO ACEITAMOS**:\r\n\r\n1. Vagas sem o nome da empresa.\r\n2. Vagas de terceiros que não informem o nome da empresa na qual o(a) candidato(a) irá trabalhar.\r\n3. Vagas com informações faltantes e/ou fora do [modelo da issue](./.github/ISSUE_TEMPLATE/adicionar-nova-vaga.md).\r\n\r\n❗️ **Caso algum desses itens seja infringido, a moderação poderá alertar na issu"
+  },
+  {
+    "number": 12503,
+    "title": "[Remoto] Desenvolvedor(a) Back-end Pleno - Eloverde",
+    "html_url": "https://github.com/backend-br/vagas/issues/12503",
+    "created_at": "2026-11-30T22:09:20Z",
+    "labels": [
+      {
+        "name": "PJ"
+      },
+      {
+        "name": "Pleno"
+      },
+      {
+        "name": "PHP"
+      },
+      {
+        "name": "TDD"
+      },
+      {
+        "name": "Remoto"
+      },
+      {
+        "name": "MySQL"
+      },
+      {
+        "name": "Testes automatizados"
+      },
+      {
+        "name": "CI/CD"
+      },
+      {
+        "name": "Clean architecture"
+      },
+      {
+        "name": "Contrato"
+      },
+      {
+        "name": "verificada"
+      },
+      {
+        "name": "Laravel"
+      }
+    ],
+    "body": "### Sobre a empresa\n\nA Eloverde nasceu em 2017 com a missão de transformar a forma como as empresas gerenciam sustentabilidade e tomam decisões ambientais. Somos uma empresa de tecnologia especializada em Enterprise Sustainability Planning (ESP), desenvolvendo soluções que ajudam organizações a operar com mais eficiência por meio de dados confiáveis, rastreáveis e auditáveis.\n\nPor meio de uma plataforma integrada, apoiamos empresas em desafios co"
+  },
+  {
+    "number": 3039,
+    "title": "[Remoto] Mobile Developer React Native (Pleno) na Coodesh",
+    "html_url": "https://github.com/react-brasil/vagas/issues/3039",
+    "created_at": "2026-10-30T18:32:24Z",
+    "labels": [
+      {
+        "name": "🏢 Remoto"
+      },
+      {
+        "name": "⚖️ PJ"
+      },
+      {
+        "name": "👨 Pleno"
+      },
+      {
+        "name": "👴 Senior"
+      },
+      {
+        "name": "🏢 Flexível"
+      },
+      {
+        "name": "⚖️ Outros"
+      }
+    ],
+    "body": "## Descrição da vaga: \nEsta é uma vaga de um parceiro da plataforma Coodesh, ao candidatar-se você terá acesso as informações completas sobre a empresa e benefícios.\n\n\nFique atento ao redirecionamento que vai te levar para uma url [https://coodesh.com](https://coodesh.com/jobs/mobile-developer-react-native-pleno-174735268?utm_source=github&utm_medium=react-brasil-vagas&modal=open) para realizar a candidatura. 👋\n**TruckPag: Transformando a Logíst"
+  },
+  {
+    "number": 3029,
+    "title": "docs: add openings.dev community page",
+    "html_url": "https://github.com/react-brasil/vagas/pull/3029",
+    "created_at": "2026-08-29T12:07:16Z",
+    "labels": [],
+    "body": "Este PR adiciona ao README um link para a página da React Brasil no openings.dev.\r\n\r\nA página reúne as vagas públicas deste repositório e permite pesquisá-las e filtrá-las. Cada resultado leva à issue original, onde ficam os detalhes atualizados e as instruções para candidatura.\r\n\r\nAlterei apenas o README. Se preferirem outro texto ou posicionamento, ajusto sem problema.\r\n\r\n[Ver as vagas da React Brasil no openings.dev](https://openings.dev/commu",
+    "pull_request": {
+      "url": "https://api.github.com/repos/react-brasil/vagas/pulls/3029"
+    }
+  }
+]

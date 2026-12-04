@@ -1,0 +1,72 @@
+{
+  "opportunities": [
+    {
+      "id": 775132,
+      "name": "Desenvolvedor(a) Front-end Sênior - Shopify",
+      "type_name": "Emprego",
+      "type_slug": "emprego",
+      "category_name": "Tecnologia da Informação",
+      "category_slug": "ti",
+      "state": "SP",
+      "city": "São Paulo",
+      "hybrid": true,
+      "salary": "NÃO DIVULGADA",
+      "hide_ads": false,
+      "published_at": "2026-11-22T11:50:06.000-03:00",
+      "highlight": false,
+      "badges": [],
+      "already_applied": false,
+      "custom_company_name": null,
+      "company": {
+        "name": "Econverse Digital"
+      }
+    },
+    {
+      "id": 775194,
+      "name": "Analista de Produção Audiovisual (RTV)",
+      "type_name": "Emprego",
+      "type_slug": "emprego",
+      "category_name": "Rádio e TV",
+      "category_slug": "rtv",
+      "state": "SP",
+      "city": "São Paulo",
+      "hybrid": false,
+      "salary": "NÃO DIVULGADA",
+      "hide_ads": false,
+      "published_at": "2026-11-23T12:25:15.000-03:00",
+      "highlight": false,
+      "badges": ["Popular"],
+      "already_applied": false,
+      "custom_company_name": null,
+      "company": {
+        "name": "REF+"
+      }
+    },
+    {
+      "id": 775179,
+      "name": "Creator",
+      "type_name": "Emprego",
+      "type_slug": "emprego",
+      "category_name": "Social Media",
+      "category_slug": "social-media",
+      "state": "SP",
+      "city": "São Paulo",
+      "hybrid": true,
+      "salary": "NÃO DIVULGADA",
+      "hide_ads": false,
+      "published_at": "2026-11-22T16:50:04.000-03:00",
+      "highlight": false,
+      "badges": [],
+      "already_applied": false,
+      "custom_company_name": null,
+      "company": {
+        "name": "4Influence"
+      }
+    }
+  ],
+  "pagination": {
+    "total": 178,
+    "total_pages": 15,
+    "per_page": 12
+  }
+}

@@ -21,6 +21,10 @@ export interface ConnectorOptions {
   timeoutMs?: number;
   /** Nome de exibição (ex.: config/sources.json); tem precedência sobre o da API e o token do board. */
   company?: string;
+  /** Pausa entre requisições do mesmo conector (portais com várias chamadas); padrão 1000 ms, 0 nos testes. */
+  delayMs?: number;
+  /** Relógio injetável (janela de lastmod do coodesh). */
+  now?: Date;
 }
 
 export const DEFAULT_TIMEOUT_MS = 15_000;
@@ -49,6 +53,48 @@ export async function getText(url: string, options: ConnectorOptions): Promise<s
   });
   if (!response.ok) throw new Error(`HTTP ${response.status} em ${url}`);
   return response.text();
+}
+
+export const PORTAL_USER_AGENT = "careerops-personal/0.1";
+
+/** GET público de portal (HTML/JSON) com o User-Agent dos portais; mesmas regras de timeout e erro. */
+export async function getPortal(
+  url: string,
+  options: ConnectorOptions,
+  accept: string,
+): Promise<string> {
+  const doFetch = options.fetch ?? globalThis.fetch;
+  const response = await doFetch(url, {
+    headers: { accept, "user-agent": PORTAL_USER_AGENT },
+    signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status} em ${url}`);
+  return response.text();
+}
+
+export const pause = (options: ConnectorOptions): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, options.delayMs ?? 1000));
+
+const HTML_ENTITIES: Record<string, string> = {
+  nbsp: " ",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  "#39": "'",
+};
+
+/** HTML -> texto: quebras para blocos, tags removidas, entidades comuns decodificadas. */
+export function htmlToText(html: string): string {
+  return html
+    .replace(/<(br|\/p|\/li|\/div|\/h\d)[^>]*>/gi, "\n")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(#?\w+);/g, (m, e: string) => HTML_ENTITIES[e.toLowerCase()] ?? m)
+    .replace(/[ \t\u00a0]+/g, " ")
+    .replace(/ ?\n ?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

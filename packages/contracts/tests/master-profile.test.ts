@@ -21,6 +21,13 @@ describe("masterProfileSchema", () => {
     expect(masterProfileSchema.safeParse(example).success).toBe(true);
   });
 
+  it("accepts the optional English variants", () => {
+    const p = clone();
+    Object.assign(p.experiences[0], { titleEn: "Engineer", companyEn: "Self-employed" });
+    Object.assign(p.education[0], { degreeEn: "BSc", institutionEn: "Univ" });
+    expect(masterProfileSchema.safeParse(p).success).toBe(true);
+  });
+
   it("rejects unknown keys (strict)", () => {
     expect(masterProfileSchema.safeParse({ ...clone(), preferences: {} }).success).toBe(false);
   });

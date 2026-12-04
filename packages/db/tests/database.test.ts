@@ -60,7 +60,15 @@ describe("SQLite persistence and boundaries", () => {
     const reopened = openDatabase(filename);
     connections.push(reopened);
     expect(reopened.select().from(applications).all()).toEqual([
-      { id: "app-1", jobId: "job-1", status: "discovered", version: 0, updatedAt: at },
+      {
+        id: "app-1",
+        jobId: "job-1",
+        status: "discovered",
+        version: 0,
+        updatedAt: at,
+        score: null,
+        assessment: null,
+      },
     ]);
     expect(reopened.select().from(events).all()).toHaveLength(1);
     expect(claimTask(reopened, { now: at, leaseUntil: "2026-12-03T12:01:00.000Z" })).toMatchObject({
@@ -168,7 +176,7 @@ describe("SQLite persistence and boundaries", () => {
       const fresh = openDatabase(freshFilename);
       connections.push(fresh);
       expect(fresh.$client.prepare("SELECT count(*) AS n FROM __drizzle_migrations").get()).toEqual(
-        { n: 2 },
+        { n: 5 },
       );
     } finally {
       await Promise.all(workers.map((worker) => worker.terminate()));
@@ -213,7 +221,7 @@ describe("application transitions", () => {
   it.each([
     ["discovered", "drafting"],
     ["filtered_out", "scored"],
-    ["below_threshold", "drafting"],
+    ["below_threshold", "approved"],
   ] as const)("blocks unsupported transition %s to %s", (from, to) => {
     if (from === "filtered_out")
       transition(db, { applicationId: "app-1", expectedVersion: 0, to: from, actor: "test", at });
