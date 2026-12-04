@@ -1,5 +1,5 @@
 // Execução única: busca as fontes de config/sources.json (GET público), persiste e filtra no SQLite local.
-// Sem e-mail/Telegram. Uso: node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>]
+// Sem e-mail/Telegram. Uso: node scripts/run_once.ts [--db <caminho>] [--preferences <caminho>] [--only a,b]
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ const preferences = loadPreferences(flag("--preferences") ?? DEFAULT_PREFERENCES
 mkdirSync(dirname(dbPath), { recursive: true });
 const db = openDatabase(dbPath);
 try {
-  const result = await ingestAll(db, preferences);
+  const result = await ingestAll(db, preferences, flag("--only")?.split(","));
   // só contagens; nunca imprime preferências
   console.table(
     result.sources.map(({ error, ...r }) => ({ ...r, error: error?.slice(0, 80) ?? "" })),
