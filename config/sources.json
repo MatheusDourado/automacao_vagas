@@ -201,5 +201,26 @@
     "company": "We Work Remotely",
     "why": "Agregador de vagas 100% remotas globais; categoria front-end",
     "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "github-issues",
+    "board": "frontendbr/vagas",
+    "company": "frontendbr/vagas",
+    "why": "Comunidade brasileira de front-end; vagas publicadas como issues",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "github-issues",
+    "board": "backend-br/vagas",
+    "company": "backend-br/vagas",
+    "why": "Comunidade brasileira de back-end; vagas publicadas como issues",
+    "termsCheckedAt": "2026-12-03"
+  },
+  {
+    "connector": "github-issues",
+    "board": "react-brasil/vagas",
+    "company": "react-brasil/vagas",
+    "why": "Comunidade brasileira de React; vagas publicadas como issues",
+    "termsCheckedAt": "2026-12-03"
   }
 ]

@@ -9,6 +9,7 @@ import {
 } from "../../packages/db/src/index.ts";
 import {
   fetchAshby,
+  fetchGithubIssues,
   fetchGreenhouse,
   fetchHimalayas,
   fetchLever,
@@ -37,6 +38,7 @@ const fetchers = {
   workingnomads: polite(fetchWorkingNomads),
   programathor: polite(fetchProgramathor),
   weworkremotely: polite(fetchWeworkremotely),
+  "github-issues": polite(fetchGithubIssues),
 };
 
 export async function ingestAll(db: CareerDatabase, preferences: Preferences) {

@@ -20,6 +20,8 @@ Fontes iniciais (RFC CA-10). Configuração em `config/sources.json`; smoke ao v
 - We Work Remotely (agregador): `GET weworkremotely.com/categories/{board}.rss`; boards permitidos: `remote-full-stack-programming-jobs`, `remote-back-end-programming-jobs`, `remote-front-end-programming-jobs`. RSS 2.0 público, uma requisição por board e execução (o feed full-stack tem ~3 MB); robots.txt (03/12/2026) não bloqueia `/categories/`. Título "Empresa: Cargo" separado no primeiro ": "; `workMode` = remote (quadro só de vagas remotas); `<region>` vai para `location`. A categoria full-stack mistura vagas que não são de programação (ex.: analista de negócio, professor); o conector não filtra por cargo, então só os filtros e a pontuação posteriores as removem. O conector não elimina por região: itens "USA Only", "Canada Only", "Asia Only" etc. passam pelos filtros atuais (o usuário aceita remoto de qualquer lugar). Um futuro filtro de restrição geográfica pode usar `location` para isso. Termos de uso do site NÃO revisados.
 - Parser RSS compartilhado em `packages/discovery/src/rss.ts` (sem dependência): CDATA, entidades e itens múltiplos; tag repetida mantém a primeira. Os feeds são enviados com `accept: application/rss+xml, application/xml` e User-Agent `careerops-bot`.
 - Verificado em 03/12/2026: somente a documentação técnica pública das três APIs (autenticação e limites). Os Termos de Serviço de Greenhouse, Lever e Ashby e os termos de cada site de carreiras das empresas NÃO foram revisados; fazê-lo é pendência antes de uso contínuo. A documentação não declara termos específicos de uso para leitura; as chamadas são espaçadas (1 s) e com timeout. Reverificar se um provedor mudar a documentação.
+- GitHub Issues (`github-issues`): `GET api.github.com/repos/{dono}/{repo}/issues?state=open&per_page=100` (no máximo 2 páginas por execução), para boards da comunidade que publicam vagas como issues. Sem autenticação, o limite anônimo da REST API é de 60 requisições por hora por IP (3 boards x 1 página = 3 por execução); estourar o limite devolve HTTP 403/429 e a fonte é reportada como erro sem derrubar as demais. User-Agent `careerops-bot (+https://github.com/MatheusDourado/automacao_vagas)`. O `board` é `dono/repo` validado por regex (`^[\w.-]+/[\w.-]+$`).
+- Verificado em 03/12/2026: somente a documentação técnica pública das APIs de Greenhouse, Lever e Ashby (autenticação e limites) e da REST do GitHub (acesso sem autenticação a repositórios públicos, limite anônimo, exigência de User-Agent). Os Termos de Serviço de Greenhouse, Lever, Ashby e GitHub e os termos de cada site de carreiras das empresas NÃO foram revisados; fazê-lo é pendência antes de uso contínuo. A documentação não declara termos específicos de uso para leitura; as chamadas são espaçadas (1 s) e com timeout. Reverificar se um provedor mudar a documentação.
 - Contagem de vagas é do smoke de 03/12/2026 (todas aceitas, 0 rejeitadas, 0 sem fatos); varia no tempo e não indica vagas remotas no Brasil, que dependem dos filtros.
 
 ## Fontes
@@ -57,6 +59,29 @@ A data por empresa é a da leitura da documentação do provedor (campo `termsCh
 | We Work Remotely (full-stack) | weworkremotely | remote-full-stack-programming-jobs | 347 | 2026-12-03 |
 | We Work Remotely (back-end) | weworkremotely | remote-back-end-programming-jobs | 33 | 2026-12-03 |
 | We Work Remotely (front-end) | weworkremotely | remote-front-end-programming-jobs | 47 | 2026-12-03 |
+| frontendbr/vagas | github-issues | frontendbr/vagas | 8 | 2026-12-03 |
+| backend-br/vagas | github-issues | backend-br/vagas | 30 | 2026-12-03 |
+| react-brasil/vagas | github-issues | react-brasil/vagas | 7 | 2026-12-03 |
+
+## GitHub Issues: mapeamento
+
+Boards (smoke de 03/12/2026, todos com issues abertas e criadas em 2026): `frontendbr/vagas` (8), `backend-br/vagas` (30), `react-brasil/vagas` (7); 0 rejeitadas, 0 sem fatos. Pull requests, issues com label `Avisos` e issues de regras com título `[PT-BR]`/`[EN-US]` são ignoradas.
+
+| Campo | Origem |
+|---|---|
+| `externalId` e `url` | `html_url` (único entre boards; o número da issue repete entre repositórios) |
+| `title` | `title` |
+| `description` | `body` (markdown); se vazio, o título |
+| `postedAt` | `created_at` |
+| `company` | título terminando em `na Empresa` ou `@ Empresa` (o ÚLTIMO `na`/`@` do título; até 4 palavras, iniciando em maiúscula e sem começar por Área/Time/Equipe/Empresa/Vaga/Projeto/Plataforma/Squad); senão `company` da fonte; senão o board. Padrões como `- Empresa` são ambíguos e não são lidos |
+| `location` | primeira tag `[...]` do título, se não for modalidade nem lista (`A ou B`) |
+| `workMode` | labels `Remoto` = remote, `Híbrido` = hybrid, `Presencial` = onsite |
+| `seniority` | labels `Pleno` = pleno, `Sênior`/`Senior` = senior, `Júnior` e `Estágio` = junior; `Especialista` é ignorado. `junior` não está em `acceptedSeniorities`, então elimina; a inferência por título (`heuristics.ts`) segue sem produzir junior |
+| `contractType` | labels `CLT` = clt, `PJ` = pj |
+
+Regra de labels: sem nenhum label do campo, `inferFacts` pode preencher (workMode e seniority); com labels em conflito (Pleno+Sênior, Remoto+Híbrido, CLT+PJ, Júnior+Pleno) o fato fica sem valor e NÃO é inferido do título.
+
+Labels são normalizados (sem emoji, acento ou caixa), por isso `👴 Senior` e `🏢 Remoto` do react-brasil equivalem a `Sênior` e `Remoto`.
 
 ## Evals e recaptura
 
