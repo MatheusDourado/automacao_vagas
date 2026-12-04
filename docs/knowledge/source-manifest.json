@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/e2e-mvp",
   "target_ref": "working-tree",
-  "base_ref": "215d6399bd5e1201d878b3d2c6863cfe2df8a3d1",
+  "base_ref": "f6324b7eb34e18ec0bc76393759d3ab9d32eca59",
   "confidence": "verified",
   "sources": [
     {
@@ -34,12 +34,16 @@
       "sha256": "e21a8da853f967f1f5b50dea0ae3582aa3d0b1292cfe8fcf6593211363e79a4e"
     },
     {
+      "path": "apps/dashboard/src/auth.ts",
+      "sha256": "2fab6f9a7c782828623209006f3b7e59cb9a0e4d6f4401cd9c72605552720d86"
+    },
+    {
       "path": "apps/dashboard/src/page.ts",
-      "sha256": "ae038421a902636c2267f185c329aa1ffff7585a7bdbfc61e9ec1c06cf9f77f5"
+      "sha256": "0103b990662db9a12fb55bb103c4eaffca9d7c8dae4c5e3fc54c8889907258fd"
     },
     {
       "path": "apps/dashboard/src/server.ts",
-      "sha256": "44b2cb821320ab14ea48ce9a8d88f4c52db1295689410ae626756932c32fabc0"
+      "sha256": "ad0a8b666e702b60512687bead25887e824fe84b8f5aa394b681fdeeedf1f536"
     },
     {
       "path": "apps/dashboard/src/summary.ts",
@@ -47,7 +51,7 @@
     },
     {
       "path": "apps/dashboard/tests/server.test.ts",
-      "sha256": "8cd96ba82d74a2c48d54e3189acf1c8bf6085485874bc0c6039e7a5f20e51cf3"
+      "sha256": "515576bb4d95e1328a5af78e6b79f1edbcf8de78911cc07ea1927e95d7387615"
     },
     {
       "path": "docs/RFC-001-v2.md",
@@ -79,7 +83,7 @@
     },
     {
       "path": "docs/adr/0006-acesso-remoto-dashboard.md",
-      "sha256": "3db24c3d550f5c162172d5f10e44936ba88f7a61a9546b68dbe36a0a8d645154"
+      "sha256": "217c2290df3807e0678794d879065aee564b67ae5745ce471536da5a3531a48e"
     },
     {
       "path": "docs/architecture.md",
@@ -127,7 +131,7 @@
     },
     {
       "path": "docs/runbooks/operation.md",
-      "sha256": "e5bba4fa88baae7a5f3af41415bda93edbdb861766adde15e840b68d1bb4ff13"
+      "sha256": "6ee66964d0b100a24e5e8b1715cbb3891d7cb4a298995d2040bac52f84647582"
     },
     {
       "path": "docs/sources.md",
@@ -371,7 +375,7 @@
     },
     {
       "path": "packages/secrets/src/index.ts",
-      "sha256": "ef9419cfc50417e6e39e743232c92e166c528d26a20807a175762f1c21c393ea"
+      "sha256": "28685ddac810c8dc249a1fcd1c47dd1f4ab2b9bd39a63ff4dadc636b2fbffc5b"
     },
     {
       "path": "packages/secrets/tests/secrets.test.ts",
@@ -403,7 +407,11 @@
     },
     {
       "path": "scripts/dashboard.ts",
-      "sha256": "9a29705e2aac9285088819412629a9e0cdebe49ddd26d87a0dfa61030b8be217"
+      "sha256": "760daa8faa00b0d3273b44bc2dcc10edc1df95358d0b7311d0b607fd7e1ec732"
+    },
+    {
+      "path": "scripts/dashboard_user.ts",
+      "sha256": "f600eb1a5a8434739e4dff412c50276bbb3ecdbf8c078f73cce486cacde33e51"
     },
     {
       "path": "scripts/delivery_gate.py",

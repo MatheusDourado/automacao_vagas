@@ -47,5 +47,6 @@ A nota ainda não é enviada ao LLM.
 ## Serviços no Mac
 
 - Dashboard e bot rodam como LaunchAgents `com.orca.careerops.dashboard` e `com.orca.careerops.bot`. Os plists ficam em `.local/launchd/` (caminhos absolutos da máquina, fora do Git); instalar com `cp .local/launchd/<label>.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/<label>.plist`; remover com `launchctl bootout gui/$(id -u)/<label>`. Logs em `.local/logs/`.
+- A dashboard exige login (ADR 0006). Criar ou trocar a senha: `node scripts/dashboard_user.ts --user <nome>` (envia link, usuário e senha ao Telegram; `--password-stdin` define uma senha escolhida). Sem usuário no Keychain a dashboard recusa subir. Após 5 erros por IP em 15 min o login responde 429; reiniciar a dashboard zera o contador. Para encerrar todas as sessões, regravar `careerops.dashboard_key` e reiniciar a dashboard.
 - A varredura é a automação "CareerOps varredura" do Orca (08/12/16/20h, America/Sao_Paulo), que executa `scripts/pipeline.ts --limit 3` em dry-run. Listar com `orca automations list`.
 - O bot só deve ser instalado depois de `careerops.telegram.bot_token` e `careerops.telegram.chat_id` existirem no Keychain (`node scripts/telegram_setup.ts`).

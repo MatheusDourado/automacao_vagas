@@ -1,26 +1,36 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer as httpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { openDatabase } from "../../../packages/db/src/index.ts";
-import { PAGE } from "./page.ts";
+import { sameText, SESSION_SECONDS, signSession, validSession, verifyPassword } from "./auth.ts";
+import { loginPage, PAGE } from "./page.ts";
 import { changeToken, detail, summary } from "./summary.ts";
 
-export type DashboardOptions = { dbPath: string; port?: number; host?: string; accessKey?: string | undefined };
+export type DashboardAuth = { user: string; passHash: string; sessionKey: string };
+export type DashboardOptions = { dbPath: string; port?: number; host?: string; auth?: DashboardAuth | undefined };
 
-const digest = (s: string) => createHash("sha256").update(s).digest();
-const cookieKey = (header: string | undefined) =>
-  /(?:^|;\s*)cdk=([^;]+)/.exec(header ?? "")?.[1];
+const WINDOW_MS = 15 * 60_000;
+const PER_IP = 5;
+const GLOBAL = 20;
 
 /** Read-only view of the SQLite state. Nothing here writes, and no route serves files. */
 export function createServer({
   dbPath,
   port = 4310,
   host = "127.0.0.1",
-  accessKey,
+  auth,
 }: DashboardOptions) {
-  // With accessKey (remote access through a tunnel), every route needs it: ?k= once, then an HttpOnly cookie.
-  const allowed = (given: string | undefined | null) =>
-    !accessKey || (!!given && timingSafeEqual(digest(given), digest(accessKey)));
+  // shortcut: failures are in memory (reset on restart), enough for one user behind a tunnel.
+  const fails = new Map<string, number[]>();
+  const recent = (ip: string, now: number) => {
+    const list = (fails.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+    fails.set(ip, list);
+    return list;
+  };
+  const totalFails = (now: number) => {
+    let n = 0;
+    for (const ip of [...fails.keys()]) n += recent(ip, now).length;
+    return n;
+  };
   const db = openDatabase(dbPath, { readonly: true });
   const clients = new Set<import("node:http").ServerResponse>();
   let token = "";
@@ -41,35 +51,68 @@ export function createServer({
   }, 1000);
   poll.unref();
 
-  const server = httpServer((req, res) => {
-    const send = (code: number, type: string, body: string) => {
+  const server = httpServer(async (req, res) => {
+    const send = (code: number, type: string, body: string, extra: Record<string, string> = {}) => {
       res.writeHead(code, {
         "content-type": type,
         "cache-control": "no-store",
         "x-content-type-options": "nosniff",
-        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'",
+        "content-security-policy":
+          "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'",
+        ...extra,
       });
       res.end(body);
     };
-    const json = (code: number, body: unknown) =>
-      send(code, "application/json; charset=utf-8", JSON.stringify(body));
-    if (req.method !== "GET" && req.method !== "HEAD") {
+    const json = (code: number, body: unknown, extra?: Record<string, string>) =>
+      send(code, "application/json; charset=utf-8", JSON.stringify(body), extra);
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const path = url.pathname;
+    const post = req.method === "POST" && (path === "/login" || path === "/logout");
+    if (!post && req.method !== "GET" && req.method !== "HEAD") {
       res.setHeader("allow", "GET, HEAD");
       return json(405, { error: "method_not_allowed" });
     }
-    const url = new URL(req.url ?? "/", "http://localhost");
-    const path = url.pathname;
-    const k = url.searchParams.get("k");
-    if (k !== null && allowed(k)) {
-      res.writeHead(302, {
-        location: path,
-        "set-cookie": `cdk=${encodeURIComponent(k)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000`,
-      });
-      return res.end();
+    const redirect = (to: string, cookie?: string) => {
+      res.writeHead(302, { location: to, "cache-control": "no-store", ...(cookie && { "set-cookie": cookie }) });
+      res.end();
+    };
+    const COOKIE = "HttpOnly; Secure; SameSite=Lax; Path=/";
+    if (auth) {
+      if (post) {
+        // CSRF: browsers always send Origin (or Referer) on form posts; it must name this host.
+        const from = req.headers.origin ?? req.headers.referer;
+        let ok = false;
+        try {
+          ok = !!from && !!req.headers.host && new URL(from).host === req.headers.host;
+        } catch {
+          // malformed Origin: stays rejected
+        }
+        if (!ok) return json(403, { error: "forbidden" });
+        if (path === "/logout") return redirect("/login", `cs=; ${COOKIE}; Max-Age=0`);
+        const ip = String(req.headers["cf-connecting-ip"] ?? req.socket.remoteAddress);
+        const now = Date.now();
+        if (recent(ip, now).length >= PER_IP || totalFails(now) >= GLOBAL)
+          return json(429, { error: "too_many_attempts" }, { "retry-after": String(WINDOW_MS / 1000) });
+        let raw = "";
+        for await (const chunk of req) {
+          raw += chunk;
+          if (raw.length > 4096) return json(413, { error: "too_large" });
+        }
+        const form = new URLSearchParams(raw);
+        const userOk = sameText(form.get("usuario") ?? "", auth.user);
+        const passOk = await verifyPassword(form.get("senha") ?? "", auth.passHash);
+        if (!(userOk && passOk)) {
+          recent(ip, now).push(now);
+          return send(401, "text/html; charset=utf-8", loginPage(true));
+        }
+        return redirect("/", `cs=${signSession(auth.sessionKey, auth.user)}; ${COOKIE}; Max-Age=${SESSION_SECONDS}`);
+      }
+      if (path === "/login") return send(200, "text/html; charset=utf-8", loginPage());
+      if (!validSession(auth.sessionKey, auth.user, req.headers.cookie)) {
+        if (path.startsWith("/api/") || path === "/events") return json(401, { error: "unauthorized" });
+        return redirect("/login");
+      }
     }
-    const fromCookie = cookieKey(req.headers.cookie);
-    if (!allowed(fromCookie ? decodeURIComponent(fromCookie) : undefined))
-      return send(401, "text/plain; charset=utf-8", "acesso negado");
     try {
       if (path === "/") return send(200, "text/html; charset=utf-8", PAGE);
       if (path === "/api/summary") return json(200, summary(db));

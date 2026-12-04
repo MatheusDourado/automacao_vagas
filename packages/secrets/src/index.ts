@@ -14,6 +14,9 @@ export const SERVICES = {
   botToken: "careerops.telegram.bot_token",
   chatId: "careerops.telegram.chat_id",
   hmacKey: "careerops.hmac_key",
+  dashboardUser: "careerops.dashboard_user",
+  dashboardPass: "careerops.dashboard_pass",
+  dashboardKey: "careerops.dashboard_key",
 } as const;
 
 /** Keychain generic password, or undefined when absent. `exec` is injectable for tests. */

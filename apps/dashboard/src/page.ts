@@ -16,7 +16,7 @@ h1{font-size:18px;margin:4px 0}h2{font-size:14px;margin:0 0 8px;color:var(--mut)
 .app{padding:8px 0;border-bottom:1px solid var(--bd);cursor:pointer}.app:last-child{border:0}
 pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0 0}
 </style></head><body>
-<h1>CareerOps <span id="conn" class="pill">conectando</span></h1>
+<h1>CareerOps <span id="conn" class="pill">conectando</span> <form method="post" action="/logout" style="display:inline;float:right"><button class="pill" style="background:none;color:inherit;cursor:pointer">sair</button></form></h1>
 <div class="card"><h2>Saúde</h2><div id="hb"></div></div>
 <div class="grid"><div class="card"><h2>Funil</h2><div id="funnel"></div></div>
 <div class="card"><h2>Fontes</h2><div id="src"></div></div>
@@ -62,3 +62,23 @@ setInterval(render,1000);
 const pull=()=>fetch("/api/summary").then(r=>r.ok?r.json():null).then(d=>{if(d){data=d;at=Date.now();render()}}).catch(()=>{});
 pull();setInterval(pull,4000);
 </script></body></html>`;
+
+export const loginPage = (error = false) => `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareerOps · entrar</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#1b1f24;--mut:#667;--bd:#dde1e6;--bad:#c62828;--acc:#0b5fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--fg:#e6e9ee;--mut:#98a2b3;--bd:#2a313b;--bad:#f85149;--acc:#6aa1ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;padding:12px;max-width:380px;margin:12vh auto 0}
+h1{font-size:18px;margin:4px 0 12px}.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input{width:100%;padding:10px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px}
+button{width:100%;margin-top:16px;padding:10px;font:inherit;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
+.bad{color:var(--bad);margin:10px 0 0}
+</style></head><body><div class="card"><h1>CareerOps</h1>
+<form method="post" action="/login">
+<label for="u">usuário</label><input id="u" name="usuario" autocomplete="username" autocapitalize="none" required>
+<label for="p">senha</label><input id="p" name="senha" type="password" autocomplete="current-password" required>
+${error ? '<p class="bad" role="alert">usuário ou senha inválidos</p>' : ""}
+<button>entrar</button></form></div></body></html>`;

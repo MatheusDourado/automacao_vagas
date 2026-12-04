@@ -14,6 +14,7 @@ import {
   setAssessment,
   transition,
 } from "../../../packages/db/src/index.ts";
+import { hashPassword, signSession } from "../src/auth.ts";
 import { createServer } from "../src/server.ts";
 import { maskEmail } from "../src/summary.ts";
 
@@ -129,22 +130,76 @@ describe("dashboard", () => {
   });
 });
 
-describe("access key", () => {
-  it("requires the key on every route and accepts it once via ?k= then cookie", async () => {
-    const locked = createServer({ dbPath: join(dir, "s.sqlite"), port: 0, accessKey: "s3cret" });
-    const url = `http://127.0.0.1:${await locked.start()}`;
-    try {
-      expect((await fetch(`${url}/`)).status).toBe(401);
-      expect((await fetch(`${url}/api/summary`)).status).toBe(401);
-      expect((await fetch(`${url}/?k=wrong`)).status).toBe(401);
-      const login = await fetch(`${url}/?k=s3cret`, { redirect: "manual" });
-      expect(login.status).toBe(302);
-      const cookie = login.headers.get("set-cookie") ?? "";
-      expect(cookie).toContain("HttpOnly");
-      const ok = await fetch(`${url}/api/summary`, { headers: { cookie: cookie.split(";")[0] ?? "" } });
-      expect(ok.status).toBe(200);
-    } finally {
-      await locked.close();
-    }
+describe("login", () => {
+  const form = (o: Record<string, string>) => new URLSearchParams(o).toString();
+  let url: string;
+  let locked: ReturnType<typeof createServer>;
+  const post = (path: string, body: string, headers: Record<string, string> = {}) =>
+    fetch(`${url}${path}`, {
+      method: "POST",
+      redirect: "manual",
+      body,
+      headers: { "content-type": "application/x-www-form-urlencoded", origin: url, ...headers },
+    });
+  const good = form({ usuario: "ana", senha: "correct horse" });
+
+  beforeEach(async () => {
+    const passHash = await hashPassword("correct horse");
+    locked = createServer({ dbPath: join(dir, "s.sqlite"), port: 0, auth: { user: "ana", passHash, sessionKey: "k".repeat(32) } });
+    url = `http://127.0.0.1:${await locked.start()}`;
+  });
+  afterEach(() => locked.close());
+
+  it("redirects HTML to /login and answers 401 JSON for API/SSE", async () => {
+    const r = await fetch(`${url}/`, { redirect: "manual" });
+    expect([r.status, r.headers.get("location")]).toEqual([302, "/login"]);
+    expect((await fetch(`${url}/api/summary`)).status).toBe(401);
+    expect((await fetch(`${url}/events`)).status).toBe(401);
+    const page = await fetch(`${url}/login`);
+    expect(page.status).toBe(200);
+    expect(page.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+  });
+
+  it("rejects a wrong password generically, accepts the right one with a signed cookie", async () => {
+    const bad = await post("/login", form({ usuario: "ana", senha: "nope" }));
+    expect(bad.status).toBe(401);
+    expect(await bad.text()).toContain("usuário ou senha inválidos");
+    const ok = await post("/login", good);
+    expect(ok.status).toBe(302);
+    const cookie = ok.headers.get("set-cookie") ?? "";
+    for (const f of ["HttpOnly", "Secure", "SameSite=Lax", "Max-Age=604800"]) expect(cookie).toContain(f);
+    const c = cookie.split(";")[0] ?? "";
+    expect((await fetch(`${url}/api/summary`, { headers: { cookie: c } })).status).toBe(200);
+    // tampered mac, tampered expiry, expired
+    expect((await fetch(`${url}/api/summary`, { headers: { cookie: `${c.slice(0, -2)}xx` } })).status).toBe(401);
+    expect((await fetch(`${url}/api/summary`, { headers: { cookie: c.replace(/=\d+/, "=99999999999") } })).status).toBe(401);
+    const past = signSession("k".repeat(32), "ana", Date.now() - 8 * 24 * 3600_000);
+    expect((await fetch(`${url}/api/summary`, { headers: { cookie: `cs=${past}` } })).status).toBe(401);
+    const out = await post("/logout", "", { cookie: c });
+    expect(out.headers.get("set-cookie")).toContain("Max-Age=0");
+  });
+
+  it("blocks brute force per IP with 429", async () => {
+    const bad = form({ usuario: "ana", senha: "nope" });
+    for (let i = 0; i < 5; i++) expect((await post("/login", bad, { "cf-connecting-ip": "1.1.1.1" })).status).toBe(401);
+    const r = await post("/login", good, { "cf-connecting-ip": "1.1.1.1" });
+    expect(r.status).toBe(429);
+    expect(r.headers.get("retry-after")).toBe("900");
+    expect((await post("/login", good, { "cf-connecting-ip": "2.2.2.2" })).status).toBe(302);
+  });
+
+  it("applies the global failure cap across IPs", async () => {
+    const bad = form({ usuario: "ana", senha: "nope" });
+    for (let i = 0; i < 20; i++) await post("/login", bad, { "cf-connecting-ip": `9.9.9.${i % 10}.${i}` });
+    expect((await post("/login", good, { "cf-connecting-ip": "3.3.3.3" })).status).toBe(429);
+  });
+
+  it("rejects cross-origin posts, other POSTs, and the old ?k= flow", async () => {
+    expect((await post("/login", good, { origin: "https://evil.test" })).status).toBe(403);
+    expect((await post("/logout", "", { origin: "https://evil.test" })).status).toBe(403);
+    expect((await post("/api/summary", "")).status).toBe(405);
+    expect((await post("/", "")).status).toBe(405);
+    const k = await fetch(`${url}/?k=anything`, { redirect: "manual" });
+    expect([k.status, k.headers.get("location"), k.headers.get("set-cookie")]).toEqual([302, "/login", null]);
   });
 });

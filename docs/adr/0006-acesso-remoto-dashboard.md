@@ -10,7 +10,11 @@ A RFC restringe a dashboard a `localhost`. O usuário precisa acompanhar pelo ce
 
 - Dashboard continua ligada a `127.0.0.1:4310`, somente leitura, sem servir arquivos.
 - Túnel rápido do Cloudflare (`cloudflared tunnel --url`, binário já instalado, sem conta) como LaunchAgent `com.orca.careerops.tunnel`.
-- Quando existe `careerops.dashboard_key` no Keychain, toda rota exige a chave: `?k=` uma vez, depois cookie `HttpOnly; Secure; SameSite=Lax` (Strict quebrava links abertos pelo Telegram) por 30 dias; comparação em tempo constante. O link com a chave é enviado apenas ao chat autorizado do Telegram.
+- Acesso por login (usuário e senha), obrigatório: `scripts/dashboard.ts` não sobe sem `careerops.dashboard_user`, `careerops.dashboard_pass` e `careerops.dashboard_key` no Keychain. A senha é guardada como `scrypt$N$r$p$salt$hash` (N=2^15, r=8, p=1) e verificada em tempo constante. O login é `POST /login` (formulário, corpo até 4 KB, checagem de Origin/Referer contra o Host); o sucesso grava o cookie `cs=<exp>.<HMAC-SHA256(dashboard_key, usuário|exp)>` (`HttpOnly; Secure; SameSite=Lax`, 7 dias, sem estado no servidor, sobrevive a reinícios). `POST /logout` limpa o cookie. Sem sessão válida, HTML redireciona a `/login` e API/SSE respondem 401.
+- Força bruta: 5 falhas por IP (`CF-Connecting-IP`, senão o endereço do socket) e 20 globais por 15 min, depois 429 com `Retry-After`; contadores em memória (zeram ao reiniciar).
+- O usuário e a senha são criados por `scripts/dashboard_user.ts --user <nome>`, que gera a senha, grava o hash no Keychain e envia link, usuário e senha uma única vez ao chat autorizado do Telegram (nunca imprime a senha).
+- O fluxo antigo `?k=<chave>` foi removido; links antigos caem em `/login`.
+- CSP acrescida de `form-action 'self'` e `frame-ancestors 'none'`. POST só em `/login` e `/logout`.
 - Nada de aprovação, envio, SQLite ou artefatos é exposto; aprovação continua no Telegram.
 
 ## Alternativas
@@ -19,4 +23,4 @@ ngrok com domínio estático e Cloudflare Tunnel nomeado dão endereço fixo, ma
 
 ## Riscos e rollback
 
-O endereço `trycloudflare.com` muda a cada reinício do túnel. O tráfego passa pelo Cloudflare; HTTPS não substitui a chave. Rotacionar a chave: regravar `careerops.dashboard_key` e reiniciar a dashboard. Rollback: `launchctl bootout gui/$(id -u)/com.orca.careerops.tunnel`.
+O endereço `trycloudflare.com` muda a cada reinício do túnel. O tráfego passa pelo Cloudflare; HTTPS não substitui o login. Rotacionar a senha: rodar `scripts/dashboard_user.ts` de novo. Invalidar todas as sessões: regravar `careerops.dashboard_key` e reiniciar a dashboard. A sessão é sem estado, então não há revogação individual antes dos 7 dias. Rollback: `launchctl bootout gui/$(id -u)/com.orca.careerops.tunnel`.
