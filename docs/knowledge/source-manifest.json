@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/dash-pt",
   "target_ref": "working-tree",
-  "base_ref": "ab2d9cb72ed1c1d5252f366d0042c0e9978b91d9",
+  "base_ref": "01ae81e0d368de5a9746840fb2cbc52d2521614f",
   "confidence": "verified",
   "sources": [
     {
@@ -23,11 +23,11 @@
     },
     {
       "path": "apps/bot/src/card.ts",
-      "sha256": "af3f5d3b61f478ad3f09b0081d81859ebb1159a500b2ba16ac67dbb7b9961d15"
+      "sha256": "91be6bc46078a6351520df55a9eb88aebdbb8a8a0f35984a9248dace8b2cd0e9"
     },
     {
       "path": "apps/bot/src/index.ts",
-      "sha256": "0d5c6c09988e18c6c1a5f2f9a5602a67457514866cef6bc94a2945ca37195fd0"
+      "sha256": "8a47d5e6fe32939498d5352b4ea5eb7aab450ea7283dc3f473512b07a87bdf80"
     },
     {
       "path": "apps/bot/src/telegram.ts",
@@ -35,7 +35,7 @@
     },
     {
       "path": "apps/bot/tests/bot.test.ts",
-      "sha256": "fd04b90f7d19ba55d9f06998d710fed604ec46585ec2d46805af458d0074033d"
+      "sha256": "2b3b01de83c7ea5329f091df68446390560494be00651931c7377f7f93de33fa"
     },
     {
       "path": "apps/dashboard/src/auth.ts",
@@ -91,7 +91,7 @@
     },
     {
       "path": "docs/adr/0005-e2e-mvp.md",
-      "sha256": "a73231995f2d6f45d6bb68079d742d00454a42a00e0d5adcce9ca2e26dce2de5"
+      "sha256": "a1df5dab2cd40a3ff11751a61418b32963dfcf4fb9a839867e2133b38f7df0a1"
     },
     {
       "path": "docs/adr/0006-acesso-remoto-dashboard.md",
@@ -147,7 +147,7 @@
     },
     {
       "path": "docs/runbooks/operation.md",
-      "sha256": "303e7ecfbfad7280e2e4805e626eb44971917d5bce75b033b83a033f35767a39"
+      "sha256": "5307cd9faff29cce83b0ea6c12fefdb63d1d18fbb4326d2f772e6c105ed3f540"
     },
     {
       "path": "docs/sources.md",
@@ -355,11 +355,11 @@
     },
     {
       "path": "packages/draft/src/index.ts",
-      "sha256": "17efd095f0ad5ec0c2b8aade2337e3710bb61cafa7ed7880f1908fa5584a7291"
+      "sha256": "c10211be4be60b4a6e29325b11a1001ff5d1d4a7313461cc62f0406b1b7ab4fa"
     },
     {
       "path": "packages/draft/tests/draft.test.ts",
-      "sha256": "9a325fe0def037f9d38d9e248fb55a8af13e875df9d0c43f4d4fe7e757bafba8"
+      "sha256": "92571fa251616b9899cf414200eead0789885fa1c409804d43d63cb5f26b6219"
     },
     {
       "path": "packages/executor/src/index.ts",
@@ -407,11 +407,11 @@
     },
     {
       "path": "packages/llm/src/index.ts",
-      "sha256": "5e52e4d6c8ef03e8285ab659f8b2543549cea0a4269c40e64b853cafecf5dbc2"
+      "sha256": "7629adda9346418dfdb276928d7f83006a51c3e0a4de317edc3cde68591c84f9"
     },
     {
       "path": "packages/llm/tests/llm.test.ts",
-      "sha256": "8165dd07d8c4ea62e323d4193cda76a15caf13e053a96fb2df27b22b6e3f0652"
+      "sha256": "cfe4fd70e2aba59453edf720418709c5ad3e3577ee65f55b7d33f275b61393ad"
     },
     {
       "path": "packages/profile/src/index.ts",
@@ -471,7 +471,7 @@
     },
     {
       "path": "scripts/bot.ts",
-      "sha256": "26dde34d221b9b13691d32bd71c369e214ce781abdc73d3b08398ff0bc6d3180"
+      "sha256": "d401798ec433091867e6864331212cffa2d4a3c47a307b2f997c880eeb41ba3d"
     },
     {
       "path": "scripts/dashboard.ts",
@@ -487,7 +487,7 @@
     },
     {
       "path": "scripts/draft_one.ts",
-      "sha256": "61e1291eadcc602d4b8172422284a3bcedd1f8c397f04ba63952ddd1c4da5de4"
+      "sha256": "a888e68a41cf4b6e9f425828f2311c0469194b4eb0fab430d1d39fac0db31fe7"
     },
     {
       "path": "scripts/gmail_setup.ts",
@@ -506,12 +506,16 @@
       "sha256": "7603848f66c4904d462f558d92fc930aa67e9f015f5c7311a32870c68dde2056"
     },
     {
+      "path": "scripts/lib/llm.ts",
+      "sha256": "10026fda2ae895efaae2785272c5172ef255ef835c01e27e7eec2be58453f413"
+    },
+    {
       "path": "scripts/lib/mail.ts",
       "sha256": "f2e121158fcb6aeb6c2570327a92f88b36fff69a32a7241ccb61183f76f45ca5"
     },
     {
       "path": "scripts/pipeline.ts",
-      "sha256": "ee3841af2ece7f2bec6910dd00673094a4eddb8212817a0680968ac7da5852bf"
+      "sha256": "d098c3bafcecb7b0595e7fcf2c19d6f14ac0105ab1e41e688c014c7f3c724fc7"
     },
     {
       "path": "scripts/run_once.ts",
