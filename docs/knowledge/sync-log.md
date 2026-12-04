@@ -221,3 +221,7 @@ Delta sobre `feat/e2e-mvp`: dashboard em português com aba Vagas e detalhe; car
 ## 03/12/2026 — corte 0,65, botão do painel, candidatura manual, SMTP
 
 Delta: corte 0,65 com promoção `below_threshold→scored`; POST `/api/applications/:id/prepare` (única escrita do painel, sessão + Origin); bot prepara pedidos do painel com claim otimista; estado `submitted_manually` (migração 0005); envio headless via SMTP do Gmail (fallback Mail.app, que não envia com a tela bloqueada — verificado). Backup do banco antes da migração em `.local/data/careerops.before-0005.sqlite`. Estado: SYNCED, confiança verified.
+
+## 03/12/2026 — assistente de candidatura
+
+Delta: pacote `packages/apply` (Playwright 1.60.0, guarda `isFinalSubmit`, adaptadores gupy/programathor/generic), integração no sweep do bot (evento `assistant`, `sendPhoto`), scripts `browser_login.ts` e `assist_url.ts`, ADR 0008 e seção no runbook de operação. Índice não alterado além deste registro. Estado: SYNCED, confiança verified.

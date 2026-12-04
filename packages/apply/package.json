@@ -1,0 +1,14 @@
+{
+  "name": "@careerops/apply",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@careerops/db": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "playwright": "1.60.0"
+  }
+}

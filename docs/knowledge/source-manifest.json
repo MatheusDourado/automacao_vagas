@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/dash-pt",
+  "branch": "feat/apply-assistant",
   "target_ref": "working-tree",
-  "base_ref": "ab2d9cb72ed1c1d5252f366d0042c0e9978b91d9",
+  "base_ref": "ae2ec85c36e7e65f8668ca7b0b50b5b88aa0577b",
   "confidence": "verified",
   "sources": [
     {
@@ -102,6 +102,10 @@
       "sha256": "92427288bf698c4a6dfcfc9697cbbe81ef310a4bf5639eda5f8ed822029acb67"
     },
     {
+      "path": "docs/adr/0008-assistente-de-candidatura.md",
+      "sha256": "d88a56dba3d4a32b6c895ba085292c849c51fa3a6b37c8c4ef72cf0547fd250e"
+    },
+    {
       "path": "docs/architecture.md",
       "sha256": "8131bfa02db389081af61afd24be94692a4d220683c607bcc7d43f8bc25c7ce5"
     },
@@ -147,7 +151,7 @@
     },
     {
       "path": "docs/runbooks/operation.md",
-      "sha256": "303e7ecfbfad7280e2e4805e626eb44971917d5bce75b033b83a033f35767a39"
+      "sha256": "23682e7d22fe1951b47411e30410517fdd1ad60348a3ce68e62aeb81f321f7db"
     },
     {
       "path": "docs/sources.md",
@@ -160,6 +164,34 @@
     {
       "path": "docs/superpowers/plans/2026-12-03-offline-foundation.md",
       "sha256": "763f382df365d40e903bce3ebfba092aef290762499867ff527079a82ad76a9a"
+    },
+    {
+      "path": "packages/apply/src/assistant.ts",
+      "sha256": "376ac36811b72f7f5968571198561c4e512e565eaa9f0a66beaa02db5deb49a5"
+    },
+    {
+      "path": "packages/apply/src/guard.ts",
+      "sha256": "746cd9467fff83600acf9ad03acf01ba4058b1d67f8f863a186d6b979e852b71"
+    },
+    {
+      "path": "packages/apply/src/index.ts",
+      "sha256": "6b6dafac6645ce72f7f6e57152b1aeb33d719da00ca97d748e967df4ea88d76e"
+    },
+    {
+      "path": "packages/apply/src/login.ts",
+      "sha256": "d0ba0da38ecbc7419b35afa796a35b4a6c78f50d00c166734f1c7911a90acad0"
+    },
+    {
+      "path": "packages/apply/src/pending.ts",
+      "sha256": "e2d1813ccacc4b10afd57f701c71ee755490dc050701446638a4eb215e50ce7c"
+    },
+    {
+      "path": "packages/apply/tests/apply.test.ts",
+      "sha256": "ad9a940934fb2684d4f9d0efb35585678c041cc5a04b41a61a8a9b1a9ce0d25c"
+    },
+    {
+      "path": "packages/apply/tests/pending.test.ts",
+      "sha256": "76b246500870c59b61ede4b7372ae352c0bfc48db2f9e3e3639861c8254d575a"
     },
     {
       "path": "packages/contracts/src/application.ts",
@@ -470,8 +502,16 @@
       "sha256": "74aed8192b8fd5d69224bc37d0c6f4d57c0ce35da9ab5eef90415a14663281a1"
     },
     {
+      "path": "scripts/assist_url.ts",
+      "sha256": "034a5e16dc2a8e27bcc927919bcd31291d29e7589e91e7b9ac5f367ee0dbda75"
+    },
+    {
       "path": "scripts/bot.ts",
-      "sha256": "26dde34d221b9b13691d32bd71c369e214ce781abdc73d3b08398ff0bc6d3180"
+      "sha256": "065e5594c1675c9b1080fdd330cb791b16edbd19cf8555e9809074956e89be0e"
+    },
+    {
+      "path": "scripts/browser_login.ts",
+      "sha256": "88ae09b22770a5178155966fb9cb24552afabb4a5a31b830329f09b19f24f218"
     },
     {
       "path": "scripts/dashboard.ts",
@@ -503,7 +543,7 @@
     },
     {
       "path": "scripts/lib/env.ts",
-      "sha256": "7603848f66c4904d462f558d92fc930aa67e9f015f5c7311a32870c68dde2056"
+      "sha256": "21337e007db088d6858ac5e4f1e4fc07a9ec194873d7866e8a94dcb0301f42bd"
     },
     {
       "path": "scripts/lib/mail.ts",

@@ -9,6 +9,7 @@ import {
   singleFlight,
   telegramApi,
 } from "../apps/bot/src/index.ts";
+import { assistPending } from "../packages/apply/src/index.ts";
 import { openDatabase } from "../packages/db/src/index.ts";
 import { DRAFT_BUSY, draftApplication, draftInFlight } from "../packages/draft/src/index.ts";
 import { executePending } from "../packages/executor/src/index.ts";
@@ -16,7 +17,7 @@ import { runJson } from "../packages/llm/src/index.ts";
 import { DEFAULT_MASTER_PROFILE_PATH, loadMasterProfile } from "../packages/profile/src/index.ts";
 import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
 import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
-import { dataRoot, defaultDbPath, flag, loadEnv } from "./lib/env.ts";
+import { browserProfileDir, dataRoot, defaultDbPath, flag, loadEnv } from "./lib/env.ts";
 import { mailSender } from "./lib/mail.ts";
 
 loadEnv();
@@ -77,9 +78,28 @@ const prepare = singleFlight(() =>
     ),
   ),
 );
+// Assistant (dry-run, stops before the final submit): own single-flight, outside the lane (browser only).
+const assistSweep = singleFlight(async () => {
+  const { person } = loadMasterProfile(DEFAULT_MASTER_PROFILE_PATH);
+  return assistPending(db, {
+    api: botDeps.api,
+    chatId,
+    candidate: {
+      name: person.name,
+      email: person.email,
+      phone: person.phone,
+      linkedin: person.links.linkedin,
+    },
+    dataRoot: dataRoot(),
+    profileDir: browserProfileDir(),
+    headed: process.env.ORCA_ASSIST_HEADED === "1",
+  });
+});
 const sweep = async () => {
   await prepare();
-  return run();
+  const sent = await run();
+  await assistSweep().catch((e: Error) => console.error(`assistente: ${e.message}`));
+  return sent;
 };
 try {
   await runBot(
