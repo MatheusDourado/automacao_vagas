@@ -20,3 +20,6 @@ export function flag(name: string) {
   if (!v || v.startsWith("--")) throw new Error(`${name} exige um valor`);
   return v;
 }
+
+/** Persistent, logged-in Chromium profile for the application assistant (gitignored). */
+export const browserProfileDir = () => resolve(root, ".local/browser-profile");

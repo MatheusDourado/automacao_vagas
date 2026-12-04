@@ -70,6 +70,10 @@ Com a tela bloqueada o Mail.app não é confiável; o envio padrão é SMTP do G
 
 A senha viaja só pelo stdin do `curl`. O `external_id` da ação passa a ser `smtp:<Message-ID>`. Para revogar, apague a senha de app na página acima e o item do Keychain.
 
+## Assistente de candidatura (dry-run)
+
+Veja ADR 0008. Login único: `node scripts/browser_login.ts` (abre o Chromium com janela em `.local/browser-profile`; entre no Gupy e no ProgramaThor e feche a janela; não rode com o bot executando o assistente). Teste manual sem login: `node scripts/assist_url.ts <url> --generic` (adicione `--headed` para ver). Depois de cada envio de teste o bot manda uma foto com o estado do formulário; o clique em Enviar é sempre seu, na plataforma; depois use "Já me candidatei". `ORCA_ASSIST_HEADED=1` abre o navegador no sweep. Chromium vem do cache do Playwright (playwright 1.60.0, build 1223); não rode `playwright install` sem necessidade.
+
 ## Garantias do dry-run
 
 - Só o chat da allowlist (`careerops.telegram.chat_id`) é atendido; o resto é ignorado.
