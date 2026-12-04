@@ -1,0 +1,34 @@
+{
+  "opportunity": {
+    "id": 775132,
+    "name": "Desenvolvedor(a) Front-end Sênior - Shopify",
+    "type_name": "Emprego",
+    "type_slug": "emprego",
+    "category_name": "Tecnologia da Informação",
+    "category_slug": "ti",
+    "state": "SP",
+    "city": "São Paulo",
+    "home_office": false,
+    "hybrid": true,
+    "published_at": "2026-11-22T11:50:06.000-03:00",
+    "highlight": false,
+    "badges": [],
+    "already_applied": false,
+    "salary": "NÃO DIVULGADA",
+    "hide_ads": false,
+    "regime": "INDIFERENTE",
+    "quantity": 1,
+    "description": "Na Econverse, construímos e-commerces de marcas que vendem muito, e a Shopify é o centro desse trabalho. \r\nBuscamos uma pessoa sênior em front-end que conheça a fundo Liquid e temas Online Store 2.0 e que se preocupe com performance e com a experiência de compra.\r\n\r\nO que você vai fazer:\r\n- Desenvolver e evoluir temas Shopify (OS 2.0) com sections, blocks e metafields.\r\n- Transformar layouts do Figma em lojas rápidas, acessíveis e responsivas.\r\n- Otimizar Core Web Vitals e a velocidade de carreg",
+    "perks": "Vale-transporte\r\nVale-refeição de R$ 25,00 por dia útil\r\nConvênio médico\r\nConvênio odontológico\r\nDay Off no mês do aniversário\r\nTotalPass\r\nParcerias e descontos em cursos e instituições de ensino",
+    "prerequisite": "Experiência sólida com Liquid, HTML, CSS/SCSS e JavaScript (ES6+);\r\nVivência com Shopify CLI, Git e Theme Check;\r\nDomínio de performance web e SEO técnico;\r\nExperiência com Shopify Plus.",
+    "desirable": "Ter trabalhado em agência de e-commerce ou parceira Shopify (GRANDE diferencial);\r\nHydrogen, React ou Remix;\r\nCheckout Extensibility.",
+    "other_info": "Modelo híbrido em São Paulo (capital) - escritório na Av. das Nações Unidas, Vila Gertrudes.\r\nProcesso seletivo sem teste técnico: apenas entrevistas e proposta.\r\nRemuneração: a combinar.",
+    "comments": "",
+    "custom_company_name": null,
+    "url": "http://trampos.co/oportunidades/775132-desenvolvedor-a-front-end-senior",
+    "apply_method": 3,
+    "company": {
+      "name": "Econverse Digital"
+    }
+  }
+}

@@ -322,5 +322,77 @@
     "termsCheckedAt": "2026-12-03",
     "companyCountry": "BR",
     "enabled": true
+  },
+  {
+    "connector": "gupy",
+    "board": "desenvolvedor full stack",
+    "company": "Gupy",
+    "why": "Portal de vagas brasileiro (Gupy); busca por 'desenvolvedor full stack'",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "gupy",
+    "board": "react native",
+    "company": "Gupy",
+    "why": "Portal de vagas brasileiro (Gupy); busca por 'react native'",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "gupy",
+    "board": "desenvolvedor react",
+    "company": "Gupy",
+    "why": "Portal de vagas brasileiro (Gupy); busca por 'desenvolvedor react'",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "gupy",
+    "board": "desenvolvedor node",
+    "company": "Gupy",
+    "why": "Portal de vagas brasileiro (Gupy); busca por 'desenvolvedor node'",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "gupy",
+    "board": "desenvolvedor mobile",
+    "company": "Gupy",
+    "why": "Portal de vagas brasileiro (Gupy); busca por 'desenvolvedor mobile'",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "gupy",
+    "board": "typescript",
+    "company": "Gupy",
+    "why": "Portal de vagas brasileiro (Gupy); busca por 'typescript'",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "coodesh",
+    "board": "all",
+    "company": "Coodesh",
+    "why": "Plataforma brasileira de vagas tech; sitemap + JSON-LD das vagas dos ultimos 30 dias",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
+  },
+  {
+    "connector": "trampos",
+    "board": "all",
+    "company": "Trampos",
+    "why": "Portal brasileiro de vagas (API v2 nao documentada); so vagas de tecnologia",
+    "termsCheckedAt": "2026-12-03",
+    "companyCountry": "BR",
+    "enabled": true
   }
 ]

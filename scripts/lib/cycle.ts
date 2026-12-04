@@ -9,12 +9,15 @@ import {
 } from "../../packages/db/src/index.ts";
 import {
   fetchAshby,
+  fetchCoodesh,
   fetchGithubIssues,
   fetchGreenhouse,
+  fetchGupy,
   fetchHimalayas,
   fetchLever,
   fetchProgramathor,
   fetchRemoteOk,
+  fetchTrampos,
   fetchWeworkremotely,
   fetchWorkingNomads,
 } from "../../packages/discovery/src/index.ts";
@@ -44,16 +47,26 @@ const fetchers = {
   programathor: polite(fetchProgramathor),
   weworkremotely: polite(fetchWeworkremotely),
   "github-issues": polite(fetchGithubIssues),
+  gupy: polite(fetchGupy),
+  coodesh: polite(fetchCoodesh),
+  trampos: polite(fetchTrampos),
 };
 
-export async function ingestAll(db: CareerDatabase, preferences: Preferences) {
+/** `only` restringe a execução a esses conectores (ex.: smoke de fontes novas). */
+export async function ingestAll(
+  db: CareerDatabase,
+  preferences: Preferences,
+  only?: readonly string[],
+) {
   const raw = readFileSync(new URL("../../config/sources.json", import.meta.url), "utf8");
   const sources = validateSources(JSON.parse(raw), Object.keys(fetchers));
   const { onlyBrazil } = JSON.parse(
     readFileSync(new URL("../../config/discovery.json", import.meta.url), "utf8"),
   ) as { onlyBrazil: boolean };
   return runOnce({
-    sources: selectSources(sources, { onlyBrazil }),
+    sources: selectSources(sources, { onlyBrazil }).filter(
+      (x) => !only || only.includes(x.connector),
+    ),
     fetchers,
     db,
     preferences,

@@ -134,3 +134,11 @@ it("selectSources ignora desabilitadas e, com onlyBrazil, só aceita companyCoun
   ]);
   expect(selectSources(all, { onlyBrazil: true }).map((s) => s.board)).toEqual(["br"]);
 });
+
+it("validateSources aceita termo com espaços só para gupy", () => {
+  const ok = { ...source("gupy", "react native") };
+  expect(validateSources([ok], ["gupy"])).toHaveLength(1);
+  expect(() => validateSources([{ ...ok, connector: "greenhouse" }], ["greenhouse"])).toThrow(
+    "board",
+  );
+});
