@@ -193,3 +193,7 @@ Pendências do ambiente selecionado: nenhuma. Requisitos/stack de produto perman
 ## Histórico
 
 A primeira entrega deste mesmo dia preparou apenas contratos e mapa local v1, com resultado geral PARTIAL. Seu relatório anterior está preservado em .local/bootstrap-complete/before-final-docs/docs/bootstrap-report.md. Esta complementação substitui a prontidão anterior após executar as validações faltantes; não altera retroativamente seus resultados.
+
+## 03/12/2026 — bootstrap Mac mini M4
+
+Delta sobre `ddd76ae` (branch `chore/macos-bootstrap`): supervisor POSIX em `scripts/task_runner.py`, testes Python portáveis, matriz `infra` no CI, `.node-version`, runbooks, `docs/bootstrap-report.md` (seção Mac) e `docs/rfc-gap-analysis.md`. Grafo e `.local/knowledge` regenerados no Mac, sem ponteiros do Windows. Recall de `environment.contract` conferido no Claude e no Codex. Estado: SYNCED, confiança verified.

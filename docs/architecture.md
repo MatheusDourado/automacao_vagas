@@ -5,7 +5,7 @@ Fonte: checkout e RFC-001 v2 fornecido pelo usuário em 03/12/2026. A autorizaç
 ## Infraestrutura existente
 
 - AGENTS.md é o contrato comum; CLAUDE.md é sua ponte.
-- scripts/task_runner.py supervisiona comandos por Windows Job Object. Foi validado no Windows; não é portável para macOS.
+- scripts/task_runner.py supervisiona comandos por Windows Job Object ou, no macOS, por grupo de processos (killpg); ambos cobertos pela suíte de testes.
 - scripts/knowledge.py e docs/knowledge/memory.json fornecem mapa estrutural e memória factual locais, com escopo e hashes. Não capturam conversas.
 - tests/ cobre infraestrutura local. Python e Graphify pertencem às ferramentas, não ao runtime do produto.
 - Logs e pedidos de comandos ficam em .local/, fora do Git e do índice. Não são cofre de segredos.

@@ -24,7 +24,7 @@ Instruções do sistema e do usuário prevalecem. Este arquivo é o contrato com
 - Orca é o coordenador externo. Delegar apenas quando autorizado ou exigido por instrução aplicável; definir objetivo, caminhos, aceite e evidências. Não iniciar orquestração recursiva.
 - Comandos rápidos: prazo inicial de 60 s; testes/lint: 5 min; instalação/build: 20 min, ajustados ao caso. Serviços devem usar sessões gerenciadas.
 - Comandos longos precisam de sessão/PID, logs locais sanitizados, progresso e deadline externo ao shell. Investigar falta de progresso e cancelar apenas a árvore da tarefa. Não repetir automaticamente operações não idempotentes.
-- Executar comandos demorados pelo supervisor local: `python scripts/task_runner.py start --timeout 300 -- <executavel> <argumentos>`. Consultar `status <id>` e cancelar com `cancel <id>`. A proteção cobre somente tarefas iniciadas por esse comando; não modifica o executor nativo do host. Consulte [operação](docs/runbooks/development.md).
+- Executar comandos demorados pelo supervisor local: `python scripts/task_runner.py start --timeout 300 -- <executavel> <argumentos>`. Consultar `status <id>` e cancelar com `cancel <id>`. A proteção cobre somente tarefas iniciadas por esse comando; não modifica o executor nativo do host. No macOS o interpretador é `python3`. Consulte [operação](docs/runbooks/development.md).
 
 ## Entrega GitHub
 

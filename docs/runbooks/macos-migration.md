@@ -18,7 +18,7 @@ Antes de transferir estado real, pausar worker, bot e executor na origem e imped
 
 Configurar Keychain e autorizações OAuth/Telegram no Mac, sem exportar segredos para arquivos do repositório. Sessões autenticadas não são material de bootstrap. Nenhuma captura de conversas ou serviço externo de memória será habilitado.
 
-Memória factual em docs/knowledge é versionável. O staging, o grafo e current.json em .local são locais à máquina: regenerar no Mac depois de validar as ferramentas e compatibilidade. Não copiar ponteiros absolutos do Windows. O supervisor task_runner.py atual usa Windows Job Objects e não deve ser apresentado como funcional no Mac; sua alternativa precisa ser definida antes de comandos demorados no destino.
+Memória factual em docs/knowledge é versionável. O staging, o grafo e current.json em .local são locais à máquina: regenerar no Mac depois de validar as ferramentas e compatibilidade. Não copiar ponteiros absolutos do Windows. O supervisor task_runner.py funciona no Mac com grupo de processos próprio (SIGTERM, depois SIGKILL) no lugar do Job Object; usar `python3`. Validado pela suíte de testes no macOS.
 
 ## Operação final
 

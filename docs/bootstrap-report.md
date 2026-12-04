@@ -1,3 +1,44 @@
+# Bootstrap Mac mini M4 — 03/12/2026
+
+**Status: READY para desenvolvimento em dry-run no Mac.** Modo `adopt`: projeto existente clonado do GitHub, sem reconstrução. Não há banco, perfil ou artefatos pessoais a migrar (ver [migração](runbooks/macos-migration.md)); a fase de dados é NOT_APPLICABLE até existirem.
+
+## Ambiente
+
+| Item | Versão/estado |
+|---|---|
+| macOS | 26.4.1 (25E253), arm64, zsh, FileVault ligado |
+| Node | 24.23.0 via fnm (padrão do usuário); `.node-version` = 24 para troca automática; Node 24.14 do sistema em /usr/local preservado |
+| pnpm | 12.8.1 via Corepack (`corepack enable pnpm`) |
+| Python | 3.15.0 (Homebrew); `/usr/bin/python3` 3.9.6 também executa os scripts |
+| Git / gh | 2.50.1; gh autenticado |
+| Claude Code / Codex / Orca | 2.1.332 / 0.172.0 / 1.4.254 |
+| Graphify / rg / pdftotext | 0.9.124 / presente / 26.07.0 |
+| Ausentes, adiados | Typst (Entrega 2), ngrok (ADR de acesso remoto), browsers Playwright do projeto |
+
+Riscos: disco com ~7 GB livres; `sqlite3` no PATH resolve para o Android SDK (usar `/usr/bin/sqlite3` 3.51).
+
+## Gates
+
+| Gate | Resultado | Evidência |
+|---|---|---|
+| B0 Discovery | PASS | Repositório local do Orca estava vazio; remote `origin` adicionado, branch `dev` rastreando `origin/dev` (`ddd76ae`). `main` local vazio preservado. |
+| B1 Environment | PASS | `pnpm install --frozen-lockfile --state-dir .local/pnpm-state` sem alterar lockfile. |
+| B2 Foundation | PASS | `pnpm verify`: lint, typecheck e 212 testes, exit 0. `pnpm evals`: PASS. AGENTS.md/CLAUDE.md preservados. |
+| B3 Knowledge | PASS | `knowledge.py sync` regenerou grafo local (246 nós). Recall de `environment.contract` igual no Claude e no Codex (mesmo hash). `graphify query supervise` localizou `scripts/task_runner.py`. |
+| B4 Agents | PASS | Nenhum componente novo instalado; skills e MCPs existentes reutilizados. |
+| B5 Quality & Shell (BOOT-11) | PASS | Supervisor portado para POSIX (grupo de processos, SIGTERM→SIGKILL). 17 testes Python PASS; `test_task_runner` 5× sem falha. Pelo supervisor: `pnpm verify` SUCCEEDED/0; comando travado com neto TIMED_OUT/-15 sem processo órfão. |
+| B6 Handoff | PASS | Este relatório e [análise de lacunas](rfc-gap-analysis.md). |
+
+Limites do supervisor no macOS: não há equivalente a kill-on-close; se o próprio supervisor for morto, o grupo do comando sobrevive e o status vira UNKNOWN. Processos que chamam `setsid` escapam do grupo. A proteção cobre apenas comandos iniciados por `scripts/task_runner.py`. A verificação de vida usa `ps -o lstart` (resolução de 1 s).
+
+## Alterações e rollback
+
+Branch `chore/macos-bootstrap`: `scripts/task_runner.py`, testes Python, matriz `infra` Windows+macOS no CI, `.node-version`, runbooks, este relatório e a análise de lacunas. Rollback: descartar a branch. Globais: Node 24.23.0 instalado pelo fnm e definido como padrão (`fnm default system` reverte); shims do pnpm pelo Corepack (`corepack disable pnpm`).
+
+Não feito: LaunchAgents, `pmset`, Keychain/OAuth, túnel remoto, Typst, Playwright. Dependem das entregas correspondentes e de autorização.
+
+---
+
 > Registro histórico do bootstrap Windows. A autorização posterior de 03/12/2026 para começar a fundação do produto está em [produto](product.md). As referências abaixo a requisitos/stack ainda não definidos descrevem o momento do bootstrap; não substituem o escopo atual. Nenhuma prova de compatibilidade no Mac foi executada.
 
 # Ambiente configurado — validação final de 03/12/2026

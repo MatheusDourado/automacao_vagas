@@ -1,6 +1,7 @@
 """Knowledge must stay scoped and remove stale sources."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -81,13 +82,16 @@ class KnowledgeTests(unittest.TestCase):
             private.write_text('EXCLUDED_SENTINEL')
             (root / 'docs').mkdir()
             alias = root / 'docs/alias'
-            subprocess.run(['cmd', '/c', 'mklink', '/J', str(alias), str(root / '.local')],
-                           capture_output=True, check=True)
+            if os.name == 'nt':
+                subprocess.run(['cmd', '/c', 'mklink', '/J', str(alias), str(root / '.local')],
+                               capture_output=True, check=True)
+            else:
+                os.symlink(root / '.local', alias, target_is_directory=True)
             try:
                 self.assertFalse(k.safe_source(root, 'docs/alias/private.md'))
                 self.assertEqual(k.sources(root), [])
             finally:
-                alias.rmdir()
+                alias.rmdir() if os.name == 'nt' else alias.unlink()
 
     def test_graph_updates_removed_symbols_and_renamed_files(self):
         k = self.load()

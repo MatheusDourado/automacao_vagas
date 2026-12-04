@@ -1,8 +1,8 @@
 {
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
-  "branch": "feat/source-rss",
+  "branch": "chore/macos-bootstrap",
   "target_ref": "working-tree",
-  "base_ref": "6ae50ee6884da51fe4f65b5a3a46733c88fc179c",
+  "base_ref": "ddd76aef9b274363e84b4f3d40e99535327bb2cf",
   "confidence": "verified",
   "sources": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "22b10b9e8501e96ba7f6a5be27f2eec1debc9fa0d13dbe29273804112536c181"
+      "sha256": "b11e18d3ad0f3a74244620cfbcaaaa3051a73f42d1881b2f57a385fad5d339b8"
     },
     {
       "path": "CLAUDE.md",
@@ -47,11 +47,11 @@
     },
     {
       "path": "docs/architecture.md",
-      "sha256": "85e11b0d2a827edcb6a3b9612f748836eed800550fd04d25fe3b26df77665941"
+      "sha256": "43c7c53312c50f24f5c81d9586299e54eb059a1dbd20bdab52278219c0e2be21"
     },
     {
       "path": "docs/bootstrap-report.md",
-      "sha256": "2ca1e3e2b02ddf351d6f8c32328e3e44c64b4c708e16899ede03b2f3f47317a7"
+      "sha256": "b6e13633c03a7851831927d0cf696e4bdae5885ce23aebbafc99ffbfb427629a"
     },
     {
       "path": "docs/engineering-standards.md",
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/knowledge/memory.json",
-      "sha256": "b37b7904c4f89eb14ae6ffc136e45a608e572d21112e20d083046fca93088ffe"
+      "sha256": "9a7ca999764171a9f5051e0e214045430f80490116c2c35120e992af90adb75f"
     },
     {
       "path": "docs/knowledge/project.json",
@@ -74,16 +74,20 @@
       "sha256": "c84c134d09781fc4b47478487b1fbaa887953372a6183442bbf7d524ca91e308"
     },
     {
+      "path": "docs/rfc-gap-analysis.md",
+      "sha256": "3eee2288d6f8b12eb02772c034bd3a134252a3c0698b16fce0a364e8367d3d12"
+    },
+    {
       "path": "docs/runbooks/delivery.md",
       "sha256": "48ff3e4657bf4351f2eb7eebbead1352033bd26dc704cbd80306e9039805872e"
     },
     {
       "path": "docs/runbooks/development.md",
-      "sha256": "d3883aa878b70690d1f14e9ffe6ca0c63e3b1ec5bef5c4cd86555aa61949fca2"
+      "sha256": "94237badb5a8189644173d29cff6ad1f69371a1c28adfa3e50213a30f5b35506"
     },
     {
       "path": "docs/runbooks/macos-migration.md",
-      "sha256": "cfcb2e68332d2c32a0195abe9fee410ad6fe0dfcd3a20b1ebafd2c53ebeedbeb"
+      "sha256": "8a3b8cd1750710263b11f335194bbf46a074e1f7b4b013caeec0862ce1a523bf"
     },
     {
       "path": "docs/sources.md",
@@ -107,7 +111,7 @@
     },
     {
       "path": "scripts/task_runner.py",
-      "sha256": "04134769ce6a41b78f05dcdb69807315deedabbd0156a51df783df6d8ea19edd"
+      "sha256": "55db26259cf1c02c5fa6192bf3682a8b22d1f09198c9ecef964c4c68c650f3a0"
     },
     {
       "path": "tests/fixtures/command.py",
@@ -119,11 +123,11 @@
     },
     {
       "path": "tests/test_knowledge.py",
-      "sha256": "69bfd3bf6aa4bb13546576d873e5ddce9ec27b072b3a2b130819af8614ca129c"
+      "sha256": "cd17d8daa95733e668536caa08e2b8e0d803c36e99107ef08abab2ce4e0b1c43"
     },
     {
       "path": "tests/test_task_runner.py",
-      "sha256": "aecdb48ca5e387f061e93849084a721d89bc7be859b5e40e08d6c2b17e89027a"
+      "sha256": "54397752d8c26339604039f15360472399d101285a2f60edbf12f088b7ecc369"
     }
   ]
 }
