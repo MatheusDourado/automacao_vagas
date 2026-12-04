@@ -124,6 +124,30 @@ describe("dashboard", () => {
     await reader.cancel();
   });
 
+  it("lists jobs with filters, validates params and shows pt-BR in the page", async () => {
+    setAssessment(db, "app-1", 0.9, { score: 0.9, criteria: [] });
+    transition(db, { applicationId: "app-1", expectedVersion: 0, to: "scored", actor: "t", at });
+    createApplication(db, {
+      applicationId: "app-2", jobId: "job-2", at,
+      job: { sourceId: "remoteok", externalId: "2", company: "Beta", title: "Dev <b>X</b>", url: "https://x.test/2", description: "linha1\nlinha2" },
+    });
+    const get = (q: string) => fetch(`${base}/api/jobs${q}`);
+    const j = await (await get("")).json();
+    expect(j.total).toBe(1);
+    expect(j.items[0]).toMatchObject({ id: "app-1", status: "scored", score: 0.9, brazil: false });
+    expect((await (await get("?query=acme")).json()).total).toBe(1);
+    expect((await (await get("?query=zzz")).json()).total).toBe(0);
+    expect((await (await get("?br=1")).json()).total).toBe(0);
+    expect((await (await get("?mode=remote&source=remoteok")).json()).total).toBe(0);
+    for (const bad of ["?limit=101", "?limit=0", "?offset=-1", "?offset=x", "?status=hack", "?mode=x", "?br=2", `?query=${"a".repeat(101)}`])
+      expect((await get(bad)).status, bad).toBe(400);
+    const d = await (await fetch(`${base}/api/applications/app-2`)).json();
+    expect(d).toMatchObject({ description: "linha1\nlinha2", url: "https://x.test/2" });
+    const page = await (await fetch(`${base}/`)).text();
+    for (const w of ["aguardando aprovação", "Requisitos obrigatórios", "varredura", "America/Sao_Paulo", "noopener noreferrer"])
+      expect(page).toContain(w);
+  });
+
   it("masks emails", () => {
     expect(maskEmail("maria@gmail.com")).toBe("m***@gmail.com");
     expect(maskEmail("x")).toBe("x***");
@@ -155,6 +179,8 @@ describe("login", () => {
     expect([r.status, r.headers.get("location")]).toEqual([302, "/login"]);
     expect((await fetch(`${url}/api/summary`)).status).toBe(401);
     expect((await fetch(`${url}/events`)).status).toBe(401);
+    expect((await fetch(`${url}/api/jobs`)).status).toBe(401);
+    expect((await fetch(`${url}/api/applications/app-1`)).status).toBe(401);
     const page = await fetch(`${url}/login`);
     expect(page.status).toBe(200);
     expect(page.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");

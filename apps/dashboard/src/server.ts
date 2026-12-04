@@ -3,7 +3,8 @@ import type { AddressInfo } from "node:net";
 import { openDatabase } from "../../../packages/db/src/index.ts";
 import { sameText, SESSION_SECONDS, signSession, validSession, verifyPassword } from "./auth.ts";
 import { loginPage, PAGE } from "./page.ts";
-import { changeToken, detail, summary } from "./summary.ts";
+import { LABELS } from "./labels.ts";
+import { changeToken, detail, type JobsQuery, jobs, summary } from "./summary.ts";
 
 export type DashboardAuth = { user: string; passHash: string; sessionKey: string };
 export type DashboardOptions = { dbPath: string; port?: number; host?: string; auth?: DashboardAuth | undefined };
@@ -11,6 +12,26 @@ export type DashboardOptions = { dbPath: string; port?: number; host?: string; a
 const WINDOW_MS = 15 * 60_000;
 const PER_IP = 5;
 const GLOBAL = 20;
+
+const int = (v: string | null, def: number, max: number) => {
+  if (v === null || v === "") return def;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= max ? n : null;
+};
+const oneOf = (v: string | null, allowed: readonly string[]) => (v ?? "") === "" || allowed.includes(v ?? "");
+const flag = (v: string | null) => (v === null || v === "" || v === "0" ? false : v === "1" ? true : null);
+
+/** Validated /api/jobs params; null means 400. */
+function jobsQuery(p: URLSearchParams): JobsQuery | null {
+  const offset = int(p.get("offset"), 0, 1_000_000);
+  const limit = int(p.get("limit"), 30, 100);
+  const br = flag(p.get("br"));
+  const below = flag(p.get("below"));
+  const query = p.get("query") ?? "";
+  if (offset === null || limit === null || limit < 1 || br === null || below === null || query.length > 100) return null;
+  if (!oneOf(p.get("status"), Object.keys(LABELS.status)) || !oneOf(p.get("source"), Object.keys(LABELS.source)) || !oneOf(p.get("mode"), Object.keys(LABELS.mode))) return null;
+  return { query, status: p.get("status") ?? "", source: p.get("source") ?? "", mode: p.get("mode") ?? "", br, below, offset, limit };
+}
 
 /** Read-only view of the SQLite state. Nothing here writes, and no route serves files. */
 export function createServer({
@@ -116,6 +137,10 @@ export function createServer({
     try {
       if (path === "/") return send(200, "text/html; charset=utf-8", PAGE);
       if (path === "/api/summary") return json(200, summary(db));
+      if (path === "/api/jobs") {
+        const q = jobsQuery(url.searchParams);
+        return q ? json(200, jobs(db, q)) : json(400, { error: "bad_request" });
+      }
       const m = /^\/api\/applications\/([^/]+)$/.exec(path);
       if (m?.[1]) {
         const found = detail(db, decodeURIComponent(m[1]));

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { CareerDatabase } from "../../../packages/db/src/index.ts";
 import { funnelCounts, listHeartbeats } from "../../../packages/db/src/index.ts";
 
@@ -79,7 +80,8 @@ export function summary(db: CareerDatabase, now = new Date()) {
         `SELECT j.source_id s, count(*) n FROM applications a JOIN jobs j ON j.id = a.job_id GROUP BY j.source_id`,
       ).map((r) => [r.s, r.n]),
     ),
-    heartbeats: listHeartbeats(db).map((h) => {
+    // internal rows (bot:offset, bot:notified:*) are not components
+    heartbeats: listHeartbeats(db).filter((h) => !h.component.includes(":")).map((h) => {
       const ageSeconds = Math.max(0, Math.round((now.getTime() - Date.parse(h.at)) / 1000));
       return { component: h.component, at: h.at, ageSeconds, stale: ageSeconds > STALE_SECONDS };
     }),
@@ -106,16 +108,19 @@ export function detail(db: CareerDatabase, id: string) {
   const [app] = all(
     db,
     `SELECT a.id, a.status, a.score, a.assessment, a.updated_at AS updatedAt, j.title, j.company,
-            j.source_id AS source, j.url
+            j.source_id AS source, j.url, j.description, j.facts
      FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.id = ?`,
     id,
   );
   if (!app) return null;
-  const { assessment, ...rest } = app;
+  const { assessment, facts, ...rest } = app;
   const criteria = criteriaOf(typeof assessment === "string" ? JSON.parse(assessment) : null);
   return {
     ...rest,
+    facts: parseFacts(facts),
     criteria,
+    email: artifactJson(db, id, "email"),
+    cv: artifactJson(db, id, "cv_json"),
     gaps: gapsOf(criteria),
     // nonce, artifact_set_hash and decided_by stay out on purpose
     approvals: all(
@@ -138,4 +143,80 @@ export function detail(db: CareerDatabase, id: string) {
       id,
     ),
   };
+}
+
+type Facts = {
+  seniority?: string; workMode?: string; location?: string;
+  salaryMax?: { amount: number; currency: string; period: string }; postedAt?: string;
+};
+const parseFacts = (raw: unknown): Facts => {
+  try {
+    return typeof raw === "string" ? (JSON.parse(raw) ?? {}) : {};
+  } catch {
+    return {};
+  }
+};
+
+/** Content (never the path) of the latest artifact of a kind; only fields meant for reading. */
+function artifactJson(db: CareerDatabase, id: string, kind: "email" | "cv_json") {
+  const [row] = all(
+    db,
+    "SELECT path FROM artifacts WHERE application_id = ? AND kind = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+    id,
+    kind,
+  );
+  if (!row) return null;
+  try {
+    const j = JSON.parse(readFileSync(String(row.path), "utf8")) as Record<string, any>;
+    const str = (v: unknown) => (typeof v === "string" ? v : "");
+    const list = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+    if (kind === "email") return { subject: str(j.subject), body: str(j.body) };
+    return {
+      lang: str(j.lang),
+      summary: str(j.summary),
+      skills: list(j.skills),
+      experiences: (Array.isArray(j.experiences) ? j.experiences : []).map((e: Record<string, unknown>) => ({
+        title: str(e.title), company: str(e.company), bullets: list(e.bullets),
+      })),
+    };
+  } catch {
+    return null; // file missing or unreadable: the page just omits it
+  }
+}
+
+const BR_TEXT =
+  /brasil|brazil|são paulo|sao paulo|rio de janeiro|belo horizonte|curitiba|porto alegre|florianópolis|florianopolis|brasília|brasilia|recife|salvador|fortaleza|campinas|goiânia|goiania/i;
+const BR_UF = /(^|[\s,/(-])(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO|BR)($|[\s,/)-])/;
+// shortcut: text heuristic on the posting location (+ the Brazilian board ProgramaThor); upgrade with a real country field.
+export const isBrazil = (location: string | undefined, source: string) =>
+  source === "programathor" || (!!location && (BR_TEXT.test(location) || BR_UF.test(location)));
+
+export type JobsQuery = {
+  query: string; status: string; source: string; mode: string; br: boolean; below: boolean;
+  offset: number; limit: number;
+};
+
+export function jobs(db: CareerDatabase, q: JobsQuery) {
+  const hidden = q.below ? "'discovered','filtered_out'" : "'discovered','filtered_out','below_threshold'";
+  const needle = q.query.toLowerCase();
+  const rows = all(
+    db,
+    `SELECT a.id, j.title, j.company, j.source_id AS source, a.status, a.score, j.facts, a.updated_at AS updatedAt
+     FROM applications a JOIN jobs j ON j.id = a.job_id
+     WHERE a.score IS NOT NULL AND a.status NOT IN (${hidden})
+     ORDER BY a.score DESC, a.updated_at DESC, a.id`,
+  )
+    .map(({ facts, ...r }) => {
+      const f = parseFacts(facts);
+      return { ...(r as { id: string; title: string; company: string; source: string; status: string; score: number; updatedAt: string }), location: f.location ?? null, mode: f.workMode ?? null, seniority: f.seniority ?? null, brazil: isBrazil(f.location, String(r.source)) };
+    })
+    .filter(
+      (r) =>
+        (!needle || `${r.title} ${r.company}`.toLowerCase().includes(needle)) &&
+        (!q.status || r.status === q.status) &&
+        (!q.source || r.source === q.source) &&
+        (!q.mode || r.mode === q.mode) &&
+        (!q.br || r.brazil),
+    );
+  return { total: rows.length, items: rows.slice(q.offset, q.offset + q.limit) };
 }
