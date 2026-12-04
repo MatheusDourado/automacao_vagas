@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/dash-pt",
   "target_ref": "working-tree",
-  "base_ref": "30345be686918834a12212ad5735b3dae6cd7c9c",
+  "base_ref": "f87298afe2e8ff9b814964fedcc818b61ddbbb88",
   "confidence": "verified",
   "sources": [
     {
@@ -259,7 +259,7 @@
     },
     {
       "path": "packages/discovery/src/github-issues.ts",
-      "sha256": "7685f8d70c49d028cd307859858f6b028a6b6e5198ffcf89eb945c11ccbc250c"
+      "sha256": "98b542dd04013d0697324212e8be0897d4429fc347bd8c474e7f252fad8103f3"
     },
     {
       "path": "packages/discovery/src/greenhouse.ts",
@@ -311,7 +311,7 @@
     },
     {
       "path": "packages/discovery/tests/github-issues.test.ts",
-      "sha256": "ddd73f0ae80868493984a1c536be86ae649655f80777ba12e04a017210d757af"
+      "sha256": "f37e0debde3164bc6c716cfa9b7e878f8e9b550600927e4b20c54457155c0d4a"
     },
     {
       "path": "packages/discovery/tests/heuristics.test.ts",

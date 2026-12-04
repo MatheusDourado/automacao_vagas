@@ -52,7 +52,7 @@ describe("GitHub Issues", () => {
       contractType: "pj",
     });
     // título "- Eloverde" é ambíguo: empresa cai no fallback
-    expect(eloverde?.job.company).toBe("Board X");
+    expect(eloverde?.job.company).toBe("Eloverde");
     expect(eloverde?.facts).toMatchObject({ seniority: "pleno", workMode: "remote" });
     // rótulos Pleno + Senior em conflito: fica sem senioridade, sem inferir do título; emoji ignorado
     expect(coodesh?.facts).toEqual({
@@ -137,7 +137,10 @@ describe("GitHub Issues: empresa do título", () => {
     ["Dev Pleno na Área de Pagamentos @ Acme", "Acme"],
     ["Dev na Plataforma X na Acme", "Acme"],
     ["Dev na Área de Pagamentos", "Fallback"],
-    ["Dev Back-end - Acme", "Fallback"],
+    ["Dev Back-end - Acme", "Acme"],
+    ["[Remote] Founding Backend Engineer (AI) Senior - Alygn", "Alygn"],
+    ["Dev Back-end - Remoto", "Fallback"],
+    ["Dev Front-end - São Paulo", "Fallback"],
     ["Dev na empresa de dados", "Fallback"],
     ["Dev na Um Dois Três Quatro Cinco", "Fallback"],
   ])("%s", async (title, company) => {

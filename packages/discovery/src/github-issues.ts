@@ -59,12 +59,14 @@ function tagLocation(title: string): string | undefined {
   return tag && !MODE_TAG.test(fold(tag)) && !/\s(ou|or|e)\s/i.test(tag) ? tag : undefined;
 }
 
-const NOT_COMPANY = /^(área|area|time|equipe|empresa|vaga|projeto|plataforma|squad)$/i;
+const NOT_COMPANY =
+  /^(área|area|time|equipe|empresa|vaga|projeto|plataforma|squad|remoto|remote|híbrido|hibrido|hybrid|presencial|onsite|pj|clt|júnior|junior|pleno|sênior|senior|são|sao|rio|belo|porto|brasil|brazil)$/i;
 
-/** Empresa só no ÚLTIMO "na X" ou "@ X" do título; nome em maiúscula/dígito, até 4 palavras. */
+/** Empresa só no ÚLTIMO "na X", "@ X" ou " - X" do título; nome em maiúscula/dígito, até 4 palavras. */
 function titleCompany(title: string): string | undefined {
   const body = title.replace(/^\s*(\[[^\]]*\]\s*)+/, "");
-  const m = /^.*\s(?:na|@)\s+([^|]+?)\s*(?:\|.*)?$/.exec(body);
+  // "... na X", "... @ X" or a trailing "... - X" (spaced dash, so "Front-end" is not split)
+  const m = /^.*\s(?:na|@|[-–—])\s+([^|]+?)\s*(?:\|.*)?$/.exec(body);
   const name = m?.[1]?.trim();
   const words = name?.split(/\s+/) ?? [];
   return name && /^[\p{Lu}\d]/u.test(name) && words.length <= 4 && !NOT_COMPANY.test(words[0] ?? "")
