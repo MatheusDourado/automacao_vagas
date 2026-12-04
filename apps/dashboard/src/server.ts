@@ -124,6 +124,8 @@ export function createServer({
         const now = Date.now();
         if (recent(ip, now).length >= PER_IP || totalFails(now) >= GLOBAL)
           return json(429, { error: "too_many_attempts" }, { "retry-after": String(WINDOW_MS / 1000) });
+        // Count the attempt before the async scrypt verify, so a concurrent burst cannot skip the limit.
+        recent(ip, now).push(now);
         let raw = "";
         for await (const chunk of req) {
           raw += chunk;
@@ -132,10 +134,10 @@ export function createServer({
         const form = new URLSearchParams(raw);
         const userOk = sameText(form.get("usuario") ?? "", auth.user);
         const passOk = await verifyPassword(form.get("senha") ?? "", auth.passHash);
-        if (!(userOk && passOk)) {
-          recent(ip, now).push(now);
-          return send(401, "text/html; charset=utf-8", loginPage(true));
-        }
+        if (!(userOk && passOk)) return send(401, "text/html; charset=utf-8", loginPage(true));
+        const mine = fails.get(ip);
+        const at = mine?.lastIndexOf(now) ?? -1;
+        if (mine && at >= 0) mine.splice(at, 1); // success does not count as a failure
         return redirect("/", `cs=${signSession(auth.sessionKey, auth.user)}; ${COOKIE}; Max-Age=${SESSION_SECONDS}`);
       }
       if (path === "/login") return send(200, "text/html; charset=utf-8", loginPage());

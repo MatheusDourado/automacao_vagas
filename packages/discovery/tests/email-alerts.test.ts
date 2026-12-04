@@ -176,10 +176,18 @@ describe("isBrazilLocation", () => {
     "Belo Horizonte",
     "Curitiba - PR",
     "Remoto (Brasil)",
+    "Florianópolis, SC",
+    "Belém - PA",
   ])("sim: %s", (l) => expect(isBrazilLocation(l)).toBe(true));
-  it.each(["Lisboa, Portugal", "Austin, TX", "Remote", "", "Sao Paulo Street, London"])(
-    "não: %s",
-    (l) => expect(isBrazilLocation(l)).toBe(false),
-  );
+  it.each([
+    "Lisboa, Portugal",
+    "Austin, TX",
+    "Remote",
+    "",
+    "Sao Paulo Street, London",
+    "Boston, MA",
+    "Philadelphia, PA",
+    "Charleston, SC",
+  ])("não: %s", (l) => expect(isBrazilLocation(l)).toBe(false));
   it("undefined", () => expect(isBrazilLocation(undefined)).toBe(false));
 });

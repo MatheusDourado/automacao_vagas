@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/dash-pt",
   "target_ref": "working-tree",
-  "base_ref": "761dbc929eb4f8a5e392b39845308623465ce0d3",
+  "base_ref": "c177bc868bf441d62526f3311a50ab2793886185",
   "confidence": "verified",
   "sources": [
     {
@@ -55,7 +55,7 @@
     },
     {
       "path": "apps/dashboard/src/server.ts",
-      "sha256": "96be03b158231342db492fe8515aa8f0a4134447a568a029d4c84ebac56e831e"
+      "sha256": "cf16dd4c9629cd1ae89fe2b5a40edf07dbf65c960503ef40a1673a1ecabfde87"
     },
     {
       "path": "apps/dashboard/src/summary.ts",
@@ -63,7 +63,7 @@
     },
     {
       "path": "apps/dashboard/tests/server.test.ts",
-      "sha256": "550929f6c3eb7df7daf6ebd455f758d6ab8d5e7c4a45133a02c9772cdaff7d1e"
+      "sha256": "73ea437ccb5f629f300c315bf329e518a9642e37bcc27c878352537de8fdac65"
     },
     {
       "path": "docs/RFC-001-v2.md",
@@ -259,7 +259,7 @@
     },
     {
       "path": "packages/discovery/src/brazil.ts",
-      "sha256": "59216ba2a911db62e142ea414ceb54004e0e434d81eab9e2367327e003186feb"
+      "sha256": "8796fd02f58c9b24b714e4fdac849bdd22e9972058371acdc8807fba63290350"
     },
     {
       "path": "packages/discovery/src/common.ts",
@@ -271,7 +271,7 @@
     },
     {
       "path": "packages/discovery/src/email-alerts.ts",
-      "sha256": "32564c8c615ad3e97a226c1056173e4c7977345df7dcd3d1afd70a7448e1e07b"
+      "sha256": "f07f9431ba1a9e37f0356c300ddab68cdeaf1cf4b392521e1217e97b4c5e46fa"
     },
     {
       "path": "packages/discovery/src/github-issues.ts",
@@ -335,7 +335,7 @@
     },
     {
       "path": "packages/discovery/tests/email-alerts.test.ts",
-      "sha256": "3597860bf9526f515251a44f8dd9b60d579f6d3a0484064b5fdf563a0d7123dd"
+      "sha256": "9580494c56f930c9a0f5e28a9ff8535563d9177d2c03800604073e3b29f1a414"
     },
     {
       "path": "packages/discovery/tests/github-issues.test.ts",

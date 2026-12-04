@@ -112,6 +112,7 @@ export function readAlertMessages(
         encoding: "utf8",
         stdio: ["pipe", "pipe", "pipe"],
         timeout: 120_000,
+        maxBuffer: 256 * 1024 * 1024, // full MIME of up to 200 messages; Node's 1 MB default throws ENOBUFS
       }),
     );
   } catch (e) {
@@ -255,6 +256,8 @@ export interface EmailAlertOptions {
 }
 
 /** Conector tier 3: alertas de vaga recebidos por e-mail (Mail.app). `board` = plataforma. */
+const BR_BOARDS = new Set(["catho", "infojobs", "vagascom", "gupy"]);
+
 export async function fetchEmailAlerts(
   board: string,
   options: EmailAlertOptions = {},
@@ -279,7 +282,9 @@ export async function fetchEmailAlerts(
     for (const j of jobs) {
       if (ids.has(j.job.externalId)) continue;
       ids.add(j.job.externalId);
-      if (options.onlyBrazil && !isBrazilLocation(j.facts.location)) continue;
+      // Brazilian boards need no location check (many alerts omit it); global ones do.
+      if (options.onlyBrazil && !BR_BOARDS.has(board) && !isBrazilLocation(j.facts.location))
+        continue;
       result.accepted.push(j);
     }
   });

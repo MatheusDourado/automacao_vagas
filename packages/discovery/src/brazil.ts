@@ -7,13 +7,16 @@ const CITIES = new Set(
 );
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
+// UF codes that are also US state codes ("Boston, MA") count only with another Brazilian signal.
+const AMBIGUOUS_UF = new Set(["AL", "MA", "MT", "MS", "PA", "SC"]);
+
 /** Local no Brasil: "Brasil/Brazil", sigla de UF (maiúscula) ou cidade conhecida. Vazio = false. */
 export function isBrazilLocation(location: string | undefined): boolean {
   if (!location) return false;
   const f = fold(location);
   return (
     /\bbra[sz]il\b/.test(f) ||
-    UF.test(location) ||
+    (UF.test(location) && !AMBIGUOUS_UF.has(UF.exec(location)?.[1] ?? "")) ||
     f.split(/[,|/\-–·()]/).some((p) => CITIES.has(p.trim()))
   );
 }

@@ -248,6 +248,14 @@ describe("login", () => {
     expect((await post("/login", good, { "cf-connecting-ip": "2.2.2.2" })).status).toBe(302);
   });
 
+  it("counts a concurrent burst before the async verify", async () => {
+    const bad = form({ usuario: "ana", senha: "nope" });
+    const codes = await Promise.all(
+      Array.from({ length: 8 }, () => post("/login", bad, { "cf-connecting-ip": "4.4.4.4" })),
+    );
+    expect(codes.filter((r) => r.status === 429).length).toBeGreaterThanOrEqual(3);
+  });
+
   it("applies the global failure cap across IPs", async () => {
     const bad = form({ usuario: "ana", senha: "nope" });
     for (let i = 0; i < 20; i++) await post("/login", bad, { "cf-connecting-ip": `9.9.9.${i % 10}.${i}` });
