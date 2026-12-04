@@ -23,7 +23,8 @@ export type DraftDeps = {
   llm: Llm;
   profile: MasterProfile;
   dataRoot: string;
-  model?: string;
+  /** What produced the text (provider/model/fallback); stored in artifacts, shown on the card. */
+  generator?: () => { provider: string; model: string; fallback?: boolean };
   now?: () => Date;
   render?: typeof renderCv;
   check?: typeof checkPdf;
@@ -119,12 +120,15 @@ export async function draftApplication(
     if (!ats.languageOk)
       throw new Error(`idioma inconsistente (${lang}): ${ats.languageIssues.join("; ")}`);
     const cvData = JSON.parse(readFileSync(rendered.jsonPath, "utf8")) as object;
-    writeFileSync(rendered.jsonPath, JSON.stringify({ ...cvData, ats }, null, 2));
+    writeFileSync(
+      rendered.jsonPath,
+      JSON.stringify({ ...cvData, ats, generator: deps.generator?.() }, null, 2),
+    );
     const emailPath = join(dir, "email.json");
     writeFileSync(emailPath, JSON.stringify(email, null, 2));
 
     const at = now().toISOString();
-    const generator = { model: deps.model ?? "sonnet" };
+    const generator = deps.generator?.() ?? { provider: "claude", model: "sonnet" };
     for (const [kind, path] of [
       ["cv_pdf", rendered.pdfPath],
       ["cv_json", rendered.jsonPath],

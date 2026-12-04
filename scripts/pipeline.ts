@@ -7,7 +7,6 @@ import { notify, telegramApi, unnotifiedApprovals } from "../apps/bot/src/index.
 import { beat, draftableApplications, openDatabase } from "../packages/db/src/index.ts";
 import { draftApplication } from "../packages/draft/src/index.ts";
 import { executePending } from "../packages/executor/src/index.ts";
-import { runJson } from "../packages/llm/src/index.ts";
 import {
   DEFAULT_MASTER_PROFILE_PATH,
   DEFAULT_PREFERENCES_PATH,
@@ -18,13 +17,13 @@ import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
 import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
 import { activeSourceFilter, ingestAll, scorePending } from "./lib/cycle.ts";
 import { dataRoot, defaultDbPath, flag, loadEnv } from "./lib/env.ts";
+import { createLlm } from "./lib/llm.ts";
 import { mailSender } from "./lib/mail.ts";
 
 loadEnv();
 const dbPath = flag("--db") ?? defaultDbPath();
 const limit = Number(flag("--limit") ?? 1);
 if (!Number.isInteger(limit) || limit < 0) throw new Error("--limit deve ser um inteiro >= 0");
-const model = process.env.ORCA_LLM_MODEL || undefined;
 
 const profile = loadMasterProfile(DEFAULT_MASTER_PROFILE_PATH);
 const preferences = loadPreferences(DEFAULT_PREFERENCES_PATH);
@@ -47,12 +46,8 @@ try {
     .slice(0, limit);
   summary.drafts = [];
   for (const c of candidates) {
-    const r = await draftApplication(db, c.id, {
-      profile,
-      dataRoot: dataRoot(),
-      llm: (schema, req) => runJson(schema, { ...req, ...(model && { model }) }),
-      ...(model && { model }),
-    });
+    const { llm, generator } = createLlm();
+    const r = await draftApplication(db, c.id, { profile, dataRoot: dataRoot(), llm, generator });
     (summary.drafts as unknown[]).push({ ...c, ...r });
   }
 

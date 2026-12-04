@@ -23,7 +23,13 @@ node scripts/telegram_setup.ts --save <chatId>   # grava careerops.telegram.chat
 | `ORCA_DRY_RUN` | `1` por padrão. Qualquer valor diferente de exatamente `0` é dry-run. `0` faz o executor lançar "produção não autorizada". |
 | `ORCA_TEST_EMAIL` | Único destinatário em dry-run. Sem ela a ação falha sem enviar. |
 | `ORCA_DATA_ROOT` | Raiz de dados (padrão `.local/data`): `careerops.sqlite` e `artifacts/<candidatura>/v<n>/`. |
+| `ORCA_LLM_PROVIDER` | `codex` (padrão: `codex exec`, com Claude como fallback) ou `claude` (só `claude -p`). |
+| `ORCA_CODEX_MODEL` | Modelo do `codex exec`. O `config.toml` pessoal é ignorado (plugins não ficam ao alcance de texto de vaga), então defina o modelo aqui. |
 | `ORCA_LLM_MODEL` | Modelo do `claude -p` (padrão `sonnet`). |
+
+## Geração de CV/e-mail (Codex → Claude)
+
+`scripts/lib/llm.ts` é a fábrica única (pipeline, bot, `draft_one`). Codex roda em sandbox `read-only`, cwd temporário vazio, prompt por stdin, resposta lida de `--output-last-message`, timeout de 180 s. Qualquer falha do Codex (spawn, saída não zero, timeout, resposta vazia, JSON/schema inválido após o único retry do `runJson`) refaz o pedido uma vez no Claude (com o retry dele). Pior caso: 2 chamadas por provedor. O provedor efetivo fica em `generator` dos artefatos e em `cv.json`, e o cartão do Telegram mostra "🤖 gerado por Codex" ou "Claude (fallback)". O Codex precisa estar logado (`codex login`) no usuário que roda o serviço.
 
 ## Executar
 

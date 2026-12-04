@@ -5,9 +5,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidenceIndex, rawJobSchema } from "../packages/contracts/src/index.ts";
 import { checkPdf, renderCv } from "../packages/cv/src/index.ts";
-import { runJson } from "../packages/llm/src/index.ts";
 import { DEFAULT_MASTER_PROFILE_PATH, loadMasterProfile } from "../packages/profile/src/index.ts";
 import { tailorCv, validateFidelity, writeEmail } from "../packages/writer/src/index.ts";
+import { createLlm } from "./lib/llm.ts";
 
 const flag = (name: string) => {
   const v = process.argv[process.argv.indexOf(name) + 1];
@@ -22,15 +22,16 @@ const id = flag("--application") ?? `${job.sourceId}-${job.externalId}`.replace(
 const outDir = fileURLToPath(new URL(`../.local/artifacts/${id}/`, import.meta.url));
 mkdirSync(outDir, { recursive: true });
 
-const llm = (schema: Parameters<typeof runJson>[0], req: Parameters<typeof runJson>[1]) =>
-  runJson(schema, req);
-const tailored = await tailorCv(job, profile, evidence, llm as never);
-const email = await writeEmail(job, profile, evidence, llm as never);
+const { llm, generator } = createLlm();
+const t0 = Date.now();
+const tailored = await tailorCv(job, profile, evidence, llm);
+const email = await writeEmail(job, profile, evidence, llm);
 const rendered = renderCv(profile, tailored, outDir);
 checkPdf(rendered.pdfPath, tailored);
 const emailPath = `${outDir}email.json`;
 writeFileSync(emailPath, JSON.stringify(email, null, 2));
 
+console.log("gerador:", JSON.stringify(generator()), `${Math.round((Date.now() - t0) / 1000)}s`);
 console.log("fidelidade cv:", validateFidelity(tailored, evidence, profile).length, "violações");
 console.log("fidelidade email:", validateFidelity(email, evidence, profile).length, "violações");
 console.log("assunto:", email.subject, "\n", email.body);

@@ -276,6 +276,11 @@ describe("card", () => {
       expect(t).toContain(s);
     expect(renderCard({ ...base, gaps: [] })).toContain("nenhuma");
   });
+  it("shows which provider generated the draft", () => {
+    expect(renderCard({ ...base, generator: { provider: "codex" } })).toContain("🤖 gerado por Codex");
+    expect(renderCard({ ...base, generator: { provider: "claude", fallback: true } })).toContain("Claude (fallback)");
+    expect(renderCard(base)).not.toContain("🤖");
+  });
   it("caps length at 4096 even with entity-heavy bodies", () => {
     const t = renderCard({ ...base, email: { subject: "S", body: "<&>".repeat(5000) } });
     expect(t.length).toBeLessThanOrEqual(4096);

@@ -12,11 +12,11 @@ import {
 import { openDatabase } from "../packages/db/src/index.ts";
 import { DRAFT_BUSY, draftApplication, draftInFlight } from "../packages/draft/src/index.ts";
 import { executePending } from "../packages/executor/src/index.ts";
-import { runJson } from "../packages/llm/src/index.ts";
 import { DEFAULT_MASTER_PROFILE_PATH, loadMasterProfile } from "../packages/profile/src/index.ts";
 import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
 import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
 import { dataRoot, defaultDbPath, flag, loadEnv } from "./lib/env.ts";
+import { createLlm } from "./lib/llm.ts";
 import { mailSender } from "./lib/mail.ts";
 
 loadEnv();
@@ -42,7 +42,6 @@ const exclusive = <T>(fn: () => Promise<T>) => {
 const run = singleFlight(() =>
   exclusive(() => executePending(db, { env: process.env, send: mailSender() })),
 );
-const model = process.env.ORCA_LLM_MODEL || undefined;
 const botDeps = {
   tunnelUrl: () => {
     try {
@@ -65,11 +64,12 @@ const prepare = singleFlight(() =>
     prepareRequested(
       botDeps,
       async (id) => {
+        const { llm, generator } = createLlm();
         const r = await draftApplication(db, id, {
           profile: loadMasterProfile(DEFAULT_MASTER_PROFILE_PATH),
           dataRoot: dataRoot(),
-          llm: (schema, req) => runJson(schema, { ...req, ...(model && { model }) }),
-          ...(model && { model }),
+          llm,
+          generator,
         });
         return r.ok ? r : { ...r, busy: r.error === DRAFT_BUSY };
       },

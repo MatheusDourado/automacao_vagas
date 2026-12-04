@@ -27,6 +27,7 @@ export type CardInput = {
   gaps: string[];
   ats?: { coverage: number; lang: string; languageOk: boolean } | undefined;
   email: { subject: string; body: string };
+  generator?: { provider?: string; fallback?: boolean } | undefined;
 };
 
 /** Telegram HTML card; every dynamic string is escaped and the whole text stays within `max` chars. */
@@ -56,7 +57,8 @@ export function renderCard(c: CardInput, max = 4096): string {
     "",
     `✉️ <b>${e(c.email.subject, 200)}</b>`,
   ].join("\n");
-  const tail = `\n\n🔗 <a href="${escapeHtml(c.url)}">Abrir vaga</a>`;
+  const by = c.generator?.provider ? `\n🤖 gerado por ${c.generator.provider === "codex" ? "Codex" : c.generator.fallback ? "Claude (fallback)" : "Claude"}` : "";
+  const tail = `${by}\n\n🔗 <a href="${escapeHtml(c.url)}">Abrir vaga</a>`;
   const wrap = (b: string) => `${head}\n<blockquote expandable>${b}</blockquote>${tail}`;
   // Truncate the raw body (not the escaped one) so entities are never cut in half.
   const full = c.email.body;

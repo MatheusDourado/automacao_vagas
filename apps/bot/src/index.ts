@@ -130,7 +130,7 @@ export async function notify(deps: BotDeps, approvalId: string) {
     ...(assessment.blocking ?? []),
     ...(assessment.criteria ?? []).filter((c) => c.value < 0.5).map((c) => c.name),
   ];
-  const cv = JSON.parse(readFileSync(set.paths.json, "utf8")) as { ats?: AtsLine };
+  const cv = JSON.parse(readFileSync(set.paths.json, "utf8")) as { ats?: AtsLine; generator?: { provider?: string; fallback?: boolean } };
   const text = renderCard({
     company: row.job.company,
     title: row.job.title,
@@ -143,6 +143,7 @@ export async function notify(deps: BotDeps, approvalId: string) {
     criteria: assessment.criteria ?? [],
     gaps,
     ats: cv.ats,
+    generator: cv.generator,
     email,
   });
   const button = (action: Action, label: string) => ({

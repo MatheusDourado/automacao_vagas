@@ -139,6 +139,23 @@ describe.skipIf(!have)("draftApplication", () => {
     expect(json.ats.missingTerms).toContain("kafka");
   });
 
+  it("records the generator (provider) in artifacts and cv.json", async () => {
+    const { dir, db } = setup(enJob);
+    const generator = () => ({ provider: "codex", model: "default", fallback: false });
+    await draftApplication(db, "app-1", { llm: enLlm(enCv), profile, dataRoot: dir, generator });
+    expect(
+      db
+        .select()
+        .from(artifacts)
+        .all()
+        .every((a) => (a.generator as { provider: string }).provider === "codex"),
+    ).toBe(true);
+    const json = JSON.parse(
+      readFileSync(currentArtifactSet(db, "app-1")?.paths.json ?? "", "utf8"),
+    );
+    expect(json.generator.provider).toBe("codex");
+  });
+
   it("fails the draft when an English job gets Portuguese text", async () => {
     const { dir, db } = setup(enJob);
     const ptCv = {
