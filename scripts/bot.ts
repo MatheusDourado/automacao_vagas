@@ -1,8 +1,8 @@
 // Bot do Telegram (long polling). Uso: node scripts/bot.ts [--db <caminho>]
 
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { runBot, singleFlight, telegramApi } from "../apps/bot/src/index.ts";
+import { latestTunnelUrl, runBot, singleFlight, telegramApi } from "../apps/bot/src/index.ts";
 import { openDatabase } from "../packages/db/src/index.ts";
 import { executePending, mailAppSender } from "../packages/executor/src/index.ts";
 import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
@@ -28,6 +28,15 @@ try {
     {
       afterApprove: async () => ({ ...(await run()), to: process.env.ORCA_TEST_EMAIL?.trim() }),
       sweep: run,
+      tunnelUrl: () => {
+        try {
+          return latestTunnelUrl(
+            readFileSync(new URL("../.local/logs/tunnel.log", import.meta.url), "utf8"),
+          );
+        } catch {
+          return undefined; // no log yet
+        }
+      },
       db,
       api: telegramApi(token),
       chatId,

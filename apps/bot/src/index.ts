@@ -36,7 +36,20 @@ export type BotDeps = {
   afterApprove?: () => Promise<{ sent: number; failed: number; to?: string | undefined }>;
   /** Safety-net run every 60 s in runBot. */
   sweep?: () => Promise<unknown>;
+  /** Current public tunnel URL (injected reader); announced once per change. */
+  tunnelUrl?: () => string | undefined;
 };
+
+/** Last `https://*.trycloudflare.com` in the cloudflared log text. */
+export const latestTunnelUrl = (log: string) => log.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/g)?.at(-1);
+
+/** Sends one Telegram message when the tunnel URL differs from the last stored one (the installed PWA is bound to it). */
+export async function announceTunnel(deps: BotDeps) {
+  const url = deps.tunnelUrl?.();
+  if (!url || kvGet(deps.db, "bot:tunnel")?.url === url) return;
+  await deps.api("sendMessage", { chat_id: deps.chatId, text: `🔗 Novo endereço do CareerOps: ${url} — reinstale o app se ele parar de abrir.` });
+  kvSet(deps.db, "bot:tunnel", { url }, (deps.now ?? (() => new Date()))());
+}
 
 /** Concurrent callers share the in-flight run, so two executions never overlap. */
 export const singleFlight = <T>(fn: () => Promise<T>) => {
@@ -328,9 +341,10 @@ export async function runBot(deps: BotDeps, signal: AbortSignal, pollSeconds = 3
   let lastBeat = 0;
   let lastSweep = Date.now();
   while (!signal.aborted) {
-    if (deps.sweep && Date.now() - lastSweep >= 60_000) {
+    if (Date.now() - lastSweep >= 60_000) {
       lastSweep = Date.now();
-      await deps.sweep().catch((e: Error) => (deps.log ?? console.error)(`sweep: ${e.message}`));
+      await announceTunnel(deps).catch((e: Error) => (deps.log ?? console.error)(`tunnel: ${e.message}`));
+      await deps.sweep?.().catch((e: Error) => (deps.log ?? console.error)(`sweep: ${e.message}`));
     }
     if (Date.now() - lastBeat >= 60_000) {
       beat(deps.db, "bot", { offset }, now().toISOString());

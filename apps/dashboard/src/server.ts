@@ -4,6 +4,7 @@ import { openDatabase } from "../../../packages/db/src/index.ts";
 import { sameText, SESSION_SECONDS, signSession, validSession, verifyPassword } from "./auth.ts";
 import { loginPage, PAGE } from "./page.ts";
 import { LABELS } from "./labels.ts";
+import { ICONS, MANIFEST, OFFLINE, SW } from "./pwa.ts";
 import { changeToken, detail, type JobsQuery, jobs, summary } from "./summary.ts";
 
 export type DashboardAuth = { user: string; passHash: string; sessionKey: string };
@@ -73,13 +74,15 @@ export function createServer({
   poll.unref();
 
   const server = httpServer(async (req, res) => {
-    const send = (code: number, type: string, body: string, extra: Record<string, string> = {}) => {
+    const send = (code: number, type: string, body: string | Buffer, extra: Record<string, string> = {}) => {
       res.writeHead(code, {
         "content-type": type,
         "cache-control": "no-store",
         "x-content-type-options": "nosniff",
+        // PWA additions: manifest-src (manifest), img-src (icons/apple-touch-icon), worker-src (service worker),
+        // script-src 'self' (worker fallback in browsers that ignore worker-src; sw.js is same-origin only).
         "content-security-policy":
-          "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'",
+          "default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; img-src 'self'; worker-src 'self'; form-action 'self'; frame-ancestors 'none'",
         ...extra,
       });
       res.end(body);
@@ -97,6 +100,13 @@ export function createServer({
       res.writeHead(302, { location: to, "cache-control": "no-store", ...(cookie && { "set-cookie": cookie }) });
       res.end();
     };
+    // Public PWA shell (no personal data); the browser fetches it without credentials.
+    if (path === "/manifest.webmanifest") return send(200, "application/manifest+json; charset=utf-8", MANIFEST, { "cache-control": "no-cache" });
+    if (path === "/sw.js") return send(200, "text/javascript; charset=utf-8", SW, { "cache-control": "no-cache" });
+    if (path === "/offline.html") return send(200, "text/html; charset=utf-8", OFFLINE, { "cache-control": "no-cache" });
+    const icon = /^\/icons\/([\w-]+\.png)$/.exec(path)?.[1];
+    if (icon && Object.hasOwn(ICONS, icon))
+      return send(200, "image/png", ICONS[icon] as Buffer, { "cache-control": "public, max-age=31536000, immutable" });
     const COOKIE = "HttpOnly; Secure; SameSite=Lax; Path=/";
     if (auth) {
       if (post) {

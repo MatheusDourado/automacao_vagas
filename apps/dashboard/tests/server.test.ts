@@ -69,6 +69,7 @@ describe("dashboard", () => {
   it("summarises funnel, source, queue, stale heartbeat, gaps and artifact versions", async () => {
     const s = await (await fetch(`${base}/api/summary`)).json();
     expect(s.funnel).toEqual({ discovered: 1 });
+    expect(s.newToday).toBe(1);
     expect(s.bySource).toEqual({ gh: 1 });
     expect(s.queue).toEqual({ queued: 1 });
     expect(s.heartbeats[0]).toMatchObject({ component: "worker", stale: true });
@@ -193,16 +194,49 @@ describe("login", () => {
     const ok = await post("/login", good);
     expect(ok.status).toBe(302);
     const cookie = ok.headers.get("set-cookie") ?? "";
-    for (const f of ["HttpOnly", "Secure", "SameSite=Lax", "Max-Age=604800"]) expect(cookie).toContain(f);
+    for (const f of ["HttpOnly", "Secure", "SameSite=Lax", "Max-Age=2592000"]) expect(cookie).toContain(f);
     const c = cookie.split(";")[0] ?? "";
     expect((await fetch(`${url}/api/summary`, { headers: { cookie: c } })).status).toBe(200);
     // tampered mac, tampered expiry, expired
     expect((await fetch(`${url}/api/summary`, { headers: { cookie: `${c.slice(0, -2)}xx` } })).status).toBe(401);
     expect((await fetch(`${url}/api/summary`, { headers: { cookie: c.replace(/=\d+/, "=99999999999") } })).status).toBe(401);
-    const past = signSession("k".repeat(32), "ana", Date.now() - 8 * 24 * 3600_000);
+    const past = signSession("k".repeat(32), "ana", Date.now() - 31 * 24 * 3600_000);
     expect((await fetch(`${url}/api/summary`, { headers: { cookie: `cs=${past}` } })).status).toBe(401);
     const out = await post("/logout", "", { cookie: c });
     expect(out.headers.get("set-cookie")).toContain("Max-Age=0");
+  });
+
+  it("serves the PWA shell without a session, with the right content-types", async () => {
+    const get = (p: string) => fetch(`${url}${p}`, { redirect: "manual" });
+    const man = await get("/manifest.webmanifest");
+    expect([man.status, man.headers.get("content-type")]).toEqual([200, "application/manifest+json; charset=utf-8"]);
+    expect(await man.json()).toMatchObject({ name: "CareerOps", display: "standalone", start_url: "/", scope: "/", lang: "pt-BR" });
+    const sw = await get("/sw.js");
+    expect([sw.status, sw.headers.get("content-type")]).toEqual([200, "text/javascript; charset=utf-8"]);
+    const off = await get("/offline.html");
+    expect([off.status, off.headers.get("content-type")]).toEqual([200, "text/html; charset=utf-8"]);
+    expect(await off.text()).toContain("Sem conexão com o Mac");
+    for (const n of ["icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
+      const r = await get(`/icons/${n}`);
+      expect([r.status, r.headers.get("content-type")]).toEqual([200, "image/png"]);
+      expect(r.headers.get("cache-control")).toContain("max-age=31536000");
+      expect([...new Uint8Array(await r.arrayBuffer()).slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
+    }
+    expect((await get("/icons/missing.png")).status).toBe(302);
+    expect((await get("/icons/..%2Fsrc%2Fauth.ts")).status).toBe(302);
+    const csp = (await get("/login")).headers.get("content-security-policy") ?? "";
+    for (const d of ["manifest-src 'self'", "img-src 'self'", "worker-src 'self'", "default-src 'none'"]) expect(csp).toContain(d);
+    const login = await (await get("/login")).text();
+    for (const t of ['rel="manifest"', 'rel="apple-touch-icon"', 'name="theme-color"', "serviceWorker"]) expect(login).toContain(t);
+  });
+
+  it("service worker never touches data routes and only falls back for navigations", async () => {
+    const src = await (await fetch(`${url}/sw.js`)).text();
+    expect(src).not.toMatch(/\/api|\/events|\/login|POST/);
+    expect(src).toContain('mode!=="navigate"');
+    expect(src).toMatch(/caches\.delete/);
+    const shell = /SHELL=(\[.*?\])/.exec(src)?.[1] ?? "";
+    expect(JSON.parse(shell)).toEqual(["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png"]);
   });
 
   it("blocks brute force per IP with 429", async () => {

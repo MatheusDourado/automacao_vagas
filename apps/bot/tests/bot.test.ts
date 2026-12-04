@@ -16,7 +16,7 @@ import {
 } from "@careerops/db";
 import { describe, expect, it } from "vitest";
 import { escapeHtml, renderCard } from "../src/card.ts";
-import { type BotDeps, callbackMac, handleUpdate, notify, runBot, singleFlight, unnotifiedApprovals } from "../src/index.ts";
+import { announceTunnel, type BotDeps, callbackMac, latestTunnelUrl, handleUpdate, notify, runBot, singleFlight, unnotifiedApprovals } from "../src/index.ts";
 
 const at = "2026-12-03T12:00:00.000Z";
 const KEY = "k".repeat(64);
@@ -225,6 +225,26 @@ describe("bot", () => {
     const ac2 = new AbortController();
     await runBot({ ...t.deps, api: async (m, p) => (resumed.push(p), ac2.abort(), []) }, ac2.signal, 0);
     expect((resumed[0] as { offset: number }).offset).toBe(11);
+  });
+});
+
+describe("tunnel watcher", () => {
+  it("picks the latest trycloudflare URL and announces once per change", async () => {
+    expect(latestTunnelUrl("x https://old-one.trycloudflare.com y\nhttps://new-two.trycloudflare.com |")).toBe("https://new-two.trycloudflare.com");
+    expect(latestTunnelUrl("nada")).toBeUndefined();
+    const t = setup();
+    let url: string | undefined;
+    const deps = { ...t.deps, tunnelUrl: () => url };
+    const texts = () => t.calls.filter((c) => c.method === "sendMessage").map((c) => (c.params as { text: string }).text);
+    await announceTunnel(deps);
+    expect(texts()).toEqual([]);
+    url = "https://a-b.trycloudflare.com";
+    await announceTunnel(deps);
+    await announceTunnel(deps);
+    expect(texts()).toEqual(["🔗 Novo endereço do CareerOps: https://a-b.trycloudflare.com — reinstale o app se ele parar de abrir."]);
+    url = "https://c-d.trycloudflare.com";
+    await announceTunnel(deps);
+    expect(texts()).toHaveLength(2);
   });
 });
 

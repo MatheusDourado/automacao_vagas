@@ -4,7 +4,7 @@ const N = 2 ** 15;
 const R = 8;
 const P = 1;
 const maxmem = 128 * N * R * 2;
-export const SESSION_SECONDS = 7 * 24 * 3600;
+export const SESSION_SECONDS = 30 * 24 * 3600;
 
 const kdf = (password: string, salt: Buffer, n: number, r: number, p: number) =>
   new Promise<Buffer>((ok, bad) =>

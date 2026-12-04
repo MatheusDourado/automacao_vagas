@@ -71,8 +71,11 @@ export function summary(db: CareerDatabase, now = new Date()) {
     gaps: gapsOf(criteriaOf(typeof assessment === "string" ? JSON.parse(assessment) : null)),
     artifacts: versions.filter((v) => v.applicationId === a.id),
   }));
+  // "hoje" = since 00:00 in São Paulo (UTC-3, no DST); shortcut: fixed offset.
+  const dayStart = new Date(Math.floor((now.getTime() - 3 * 3600_000) / 86_400_000) * 86_400_000 + 3 * 3600_000);
   return {
     now: now.toISOString(),
+    newToday: Number(all(db, "SELECT count(*) n FROM events WHERE from_status IS NULL AND at >= ?", dayStart.toISOString())[0]?.n ?? 0),
     funnel: funnelCounts(db),
     bySource: Object.fromEntries(
       all(
