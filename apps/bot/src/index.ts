@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
+  actions,
   applications,
   approvals,
   type CareerDatabase,
@@ -27,7 +28,19 @@ export type BotDeps = {
   log?: (message: string) => void;
   /** Recorded on the queued action; the executor still enforces ORCA_DRY_RUN itself. */
   dryRun?: boolean;
+  /** Runs the executor after a new approval; the result drives the follow-up message. `to` is the destination address. */
+  afterApprove?: () => Promise<{ sent: number; failed: number; to?: string | undefined }>;
+  /** Safety-net run every 60 s in runBot. */
+  sweep?: () => Promise<unknown>;
 };
+
+/** Concurrent callers share the in-flight run, so two executions never overlap. */
+export const singleFlight = <T>(fn: () => Promise<T>) => {
+  let running: Promise<T> | undefined;
+  return () => (running ??= fn().finally(() => (running = undefined)));
+};
+
+const mask = (email: string) => email.replace(/^(.{1,2})[^@]*(@.*)$/, "$1***$2");
 
 const ACTIONS = { approve: "Aprovado", adjust: "Ajuste solicitado", snooze: "Adiado", discard: "Descartado" } as const;
 type Action = keyof typeof ACTIONS;
@@ -242,7 +255,10 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
     });
     if (!d.ok) return void (await answer(`aprovação ${d.error}`));
     move(action === "approve" ? "approved" : "discarded");
-    if (action === "approve") queue();
+    if (action === "approve") {
+      queue();
+      await followUp(deps, approval.id);
+    }
   } else if (action === "snooze") move("snoozed");
   else {
     kvSet(db, "bot:awaiting", { approvalId: approval.id }, now);
@@ -251,12 +267,33 @@ export async function handleUpdate(deps: BotDeps, update: Update) {
   await finish(ACTIONS[action as Action]);
 }
 
+async function followUp(deps: BotDeps, approvalId: string) {
+  if (!deps.afterApprove) return;
+  try {
+    const r = await deps.afterApprove();
+    const row = deps.db.select().from(actions).where(eq(actions.id, `act-${approvalId}`)).get();
+    const text =
+      r.sent > 0 && row?.status === "done"
+        ? `Envio de teste concluído para ${mask(r.to ?? "destino de teste")}`
+        : `Envio falhou: ${clip(row?.error ?? "sem detalhe", 200)}`;
+    await deps.api("sendMessage", { chat_id: deps.chatId, text });
+  } catch (error) {
+    (deps.log ?? console.error)(`afterApprove: ${(error as Error).message}`);
+    await deps.api("sendMessage", { chat_id: deps.chatId, text: `Envio falhou: ${clip((error as Error).message, 200)}` }).catch(() => {});
+  }
+}
+
 /** Long polling loop; stops when `signal` aborts. Offset survives restarts in the heartbeats table. */
 export async function runBot(deps: BotDeps, signal: AbortSignal, pollSeconds = 30) {
   const now = deps.now ?? (() => new Date());
   let offset = (kvGet(deps.db, "bot:offset")?.offset as number | undefined) ?? 0;
   let lastBeat = 0;
+  let lastSweep = Date.now();
   while (!signal.aborted) {
+    if (deps.sweep && Date.now() - lastSweep >= 60_000) {
+      lastSweep = Date.now();
+      await deps.sweep().catch((e: Error) => (deps.log ?? console.error)(`sweep: ${e.message}`));
+    }
     if (Date.now() - lastBeat >= 60_000) {
       beat(deps.db, "bot", { offset }, now().toISOString());
       lastBeat = Date.now();

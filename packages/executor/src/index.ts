@@ -74,6 +74,8 @@ export async function executePending(db: CareerDatabase, deps: ExecutorDeps) {
       failAction(db, { id: action.id, at, error });
       result.failed++;
     };
+    // Another process is sending it right now: leave it alone (never fail or resend an in-flight action).
+    if (app?.status === "sending") continue;
     // A queued action on an application not in `approved` may already have been sent: never resend.
     if (!app || !job || app.status !== "approved") {
       fail(`estado inesperado: ${app?.status ?? "candidatura ausente"}`);
@@ -89,8 +91,10 @@ export async function executePending(db: CareerDatabase, deps: ExecutorDeps) {
         at,
       });
       if (t.ok) version = t.version;
+      return t.ok;
     };
-    to("sending");
+    // Optimistic claim: if another process (bot sweep or pipeline) moved it first, it owns the send.
+    if (!to("sending")) continue;
     const set = currentArtifactSet(db, app.id);
     const testEmail = deps.env.ORCA_TEST_EMAIL?.trim();
     const problem =

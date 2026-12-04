@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/e2e-mvp",
   "target_ref": "working-tree",
-  "base_ref": "712d58c7fbcc04e5055bf752fa529c316b450f9e",
+  "base_ref": "5ec8e9e77789827dd8255546faeb325b437665e6",
   "confidence": "verified",
   "sources": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "path": "apps/bot/src/index.ts",
-      "sha256": "843533666a793d593803ba38a4dd9cfbc80a90702fe64322e49b68ce49808cfc"
+      "sha256": "ee205ece1e121b8a06d4e87f8828931417abe2b5bae797ac49dcdec4a582c8d1"
     },
     {
       "path": "apps/bot/src/telegram.ts",
@@ -31,7 +31,7 @@
     },
     {
       "path": "apps/bot/tests/bot.test.ts",
-      "sha256": "3dcc87f1096a34bae0b2d4691d24d1b683f9b669f21b9821ac103020873da949"
+      "sha256": "ff2a042767f28fa9dd70a6aff303a3dbdc854720ae269fd7a667703aac2de9ec"
     },
     {
       "path": "apps/dashboard/src/page.ts",
@@ -303,11 +303,11 @@
     },
     {
       "path": "packages/executor/src/index.ts",
-      "sha256": "b45a3af0beb2f5f166636a6ab1f9753f63c92a41ff3d378c76dd72aeb7166061"
+      "sha256": "d4824a97ceb9b1993a7b267347ed32471238dbfb76fb5d051f35659b31b4c0c8"
     },
     {
       "path": "packages/executor/tests/executor.test.ts",
-      "sha256": "945d581523c60dc911d1b2ee406bee3bb706e4a7dc15403b5d8947566439120f"
+      "sha256": "1d625fb38b0c6957bdb58316952c8e5ddfeb2d00aab0c0e882801807fc3788f3"
     },
     {
       "path": "packages/ingest/src/index.ts",
@@ -399,7 +399,7 @@
     },
     {
       "path": "scripts/bot.ts",
-      "sha256": "de1438efabbb37304c90633fb371b27b0fd229177a8340ac8a25baf73531a242"
+      "sha256": "8cbe417682b7735cc2e9c1838325928be9c558d26b0adae43b4626c1bfca02e9"
     },
     {
       "path": "scripts/dashboard.ts",

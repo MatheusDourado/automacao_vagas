@@ -15,7 +15,7 @@ import {
   transition,
 } from "@careerops/db";
 import { describe, expect, it } from "vitest";
-import { type BotDeps, callbackMac, handleUpdate, notify, runBot, unnotifiedApprovals } from "../src/index.ts";
+import { type BotDeps, callbackMac, handleUpdate, notify, runBot, singleFlight, unnotifiedApprovals } from "../src/index.ts";
 
 const at = "2026-12-03T12:00:00.000Z";
 const KEY = "k".repeat(64);
@@ -91,6 +91,43 @@ describe("bot", () => {
     const buttons = msg.reply_markup.inline_keyboard.flat();
     expect(buttons.map((b) => b.text)).toEqual(["Aprovar", "Ajustar", "Depois", "Descartar"]);
     for (const b of buttons) expect(Buffer.byteLength(b.callback_data)).toBeLessThanOrEqual(64);
+  });
+
+  it("afterApprove runs once per approval, reports to the user and survives errors", async () => {
+    const t = setup();
+    let n = 0;
+    const afterApprove = async () => {
+      n++;
+      t.db.update(actions).set({ status: "done" }).run();
+      return { sent: 1, failed: 0, to: "teste@example.com" };
+    };
+    await handleUpdate({ ...t.deps, afterApprove }, t.click(t.data("approve")));
+    await handleUpdate({ ...t.deps, afterApprove }, t.click(t.data("approve")));
+    expect(n).toBe(1);
+    const texts = t.calls.filter((c) => c.method === "sendMessage").map((c) => c.params.text);
+    expect(texts).toEqual(["Envio de teste concluído para te***@example.com"]);
+
+    const u = setup();
+    const afterBoom = async () => {
+      throw new Error("boom");
+    };
+    await handleUpdate({ ...u.deps, afterApprove: afterBoom }, u.click(u.data("approve")));
+    expect(u.status()).toBe("approved");
+    expect(u.calls.some((c) => c.params.text === "Envio falhou: boom")).toBe(true);
+  });
+
+  it("singleFlight never overlaps runs", async () => {
+    let active = 0;
+    let max = 0;
+    const run = singleFlight(async () => {
+      max = Math.max(max, ++active);
+      await new Promise((r) => setTimeout(r, 10));
+      active--;
+      return 1;
+    });
+    await Promise.all([run(), run(), run()]);
+    await run();
+    expect(max).toBe(1);
   });
 
   it("approve queues one action; a duplicate callback does not queue another", async () => {

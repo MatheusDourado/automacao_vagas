@@ -158,3 +158,27 @@ describe("executor", () => {
     expect(opts.input).not.toContain("do shell script");
   });
 });
+
+describe("concurrency", () => {
+  it("two overlapping runs send once and do not fail the in-flight action", async () => {
+    const t = setup();
+    let release = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    const slow = {
+      ...t.deps,
+      send: async (m: MailMessage) => {
+        await gate;
+        t.sent.push(m);
+      },
+    };
+    const first = executePending(t.db, slow);
+    const second = await executePending(t.db, slow);
+    release();
+    expect(await first).toEqual({ sent: 1, failed: 0 });
+    expect(second).toEqual({ sent: 0, failed: 0 });
+    expect(t.sent).toHaveLength(1);
+    expect(t.db.select().from(actions).get()?.status).toBe("done");
+  });
+});
