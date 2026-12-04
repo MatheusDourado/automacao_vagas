@@ -63,7 +63,7 @@ export function createServer({
     if (k !== null && allowed(k)) {
       res.writeHead(302, {
         location: path,
-        "set-cookie": `cdk=${encodeURIComponent(k)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=2592000`,
+        "set-cookie": `cdk=${encodeURIComponent(k)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000`,
       });
       return res.end();
     }
