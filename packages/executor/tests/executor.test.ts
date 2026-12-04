@@ -86,7 +86,7 @@ describe("executor", () => {
     expect(t.sent).toEqual([
       {
         to: "teste@example.com",
-        subject: "[TESTE CareerOps] Olá",
+        subject: "Olá",
         body: "Corpo\n\n--\nDestino real: https://acme.example/jobs/1; dry-run",
         attachment: join(t.v1, "cv.pdf"),
       },

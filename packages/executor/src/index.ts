@@ -125,7 +125,7 @@ export async function executePending(db: CareerDatabase, deps: ExecutorDeps) {
       };
       messageId = await deps.send({
         to: testEmail,
-        subject: `[TESTE CareerOps] ${email.subject}`,
+        subject: email.subject, // dry-run is still marked by the recipient (test address) and the body footer
         body: `${email.body}\n\n--\nDestino real: ${job.url}; dry-run`,
         attachment: set.paths.pdf,
       });

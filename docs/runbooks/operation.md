@@ -69,7 +69,7 @@ A senha viaja só pelo stdin do `curl`. O `external_id` da ação passa a ser `s
 - Só o chat da allowlist (`careerops.telegram.chat_id`) é atendido; o resto é ignorado.
 - O botão carrega HMAC(`ação|aprovação|nonce|artifact_set_hash`); o hash é recalculado dos arquivos em disco no clique e no envio.
 - Aprovação vale 72 h, um clique decide, repetição não duplica a ação (`idempotency_key` = id da aprovação).
-- Assunto `[TESTE CareerOps] …`; corpo termina com `Destino real: <url da vaga>; dry-run`; anexo `cv.pdf`; envio por Gmail SMTP (ou, como fallback, Mail.app via `osascript`, valores por argv; a primeira execução pede permissão de Automação).
+- Assunto igual ao da candidatura (sem prefixo); corpo termina com `Destino real: <url da vaga>; dry-run`; anexo `cv.pdf`; envio por Gmail SMTP (ou, como fallback, Mail.app via `osascript`, valores por argv; a primeira execução pede permissão de Automação).
 
 ## Serviços no Mac
 
