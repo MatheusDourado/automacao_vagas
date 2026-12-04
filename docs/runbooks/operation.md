@@ -53,12 +53,23 @@ Como assinar (use o Gmail já configurado no Mail.app; frequência diária):
 
 Requisitos: Mail.app aberto e sincronizando a conta; na primeira execução, conceder em Ajustes do Sistema, Privacidade e Segurança, Automação, permissão do terminal/Node para controlar o Mail. Sem permissão ou sem o Mail, a fonte acusa erro (contado em `errors`) e as demais seguem. Mensagem de remetente conhecido em formato não reconhecido conta em `rejected`. Com `onlyBrazil`, cada vaga só passa se o local indicar Brasil (UF, cidade conhecida ou "Brasil"); vaga sem local é descartada. Cada plataforma é uma fonte (`email-alerts/<plataforma>`); os padrões de remetente podem ser ajustados no JSON.
 
+## Envio pelo Gmail (SMTP)
+
+Com a tela bloqueada o Mail.app não é confiável; o envio padrão é SMTP do Gmail pelo `curl` do macOS (sem dependências). Sem as credenciais abaixo, bot e pipeline avisam e voltam ao Mail.app.
+
+1. Ative a verificação em duas etapas na conta Google.
+2. Crie uma senha de app em https://myaccount.google.com/apppasswords.
+3. Coloque `GMAIL_APP_PASSWORD=` (e `GMAIL_USER=`, padrão `ORCA_TEST_EMAIL`) no `.env`.
+4. Rode `node scripts/gmail_setup.ts`: grava `careerops.gmail_user` e `careerops.gmail_app_password` no Keychain, remove as duas linhas do `.env` e imprime "credenciais Gmail OK" (ou o erro sem segredos).
+
+A senha viaja só pelo stdin do `curl`. O `external_id` da ação passa a ser `smtp:<Message-ID>`. Para revogar, apague a senha de app na página acima e o item do Keychain.
+
 ## Garantias do dry-run
 
 - Só o chat da allowlist (`careerops.telegram.chat_id`) é atendido; o resto é ignorado.
 - O botão carrega HMAC(`ação|aprovação|nonce|artifact_set_hash`); o hash é recalculado dos arquivos em disco no clique e no envio.
 - Aprovação vale 72 h, um clique decide, repetição não duplica a ação (`idempotency_key` = id da aprovação).
-- Assunto `[TESTE CareerOps] …`; corpo termina com `Destino real: <url da vaga>; dry-run`; anexo `cv.pdf`; envio pelo Mail.app (`osascript`, valores por argv). A primeira execução pede permissão de Automação ao Mail.
+- Assunto `[TESTE CareerOps] …`; corpo termina com `Destino real: <url da vaga>; dry-run`; anexo `cv.pdf`; envio por Gmail SMTP (ou, como fallback, Mail.app via `osascript`, valores por argv; a primeira execução pede permissão de Automação).
 
 ## Serviços no Mac
 

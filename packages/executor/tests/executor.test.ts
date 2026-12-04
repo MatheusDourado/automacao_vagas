@@ -100,6 +100,12 @@ describe("executor", () => {
     expect(t.sent).toHaveLength(1);
   });
 
+  it("stores smtp:<message-id> as external_id when the sender returns one", async () => {
+    const t = setup();
+    await executePending(t.db, { ...t.deps, send: () => "<abc@careerops.local>" });
+    expect(t.db.select().from(actions).get()?.externalId).toBe("smtp:<abc@careerops.local>");
+  });
+
   it("refuses production", async () => {
     const t = setup();
     await expect(

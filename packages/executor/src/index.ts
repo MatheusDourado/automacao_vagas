@@ -15,7 +15,8 @@ import {
 import { asc, eq } from "drizzle-orm";
 
 export type MailMessage = { to: string; subject: string; body: string; attachment: string };
-export type MailSender = (message: MailMessage) => void | Promise<void>;
+// A sender may return the provider message id; it becomes external_id "smtp:<id>".
+export type MailSender = (message: MailMessage) => void | string | Promise<void | string>;
 export type ExecutorDeps = {
   env: Record<string, string | undefined>;
   send: MailSender;
@@ -48,6 +49,8 @@ export const mailAppSender =
       stdio: ["pipe", "pipe", "pipe"],
     });
   };
+
+export { buildMime, smtpSender, verifySmtp } from "./smtp.ts";
 
 /** Sends every queued action after re-verifying approval, expiry and the artifact set hash. */
 export async function executePending(db: CareerDatabase, deps: ExecutorDeps) {
@@ -114,12 +117,13 @@ export async function executePending(db: CareerDatabase, deps: ExecutorDeps) {
       to("action_failed");
       continue;
     }
+    let messageId: string | void;
     try {
       const email = JSON.parse(readFileSync(set.paths.email, "utf8")) as {
         subject: string;
         body: string;
       };
-      await deps.send({
+      messageId = await deps.send({
         to: testEmail,
         subject: `[TESTE CareerOps] ${email.subject}`,
         body: `${email.body}\n\n--\nDestino real: ${job.url}; dry-run`,
@@ -134,7 +138,11 @@ export async function executePending(db: CareerDatabase, deps: ExecutorDeps) {
       to("action_failed");
       continue;
     }
-    completeAction(db, { id: action.id, at, externalId: `mail.app:${at}` });
+    completeAction(db, {
+      id: action.id,
+      at,
+      externalId: messageId ? `smtp:${messageId}` : `mail.app:${at}`,
+    });
     to("sent");
     result.sent++;
   }

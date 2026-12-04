@@ -4,10 +4,11 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { latestTunnelUrl, runBot, singleFlight, telegramApi } from "../apps/bot/src/index.ts";
 import { openDatabase } from "../packages/db/src/index.ts";
-import { executePending, mailAppSender } from "../packages/executor/src/index.ts";
+import { executePending } from "../packages/executor/src/index.ts";
 import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
 import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
 import { defaultDbPath, flag, loadEnv } from "./lib/env.ts";
+import { mailSender } from "./lib/mail.ts";
 
 loadEnv();
 const token = readSecret(SERVICES.botToken);
@@ -22,7 +23,7 @@ const db = openDatabase(dbPath);
 const abort = new AbortController();
 for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => abort.abort());
 console.log("bot iniciado");
-const run = singleFlight(() => executePending(db, { env: process.env, send: mailAppSender() }));
+const run = singleFlight(() => executePending(db, { env: process.env, send: mailSender() }));
 try {
   await runBot(
     {

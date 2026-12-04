@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/dash-pt",
   "target_ref": "working-tree",
-  "base_ref": "04db0bf21fb9e9d8df156f3dc7466db76a323ea0",
+  "base_ref": "b0b071890b7dcace472832ff52f7939acf49d0e0",
   "confidence": "verified",
   "sources": [
     {
@@ -91,7 +91,7 @@
     },
     {
       "path": "docs/adr/0005-e2e-mvp.md",
-      "sha256": "5ca95cd470259634e22657903e2427e121a5357573fe968c0160b8d125eaabe6"
+      "sha256": "bf9584b0047f2e9efc89a9b474ab5aca94546bf104705db96a562c54713b34d0"
     },
     {
       "path": "docs/adr/0006-acesso-remoto-dashboard.md",
@@ -147,7 +147,7 @@
     },
     {
       "path": "docs/runbooks/operation.md",
-      "sha256": "8d0a79fb352912250608a219045578a99341f4ceb8f1ebbb3132d5c1c83d8c93"
+      "sha256": "ee47ac765be89669fb3eddebb80a56705aad50af62f097cc5cde521f54f77c2d"
     },
     {
       "path": "docs/sources.md",
@@ -363,11 +363,19 @@
     },
     {
       "path": "packages/executor/src/index.ts",
-      "sha256": "d4824a97ceb9b1993a7b267347ed32471238dbfb76fb5d051f35659b31b4c0c8"
+      "sha256": "cbdc2af43c56b5013d4701fc5d160a3e26255cef8af32b34cc4ffb188b62c7cf"
+    },
+    {
+      "path": "packages/executor/src/smtp.ts",
+      "sha256": "90aa5a684e5bbd54aac5b6a4aee4912fff0fb0bf9bcf741fdb709f1d2905362f"
     },
     {
       "path": "packages/executor/tests/executor.test.ts",
-      "sha256": "1d625fb38b0c6957bdb58316952c8e5ddfeb2d00aab0c0e882801807fc3788f3"
+      "sha256": "be046aa1ade619addae637ee327988d0638900ee41848f8ddece459ba245cf35"
+    },
+    {
+      "path": "packages/executor/tests/smtp.test.ts",
+      "sha256": "f13c256945bedb66e1f478516f8c95bcfbcf42ee20c0fe934f4cac5ccf63df1a"
     },
     {
       "path": "packages/ingest/src/index.ts",
@@ -435,7 +443,7 @@
     },
     {
       "path": "packages/secrets/src/index.ts",
-      "sha256": "28685ddac810c8dc249a1fcd1c47dd1f4ab2b9bd39a63ff4dadc636b2fbffc5b"
+      "sha256": "17bfef3c7652d57fe3529f4da221656688d28a8aba643d7922cd06f3238ef8b0"
     },
     {
       "path": "packages/secrets/tests/secrets.test.ts",
@@ -463,7 +471,7 @@
     },
     {
       "path": "scripts/bot.ts",
-      "sha256": "f4529ab48af7b771da546d9d0dee274462a10d898310ffa4fd6c05ed15e63e5b"
+      "sha256": "25f46b5021ef3acbcedbfeb58a732b04fbe25b1af3d5dd2199f8919cdcbbedc7"
     },
     {
       "path": "scripts/dashboard.ts",
@@ -482,6 +490,10 @@
       "sha256": "61e1291eadcc602d4b8172422284a3bcedd1f8c397f04ba63952ddd1c4da5de4"
     },
     {
+      "path": "scripts/gmail_setup.ts",
+      "sha256": "6a3895ef31bf78ac14140abf91cd8d4295e0a1edf1ea8fd7b1ba2bbb20a58d51"
+    },
+    {
       "path": "scripts/knowledge.py",
       "sha256": "b20b14d190608eed5d047c423e0e82ca556bfdda60b8fcb3a92536134f888ba3"
     },
@@ -494,8 +506,12 @@
       "sha256": "7603848f66c4904d462f558d92fc930aa67e9f015f5c7311a32870c68dde2056"
     },
     {
+      "path": "scripts/lib/mail.ts",
+      "sha256": "f2e121158fcb6aeb6c2570327a92f88b36fff69a32a7241ccb61183f76f45ca5"
+    },
+    {
       "path": "scripts/pipeline.ts",
-      "sha256": "099af3bb5ac7a66a3d8bb8e5b2d47d27370f3e1ee20b728927e50af772ceaf5f"
+      "sha256": "3173056bd53bf48259dab3129e1c9efd5d3c5448b95fcf59d8a6704f7b1e16d6"
     },
     {
       "path": "scripts/run_once.ts",

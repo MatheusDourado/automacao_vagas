@@ -6,7 +6,7 @@ import { dirname } from "node:path";
 import { notify, telegramApi, unnotifiedApprovals } from "../apps/bot/src/index.ts";
 import { beat, draftableApplications, openDatabase } from "../packages/db/src/index.ts";
 import { draftApplication } from "../packages/draft/src/index.ts";
-import { executePending, mailAppSender } from "../packages/executor/src/index.ts";
+import { executePending } from "../packages/executor/src/index.ts";
 import { runJson } from "../packages/llm/src/index.ts";
 import {
   DEFAULT_MASTER_PROFILE_PATH,
@@ -18,6 +18,7 @@ import { DEFAULT_SCORING_CONFIG } from "../packages/scoring/src/index.ts";
 import { hmacKey, readSecret, SERVICES } from "../packages/secrets/src/index.ts";
 import { activeSourceFilter, ingestAll, scorePending } from "./lib/cycle.ts";
 import { dataRoot, defaultDbPath, flag, loadEnv } from "./lib/env.ts";
+import { mailSender } from "./lib/mail.ts";
 
 loadEnv();
 const dbPath = flag("--db") ?? defaultDbPath();
@@ -73,7 +74,7 @@ try {
   }
 
   try {
-    summary.execute = await executePending(db, { env: process.env, send: mailAppSender() });
+    summary.execute = await executePending(db, { env: process.env, send: mailSender() });
   } catch (error) {
     summary.execute = `erro: ${(error as Error).message}`;
     process.exitCode = 1;

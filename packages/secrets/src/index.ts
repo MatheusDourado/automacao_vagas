@@ -17,6 +17,8 @@ export const SERVICES = {
   dashboardUser: "careerops.dashboard_user",
   dashboardPass: "careerops.dashboard_pass",
   dashboardKey: "careerops.dashboard_key",
+  gmailUser: "careerops.gmail_user",
+  gmailPassword: "careerops.gmail_app_password",
 } as const;
 
 /** Keychain generic password, or undefined when absent. `exec` is injectable for tests. */
