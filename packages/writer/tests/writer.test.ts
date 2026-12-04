@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { evidenceIndex, type MasterProfile, masterProfileSchema } from "@careerops/contracts";
 import { describe, expect, it } from "vitest";
-import { type Llm, tailorCv, validateFidelity, writeEmail } from "../src/index.ts";
+import { jobLang, type Llm, tailorCv, validateFidelity, writeEmail } from "../src/index.ts";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const profile: MasterProfile = masterProfileSchema.parse(
@@ -155,5 +155,20 @@ describe("number boundaries", () => {
       profile,
     );
     expect(v.some((x) => x.includes('número "5"'))).toBe(true);
+  });
+});
+
+describe("language", () => {
+  it("detects once and demands every field in that language", async () => {
+    const en = job("We are hiring: you will work with our team and the experience you bring.");
+    expect(jobLang(en)).toBe("en");
+    expect(jobLang(job("Vaga para equipe com experiência em APIs de pagamento"))).toBe("pt");
+    const seen: string[] = [];
+    const llm: Llm = async (_s, req) => {
+      seen.push(req.system);
+      return goodCv as never;
+    };
+    await tailorCv(en, profile, evidence, llm, "pt");
+    expect(seen[0]).toContain("inteiramente em Portuguese");
   });
 });

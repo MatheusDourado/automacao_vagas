@@ -1,11 +1,11 @@
 import type { Evidence, MasterProfile, RawJob } from "@careerops/contracts";
 import type { z } from "zod";
 import { validateFidelity } from "./fidelity.ts";
-import { emailPrompt, tailorPrompt } from "./prompts.ts";
+import { emailPrompt, type Lang, tailorPrompt } from "./prompts.ts";
 import { type EmailDraft, emailDraftSchema, type TailoredCv, tailoredCvSchema } from "./schemas.ts";
 
 export { validateFidelity } from "./fidelity.ts";
-export { jobLanguage } from "./prompts.ts";
+export { jobLang, jobLanguage, type Lang } from "./prompts.ts";
 export { type EmailDraft, emailDraftSchema, type TailoredCv, tailoredCvSchema } from "./schemas.ts";
 
 type Request = { system: string; prompt: string };
@@ -36,11 +36,13 @@ export const tailorCv = (
   profile: MasterProfile,
   evidence: Map<string, Evidence>,
   llm: Llm,
-) => generate(tailoredCvSchema, tailorPrompt(job, profile, evidence), llm, evidence, profile);
+  lang?: Lang,
+) => generate(tailoredCvSchema, tailorPrompt(job, profile, evidence, lang), llm, evidence, profile);
 
 export const writeEmail = (
   job: RawJob,
   profile: MasterProfile,
   evidence: Map<string, Evidence>,
   llm: Llm,
-) => generate(emailDraftSchema, emailPrompt(job, profile, evidence), llm, evidence, profile);
+  lang?: Lang,
+) => generate(emailDraftSchema, emailPrompt(job, profile, evidence, lang), llm, evidence, profile);

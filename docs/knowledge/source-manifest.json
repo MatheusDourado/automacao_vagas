@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/e2e-mvp",
   "target_ref": "working-tree",
-  "base_ref": "5ec8e9e77789827dd8255546faeb325b437665e6",
+  "base_ref": "476ac3474903bf0cae69cc4e82db49f2328e5bf4",
   "confidence": "verified",
   "sources": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "path": "apps/bot/src/index.ts",
-      "sha256": "ee205ece1e121b8a06d4e87f8828931417abe2b5bae797ac49dcdec4a582c8d1"
+      "sha256": "8f69099b276817a3c5e1806c2c9db58c2d8dbcd6b4c4b5674885ec5dbc4afa91"
     },
     {
       "path": "apps/bot/src/telegram.ts",
@@ -31,7 +31,7 @@
     },
     {
       "path": "apps/bot/tests/bot.test.ts",
-      "sha256": "ff2a042767f28fa9dd70a6aff303a3dbdc854720ae269fd7a667703aac2de9ec"
+      "sha256": "e21a8da853f967f1f5b50dea0ae3582aa3d0b1292cfe8fcf6593211363e79a4e"
     },
     {
       "path": "apps/dashboard/src/page.ts",
@@ -39,7 +39,7 @@
     },
     {
       "path": "apps/dashboard/src/server.ts",
-      "sha256": "bf9c1ee3c64f35bef112d3480715c331681880b6cd28cd76667de471525cf381"
+      "sha256": "958f044293fdb0d2cad05c0eec1d8a88c2fe74c6e4deddb44f8eddfc95c20a46"
     },
     {
       "path": "apps/dashboard/src/summary.ts",
@@ -79,7 +79,7 @@
     },
     {
       "path": "docs/adr/0006-acesso-remoto-dashboard.md",
-      "sha256": "5f31f1e72e6331292a02b5d67e329253a20095ffd6ac7c7acb813e4a7fc6ecce"
+      "sha256": "3db24c3d550f5c162172d5f10e44936ba88f7a61a9546b68dbe36a0a8d645154"
     },
     {
       "path": "docs/architecture.md",
@@ -159,7 +159,7 @@
     },
     {
       "path": "packages/contracts/src/master-profile.ts",
-      "sha256": "269cdb293cce1614d8eadadc7e4a0f9f7d03225c96922596efa9bf6b6ff42041"
+      "sha256": "d251fe49f9dc54d3bd6c50e2e7e2cd4e861b6ba5e36df1194273cd08e621cae8"
     },
     {
       "path": "packages/contracts/tests/contracts.test.ts",
@@ -171,15 +171,15 @@
     },
     {
       "path": "packages/contracts/tests/master-profile.test.ts",
-      "sha256": "d1d1711423fee44ff1f63640b38e0647f20c65862548c28d3182fe6edf1dde13"
+      "sha256": "d30cdf7bfb186daae95b3dc94465069e5fe3ef91048d2cbf644c5c389b97becf"
     },
     {
       "path": "packages/cv/src/index.ts",
-      "sha256": "bc7de2883906cd53a1157ac94d40a31ac553ab4d98cac042604fecc6dc3f6067"
+      "sha256": "b9241b0591d19c1582fb002eb8c381db7b770900bf76d970f1256fae04e8855e"
     },
     {
       "path": "packages/cv/tests/cv.test.ts",
-      "sha256": "030507fcf84de7647add4ad82e314fde6c1e211c7a3f5b902be7d02f91d255a0"
+      "sha256": "0f5cc71516804ff265e4eff59701ea3b227526d2818fdc3f42caf1da9b28e111"
     },
     {
       "path": "packages/db/src/database.ts",
@@ -295,11 +295,11 @@
     },
     {
       "path": "packages/draft/src/index.ts",
-      "sha256": "e6dc341f63a4bd62f7541826515897c173c4853bf814667fa85a799b101dbf07"
+      "sha256": "219d3b116a24d78138edf3a5eca7415eaea088be2b7ec4b1df27809958a359ad"
     },
     {
       "path": "packages/draft/tests/draft.test.ts",
-      "sha256": "5fdc4f088512de09ae49d8188d05adfd6c63b77627521d1f1d2b35932d33e07a"
+      "sha256": "2b7c907fd52e42a1650ecb4b36415853017c81d5f7efa270243665fdc91d3de8"
     },
     {
       "path": "packages/executor/src/index.ts",
@@ -355,7 +355,7 @@
     },
     {
       "path": "packages/scoring/src/fit.ts",
-      "sha256": "a0f50983a6d12fd1543464c06d914f9de546deab7ba4ec97b99a9f28e1c75fc9"
+      "sha256": "17906014daec7f53da42f0c4249fb225daae13a5a96a0ce17435dcd5f5eed55a"
     },
     {
       "path": "packages/scoring/src/index.ts",
@@ -383,11 +383,11 @@
     },
     {
       "path": "packages/writer/src/index.ts",
-      "sha256": "719966c107d7941c136aa6ab5ed4d33e9b2ed96409b07fb5b39b05958ad5d841"
+      "sha256": "b581ff0d937d7eab0f69946051c93452b3ce954dc59ebf3d6c2e470f53ce39da"
     },
     {
       "path": "packages/writer/src/prompts.ts",
-      "sha256": "c1b58f7d76e3ab5d1bda3ee65c1824c2dce9f9deb815482608a0f87acdec6231"
+      "sha256": "bbf9f7c85176b6e0ccf4136a5c0433fdb5f92b9cfd367fdc43b8df4761fac6c3"
     },
     {
       "path": "packages/writer/src/schemas.ts",
@@ -395,7 +395,7 @@
     },
     {
       "path": "packages/writer/tests/writer.test.ts",
-      "sha256": "b4c6db37e9ea0fc41b719879a7a394aed303b94a02d7dc8a6f8e43bed8a42295"
+      "sha256": "931e82ac54a9a858d2430f0377550ba887ff2988e888df905fb512353da84798"
     },
     {
       "path": "scripts/bot.ts",

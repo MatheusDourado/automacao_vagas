@@ -48,7 +48,7 @@ const email = {
 const llm: Llm = async (schema) => ((schema as unknown) === tailoredCvSchema ? cv : email) as never;
 const at = "2026-12-03T12:00:00.000Z";
 
-function setup() {
+function setup(description = "Build APIs.") {
   const dir = mkdtempSync(join(tmpdir(), "draft-"));
   const db = openDatabase(join(dir, "s.sqlite"));
   const job = {
@@ -57,7 +57,7 @@ function setup() {
     company: "Acme",
     title: "Backend",
     url: "https://example.com/1",
-    description: "Build APIs.",
+    description,
   };
   createApplication(db, { applicationId: "app-1", jobId: "job-1", job, at });
   transition(db, { applicationId: "app-1", expectedVersion: 0, to: "scored", actor: "t", at });
@@ -111,5 +111,43 @@ describe.skipIf(!have)("draftApplication", () => {
     expect(r).toEqual({ ok: false, error: "llm indisponível" });
     expect(status(db)).toBe("draft_failed");
     expect(db.select().from(events).all().at(-1)?.detail).toBe("llm indisponível");
+  });
+
+  const enJob =
+    "We are hiring a backend engineer. You will join our team with the experience to build APIs and kafka services.";
+  const enCv = {
+    ...cv,
+    summary: "Software engineer focused on the performance of APIs and the team services.",
+  };
+  const enLlm =
+    (c: object): Llm =>
+    async (schema) =>
+      ((schema as unknown) === tailoredCvSchema ? c : email) as never;
+
+  it("renders an English job in English, stores the ATS report in cv.json", async () => {
+    const { dir, db } = setup(enJob);
+    const r = await draftApplication(db, "app-1", { llm: enLlm(enCv), profile, dataRoot: dir });
+    expect(r.ok).toBe(true);
+    const json = JSON.parse(
+      readFileSync(currentArtifactSet(db, "app-1")?.paths.json ?? "", "utf8"),
+    );
+    expect(json).toMatchObject({
+      lang: "en",
+      labels: { summary: "Summary" },
+      ats: { lang: "en", languageOk: true },
+    });
+    expect(json.ats.missingTerms).toContain("kafka");
+  });
+
+  it("fails the draft when an English job gets Portuguese text", async () => {
+    const { dir, db } = setup(enJob);
+    const ptCv = {
+      ...cv,
+      summary: "Engenheira de software para os times de que precisam de uma API com foco em dados",
+    };
+    const r = await draftApplication(db, "app-1", { llm: enLlm(ptCv), profile, dataRoot: dir });
+    expect(r).toMatchObject({ ok: false });
+    expect(r.ok === false && r.error).toContain("idioma inconsistente");
+    expect(status(db)).toBe("draft_failed");
   });
 });

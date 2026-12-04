@@ -2,10 +2,16 @@ import type { Evidence, MasterProfile, RawJob } from "@careerops/contracts";
 
 const EN = /\b(the|and|with|you|we|our|will|experience|team)\b/gi;
 const PT = /\b(de|para|com|que|uma|você|nós|vaga|experiência|equipe)\b/gi;
-export const jobLanguage = (job: RawJob): "English" | "Portuguese (pt-BR)" => {
+export type Lang = "pt" | "en";
+/** Decided once per draft; everything generated (CV and e-mail) follows it. */
+export const jobLang = (job: RawJob): Lang => {
   const t = `${job.title} ${job.description}`;
-  return (t.match(EN)?.length ?? 0) > (t.match(PT)?.length ?? 0) ? "English" : "Portuguese (pt-BR)";
+  return (t.match(EN)?.length ?? 0) > (t.match(PT)?.length ?? 0) ? "en" : "pt";
 };
+const NAME = { en: "English", pt: "Portuguese (pt-BR)" } as const;
+export const jobLanguage = (job: RawJob) => NAME[jobLang(job)];
+const ONE_LANG = (l: Lang) =>
+  `Todo campo de texto gerado (summary, bullets, skills, gaps, subject, body) deve estar inteiramente em ${NAME[l]}, sem misturar idiomas; só nomes próprios (pessoa, cidades, empresas) ficam como estão.`;
 
 // RFC 6.4 rules, shared by every writing prompt.
 const RULES = `Regras inegociáveis:
@@ -25,8 +31,13 @@ const wrapJob = (job: RawJob) => {
 const evidenceBlock = (evidence: Map<string, Evidence>) =>
   `<evidence>\n${[...evidence.values()].map((e) => `[${e.id}] ${e.text}`).join("\n")}\n</evidence>`;
 
-export function tailorPrompt(job: RawJob, profile: MasterProfile, evidence: Map<string, Evidence>) {
-  const system = `Você adapta um currículo ao posto descrito, sem inventar nada. Idioma da saída: ${jobLanguage(job)}.\n${RULES}`;
+export function tailorPrompt(
+  job: RawJob,
+  profile: MasterProfile,
+  evidence: Map<string, Evidence>,
+  lang: Lang = jobLang(job),
+) {
+  const system = `Você adapta um currículo ao posto descrito, sem inventar nada. Idioma da saída: ${NAME[lang]}. ${ONE_LANG(lang)}\n${RULES}`;
   const experiences = profile.experiences.map((e) => e.id).join(", ");
   const prompt = `${evidenceBlock(evidence)}
 
@@ -39,8 +50,13 @@ Cada bullet no formato XYZ, com pelo menos um evidenceId; summary em prosa, sem 
   return { system, prompt };
 }
 
-export function emailPrompt(job: RawJob, profile: MasterProfile, evidence: Map<string, Evidence>) {
-  const system = `Você escreve e-mails de candidatura curtos e factuais. Idioma da saída: ${jobLanguage(job)}.\n${RULES}`;
+export function emailPrompt(
+  job: RawJob,
+  profile: MasterProfile,
+  evidence: Map<string, Evidence>,
+  lang: Lang = jobLang(job),
+) {
+  const system = `Você escreve e-mails de candidatura curtos e factuais. Idioma da saída: ${NAME[lang]}. ${ONE_LANG(lang)}\n${RULES}`;
   const prompt = `${evidenceBlock(evidence)}
 
 Candidato: ${profile.person.name}

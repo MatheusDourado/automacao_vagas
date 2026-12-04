@@ -69,6 +69,7 @@ const kvSet = (db: CareerDatabase, key: string, value: unknown, at: Date) =>
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 type Criterion = { name: string; value: number; justification: string };
+type AtsLine = { coverage: number; missingTerms: string[]; lang: string; languageOk: boolean };
 type Assessment = { criteria?: Criterion[]; blocking?: string[] };
 
 /** Sends the CV PDF and the approval message with signed buttons; marks the approval as notified. */
@@ -93,12 +94,16 @@ export async function notify(deps: BotDeps, approvalId: string) {
     ...(assessment.blocking ?? []),
     ...(assessment.criteria ?? []).filter((c) => c.value < 0.5).map((c) => c.name),
   ];
+  const ats = (JSON.parse(readFileSync(set.paths.json, "utf8")) as { ats?: AtsLine }).ats;
   const text = clip(
     [
       `${row.job.company} — ${row.job.title}`,
       `Score ${Math.round((row.app.score ?? 0) * 100)}%`,
       ...criteria,
       `Lacunas: ${gaps.length ? gaps.join(", ") : "nenhuma"}`,
+      ...(ats
+        ? [`ATS: ${Math.round(ats.coverage * 100)}% palavras-chave (faltam: ${ats.missingTerms.join(", ") || "nenhuma"}) · idioma: ${ats.lang} ${ats.languageOk ? "✓" : "✗"}`]
+        : []),
       "",
       `Assunto: ${email.subject}`,
       clip(email.body, 1200),

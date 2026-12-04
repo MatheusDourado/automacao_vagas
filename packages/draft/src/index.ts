@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evidenceIndex, type MasterProfile } from "@careerops/contracts";
-import { checkPdf, renderCv } from "@careerops/cv";
+import { atsReport, checkPdf, readPdfText, renderCv } from "@careerops/cv";
 import {
   applications,
   artifactVersions,
@@ -13,7 +13,7 @@ import {
   jobs,
   transition,
 } from "@careerops/db";
-import { type Llm, tailorCv, validateFidelity, writeEmail } from "@careerops/writer";
+import { jobLang, type Llm, tailorCv, validateFidelity, writeEmail } from "@careerops/writer";
 import { eq } from "drizzle-orm";
 
 export const APPROVAL_TTL_MS = 72 * 3600_000;
@@ -80,12 +80,23 @@ export async function draftApplication(
       url: job.url,
       description: job.description,
     };
-    const tailored = await tailorCv(rawJob, deps.profile, evidence, deps.llm);
-    const email = await writeEmail(rawJob, deps.profile, evidence, deps.llm);
+    const lang = jobLang(rawJob); // decided once: CV, e-mail and template share it
+    const tailored = await tailorCv(rawJob, deps.profile, evidence, deps.llm, lang);
+    const email = await writeEmail(rawJob, deps.profile, evidence, deps.llm, lang);
     const n = Math.max(0, ...artifactVersions(join(deps.dataRoot, "artifacts", applicationId))) + 1;
     const dir = join(deps.dataRoot, "artifacts", applicationId, `v${n}`);
-    const rendered = (deps.render ?? renderCv)(deps.profile, tailored, dir);
+    const rendered = (deps.render ?? renderCv)(deps.profile, tailored, dir, lang);
     (deps.check ?? checkPdf)(rendered.pdfPath, tailored);
+    const ats = atsReport(
+      readPdfText(rendered.pdfPath),
+      `${job.title}\n${job.description}`,
+      tailored,
+      lang,
+    );
+    if (!ats.languageOk)
+      throw new Error(`idioma inconsistente (${lang}): ${ats.languageIssues.join("; ")}`);
+    const cvData = JSON.parse(readFileSync(rendered.jsonPath, "utf8")) as object;
+    writeFileSync(rendered.jsonPath, JSON.stringify({ ...cvData, ats }, null, 2));
     const emailPath = join(dir, "email.json");
     writeFileSync(emailPath, JSON.stringify(email, null, 2));
 

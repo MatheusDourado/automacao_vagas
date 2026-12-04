@@ -12,10 +12,10 @@
 #text(size: 18pt, weight: "bold", d.person.name) \
 #d.contacts.join(" | ")
 
-= Resumo
+= #d.labels.summary
 #d.summary
 
-= Experiência
+= #d.labels.experience
 #for e in d.experiences [
   *#e.title*, #e.company (#e.start - #e.end)
   #for b in e.bullets [
@@ -23,10 +23,10 @@
   ]
 ]
 
-= Competências
+= #d.labels.skills
 #d.skills.join(", ")
 
-= Formação
+= #d.labels.education
 #for e in d.education [
   #e.degree, #e.institution (#e.start - #e.end) \
 ]

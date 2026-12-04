@@ -38,7 +38,7 @@ export type FitAssessment = {
 };
 
 // Extra tech vocabulary so job terms the profile lacks still count as unmet requirements.
-const KNOWN_TERMS = [
+export const KNOWN_TERMS = [
   "typescript",
   "javascript",
   "node",
@@ -107,7 +107,7 @@ const MIN_TERMS = 2;
 const LEVEL = { pleno: 1, senior: 2, lead: 3, staff: 4 } as const;
 const round = (n: number) => Math.round(n * 1000) / 1000;
 const clip = (s: string) => (s.length > 200 ? `${s.slice(0, 197)}...` : s);
-const has = (text: string, term: string) =>
+export const has = (text: string, term: string) =>
   new RegExp(
     `(?<![a-z0-9+#.])${normalize(term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9+#])`,
   ).test(text);

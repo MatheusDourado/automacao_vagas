@@ -93,6 +93,15 @@ describe("bot", () => {
     for (const b of buttons) expect(Buffer.byteLength(b.callback_data)).toBeLessThanOrEqual(64);
   });
 
+  it("shows the ATS line when cv.json carries the report", async () => {
+    const t = setup();
+    writeFileSync(join(t.v1, "cv.json"), JSON.stringify({ ats: { coverage: 0.78, missingTerms: ["kafka", "go"], lang: "en", languageOk: true } }));
+    const set = currentArtifactSet(t.db, "app-1");
+    t.db.update(approvals).set({ artifactSetHash: set?.hash ?? "" }).run();
+    await notify(t.deps, "ap-1");
+    expect((t.calls[1]?.params as { text: string }).text).toContain("ATS: 78% palavras-chave (faltam: kafka, go) · idioma: en ✓");
+  });
+
   it("afterApprove runs once per approval, reports to the user and survives errors", async () => {
     const t = setup();
     let n = 0;
