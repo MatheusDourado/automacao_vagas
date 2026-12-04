@@ -188,7 +188,11 @@ export async function assist(i: AssistInput): Promise<Outcome> {
       }),
     ]);
   } catch (error) {
-    out.status = `erro: ${(error as Error).message.split("\n")[0]?.slice(0, 160)}`;
+    const msg = (error as Error).message.split("\n")[0] ?? "";
+    // Playwright timeouts are what a logged-out session or a covering overlay look like to the user.
+    out.status = /Timeout/i.test(msg)
+      ? "erro: não consegui avançar na página (login pendente ou tela coberta)"
+      : `erro: ${msg.slice(0, 160)}`;
   } finally {
     clearTimeout(timer);
     const path = join(i.outDir, `${i.label}.png`);
