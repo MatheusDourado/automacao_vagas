@@ -251,5 +251,14 @@ export function assessFit(
   if (job && config.roles.length > 0 && !config.roles.some((r) => has(title, r))) {
     blocking.push("cargo fora das funções-alvo");
   }
+  // Entry-level titles are out of scope even when the facts lack a seniority label.
+  if (
+    job &&
+    /\b(j[uú]nior|jr\.?|est[aá]gi[oá]ri[oa]|est[aá]gio|trainee|aprendiz|intern(ship)?)\b/i.test(
+      job.title,
+    )
+  ) {
+    blocking.push("cargo de entrada");
+  }
   return { score, criteria, blocking, passes: score >= config.cutoff && blocking.length === 0 };
 }

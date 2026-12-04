@@ -11,7 +11,7 @@ const bar = (v: number) => {
 };
 
 const MODE = { remote: "Remoto", hybrid: "Híbrido", onsite: "Presencial" } as const;
-const LEVEL = { pleno: "Pleno", senior: "Sênior", lead: "Líder", staff: "Staff" } as const;
+const LEVEL = { junior: "Júnior", pleno: "Pleno", senior: "Sênior", lead: "Líder", staff: "Staff" } as const;
 const LANG: Record<string, string> = { en: "inglês", pt: "português" };
 
 export type CardInput = {

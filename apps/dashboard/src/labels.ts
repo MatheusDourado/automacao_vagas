@@ -18,7 +18,7 @@ export const LABELS = {
   component: { worker: "varredura", bot: "bot", executor: "executor" },
   actor: { worker: "varredura", bot: "bot", executor: "executor", draft: "rascunho", filters: "filtros", import: "importação" },
   mode: { remote: "remoto", hybrid: "híbrido", onsite: "presencial" },
-  seniority: { pleno: "pleno", senior: "sênior", lead: "líder", staff: "staff", unknown: "não informada" },
+  seniority: { junior: "júnior", pleno: "pleno", senior: "sênior", lead: "líder", staff: "staff", unknown: "não informada" },
   queue: { queued: "na fila", running: "em execução", done: "concluída", failed: "falhou", dry_run: "simulada" },
   approval: { pending: "pendente", approved: "aprovada", rejected: "rejeitada", expired: "expirada", superseded: "substituída" },
   artifact: { cv_pdf: "currículo (PDF)", cv_json: "currículo (dados)", email: "e-mail" },

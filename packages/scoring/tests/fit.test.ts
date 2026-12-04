@@ -93,3 +93,18 @@ describe("role gate", () => {
     expect(r.passes).toBe(false);
   });
 });
+
+describe("entry-level gate", () => {
+  it.each([
+    "Desenvolvedor Júnior",
+    "Estágio em Desenvolvimento",
+    "Software Engineer Intern",
+    "Dev Jr. React",
+  ])("blocks %s", (title) => {
+    const r = assessFit(strong.facts, profile, prefs, {
+      title,
+      description: strong.job.description,
+    });
+    expect(r.blocking).toContain("cargo de entrada");
+  });
+});
