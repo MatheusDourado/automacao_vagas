@@ -16,7 +16,7 @@ import {
 } from "@careerops/db";
 import { describe, expect, it } from "vitest";
 import { escapeHtml, renderCard } from "../src/card.ts";
-import { announceTunnel, type BotDeps, callbackMac, latestTunnelUrl, handleUpdate, notify, prepareRequested, runBot, singleFlight, unnotifiedApprovals } from "../src/index.ts";
+import { announceTunnel, type BotDeps, callbackMac, latestTunnelUrl, handleUpdate, notify, prepareRequested, runBot, singleFlight, tunnelDead, unnotifiedApprovals } from "../src/index.ts";
 
 const at = "2026-12-03T12:00:00.000Z";
 const KEY = "k".repeat(64);
@@ -343,3 +343,13 @@ describe("manual apply and requested drafts", () => {
   });
 });
 
+
+describe("tunnelDead", () => {
+  const url = "INF |  https://a-b-c.trycloudflare.com  |";
+  it("is dead only when 'Tunnel not found' comes after the last URL", () => {
+    expect(tunnelDead(`${url}\nERR Unauthorized: Tunnel not found`)).toBe(true);
+    expect(tunnelDead(`ERR Tunnel not found\n${url}\nINF Registered`)).toBe(false);
+    expect(tunnelDead(url)).toBe(false);
+    expect(tunnelDead("")).toBe(false);
+  });
+});

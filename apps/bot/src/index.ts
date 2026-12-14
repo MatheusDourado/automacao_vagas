@@ -41,6 +41,15 @@ export type BotDeps = {
 };
 
 /** Last `https://*.trycloudflare.com` in the cloudflared log text. */
+/**
+ * Quick tunnels expire on Cloudflare's side; cloudflared then retries forever with
+ * "Tunnel not found". Dead when that error comes after the last URL it printed.
+ */
+export const tunnelDead = (log: string) => {
+  const dead = log.lastIndexOf("Tunnel not found");
+  return dead >= 0 && dead > log.lastIndexOf(".trycloudflare.com");
+};
+
 export const latestTunnelUrl = (log: string) => log.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/g)?.at(-1);
 
 /** Sends one Telegram message when the tunnel URL differs from the last stored one (the installed PWA is bound to it). */

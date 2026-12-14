@@ -1,6 +1,7 @@
 // Bot do Telegram (long polling). Uso: node scripts/bot.ts [--db <caminho>]
 
-import { mkdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import {
   latestTunnelUrl,
@@ -8,6 +9,7 @@ import {
   runBot,
   singleFlight,
   telegramApi,
+  tunnelDead,
 } from "../apps/bot/src/index.ts";
 import { assistPending } from "../packages/apply/src/index.ts";
 import { openDatabase } from "../packages/db/src/index.ts";
@@ -95,7 +97,24 @@ const assistSweep = singleFlight(async () => {
     headed: process.env.ORCA_ASSIST_HEADED === "1",
   });
 });
+const tunnelLog = new URL("../.local/logs/tunnel.log", import.meta.url);
+// shortcut: restarts via launchctl (label from .local/launchd); a fixed ngrok/named tunnel would remove the need.
+const healTunnel = () => {
+  try {
+    if (!tunnelDead(readFileSync(tunnelLog, "utf8"))) return;
+    writeFileSync(tunnelLog, ""); // fresh log so the new URL is the only one and the error is gone
+    execFileSync("launchctl", [
+      "kickstart",
+      "-k",
+      `gui/${process.getuid?.()}/com.orca.careerops.tunnel`,
+    ]);
+    console.error("túnel expirado: reiniciado");
+  } catch (e) {
+    console.error(`túnel: ${(e as Error).message}`);
+  }
+};
 const sweep = async () => {
+  healTunnel();
   await prepare();
   const sent = await run();
   await assistSweep().catch((e: Error) => console.error(`assistente: ${e.message}`));

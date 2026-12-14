@@ -18,7 +18,7 @@ import { hashPassword, signSession } from "../src/auth.ts";
 import { createServer } from "../src/server.ts";
 import { maskEmail } from "../src/summary.ts";
 
-const at = "2026-12-03T12:00:00.000Z";
+const at = new Date().toISOString(); // "novas hoje" counts from today 00:00 São Paulo
 let dir: string;
 let db: ReturnType<typeof openDatabase>;
 let dash: ReturnType<typeof createServer>;

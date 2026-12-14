@@ -2,7 +2,7 @@
   "project_id": "orca:7946ba62-e06c-4d3d-adf8-3f22a40759c8",
   "branch": "feat/dash-pt",
   "target_ref": "working-tree",
-  "base_ref": "2561fa0f26f83c5dc74c3bd442db5083466c4f31",
+  "base_ref": "c40f6f10de57801e414d6ff470459f388cf093d1",
   "confidence": "verified",
   "sources": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "path": "apps/bot/src/index.ts",
-      "sha256": "8a47d5e6fe32939498d5352b4ea5eb7aab450ea7283dc3f473512b07a87bdf80"
+      "sha256": "bbe0018d1fd4a44e2b8e40b2bfba4c7623f9ea138649909daf26bf8ef6db6df4"
     },
     {
       "path": "apps/bot/src/telegram.ts",
@@ -35,7 +35,7 @@
     },
     {
       "path": "apps/bot/tests/bot.test.ts",
-      "sha256": "2b3b01de83c7ea5329f091df68446390560494be00651931c7377f7f93de33fa"
+      "sha256": "8d7c78284b755bf7dcc71096b1acbbd008a5377d9236a75dda5f9e181904b438"
     },
     {
       "path": "apps/dashboard/src/auth.ts",
@@ -63,7 +63,7 @@
     },
     {
       "path": "apps/dashboard/tests/server.test.ts",
-      "sha256": "b15e054771bb8712fddcebf8e2a6fecc6838e41140f2640e781aa58b6b064b31"
+      "sha256": "43cd22c8371fcc0b897959d8ed2799e8f2cbdd4f65f88d877ab0ad0eecc4b1d8"
     },
     {
       "path": "docs/RFC-001-v2.md",
@@ -95,7 +95,7 @@
     },
     {
       "path": "docs/adr/0006-acesso-remoto-dashboard.md",
-      "sha256": "7d90a012d3b9564cac9d5d69a57559b95a8439517abff59bfec41d775805d5d4"
+      "sha256": "ea3229f5c8d78dd030b2a3287a0be1ef026dc6faa4d43525d01f5d2fbbff36ba"
     },
     {
       "path": "docs/adr/0007-fontes-brasileiras.md",
@@ -167,7 +167,7 @@
     },
     {
       "path": "packages/apply/src/assistant.ts",
-      "sha256": "5da5644ca3ec7bf3638bcd00c4b79f45901791b5cc30529671018c4fd3945f2e"
+      "sha256": "50eea5befe66a0251da0fdfc1fdff5ed089debb6059fa05a47686d1644edb802"
     },
     {
       "path": "packages/apply/src/guard.ts",
@@ -507,7 +507,7 @@
     },
     {
       "path": "scripts/bot.ts",
-      "sha256": "9615db36be73d47a97fe1a824874206cafa142682b396e5dcc5ecfb92d691c2b"
+      "sha256": "9864a9de17aeabfb7421f4e1dd7c25a2c0edff5f3f601e113caafba9ec322a40"
     },
     {
       "path": "scripts/browser_login.ts",
