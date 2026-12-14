@@ -15,7 +15,7 @@ const text = z.string().trim().min(1);
 
 // Attributes extracted from a posting; all optional because sources omit them.
 export const jobFactsSchema = z.strictObject({
-  seniority: z.enum(["pleno", "senior", "lead", "staff", "unknown"]).optional(),
+  seniority: z.enum(["junior", "pleno", "senior", "lead", "staff", "unknown"]).optional(),
   workMode: z.enum(["remote", "hybrid", "onsite"]).optional(),
   location: text.optional(),
   contractType: z.enum(["clt", "pj", "unknown"]).optional(),

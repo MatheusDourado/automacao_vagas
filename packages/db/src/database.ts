@@ -4,9 +4,15 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import * as schema from "./schema.ts";
 
-export function openDatabase(filename: string) {
-  const sqlite = new SQLite(filename);
+/** `readonly` opens an existing, already-migrated file without writing (no WAL switch, no migrations). */
+export function openDatabase(filename: string, options: { readonly?: boolean } = {}) {
+  const readonly = options.readonly === true;
+  const sqlite = new SQLite(filename, { readonly, fileMustExist: readonly });
   try {
+    if (readonly) {
+      sqlite.pragma("busy_timeout = 5000");
+      return drizzle(sqlite, { schema });
+    }
     sqlite.pragma("busy_timeout = 5000");
     // Switching a fresh file to WAL can return SQLITE_BUSY without consulting busy_timeout
     // (lock-upgrade deadlock avoidance) while another connection opens it; retry within the same budget.
@@ -21,7 +27,9 @@ export function openDatabase(filename: string) {
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
       }
     }
-    sqlite.pragma("foreign_keys = ON");
+    // Off while migrating so a migration may rebuild a parent table (SQLite's documented procedure);
+    // the pragma is a no-op inside a transaction, hence set here and checked before commit below.
+    sqlite.pragma("foreign_keys = OFF");
     const db = drizzle(sqlite, { schema });
     const migrations = readMigrationFiles({
       migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)),
@@ -49,8 +57,11 @@ export function openDatabase(filename: string) {
             .prepare("INSERT INTO __drizzle_migrations (hash, created_at) VALUES (?, ?)")
             .run(migration.hash, migration.folderMillis);
         }
+        if ((sqlite.pragma("foreign_key_check") as unknown[]).length > 0)
+          throw new Error("Migration left foreign key violations");
       })
       .immediate();
+    sqlite.pragma("foreign_keys = ON");
     return db;
   } catch (error) {
     sqlite.close();

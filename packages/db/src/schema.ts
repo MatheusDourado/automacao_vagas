@@ -1,5 +1,5 @@
 import type { ApplicationStatus, JobFacts } from "@careerops/contracts";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const jobs = sqliteTable(
   "jobs",
@@ -25,6 +25,8 @@ export const applications = sqliteTable("applications", {
   status: text("status").$type<ApplicationStatus>().notNull(),
   version: integer("version").notNull().default(0),
   updatedAt: text("updated_at").notNull(),
+  score: real("score"),
+  assessment: text("assessment", { mode: "json" }).$type<unknown>(),
 });
 
 export const events = sqliteTable("events", {
@@ -36,6 +38,7 @@ export const events = sqliteTable("events", {
   to: text("to_status").$type<ApplicationStatus>().notNull(),
   actor: text("actor").notNull(),
   at: text("at").notNull(),
+  detail: text("detail"),
 });
 
 export const tasks = sqliteTable(
@@ -51,3 +54,56 @@ export const tasks = sqliteTable(
   },
   (table) => [index("tasks_ready_idx").on(table.runAfter, table.leaseUntil)],
 );
+
+export const artifacts = sqliteTable("artifacts", {
+  id: text("id").primaryKey(),
+  applicationId: text("application_id")
+    .notNull()
+    .references(() => applications.id),
+  kind: text("kind").$type<"cv_pdf" | "cv_json" | "email">().notNull(),
+  path: text("path").notNull(),
+  sha256: text("sha256").notNull().unique(),
+  generator: text("generator", { mode: "json" }).$type<unknown>().notNull(),
+  createdAt: text("created_at").notNull(),
+});
+
+export type ApprovalStatus = "pending" | "approved" | "rejected" | "expired" | "superseded";
+
+export const approvals = sqliteTable("approvals", {
+  id: text("id").primaryKey(),
+  applicationId: text("application_id")
+    .notNull()
+    .references(() => applications.id),
+  artifactSetHash: text("artifact_set_hash").notNull(),
+  nonce: text("nonce").notNull().unique(),
+  status: text("status").$type<ApprovalStatus>().notNull(),
+  expiresAt: text("expires_at").notNull(),
+  decidedAt: text("decided_at"),
+  decidedBy: text("decided_by"),
+  createdAt: text("created_at").notNull(),
+});
+
+export const actions = sqliteTable("actions", {
+  id: text("id").primaryKey(),
+  applicationId: text("application_id")
+    .notNull()
+    .references(() => applications.id),
+  approvalId: text("approval_id")
+    .notNull()
+    .references(() => approvals.id),
+  kind: text("kind").$type<"send_email">().notNull(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  status: text("status").$type<"queued" | "done" | "failed">().notNull(),
+  destination: text("destination").notNull(),
+  dryRun: integer("dry_run").notNull(),
+  externalId: text("external_id"),
+  error: text("error"),
+  createdAt: text("created_at").notNull(),
+  doneAt: text("done_at"),
+});
+
+export const heartbeats = sqliteTable("heartbeats", {
+  component: text("component").primaryKey(),
+  at: text("at").notNull(),
+  info: text("info", { mode: "json" }).$type<unknown>(),
+});

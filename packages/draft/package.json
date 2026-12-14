@@ -1,0 +1,17 @@
+{
+  "name": "@careerops/draft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@careerops/contracts": "workspace:*",
+    "@careerops/cv": "workspace:*",
+    "@careerops/db": "workspace:*",
+    "@careerops/scoring": "workspace:*",
+    "@careerops/writer": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  }
+}

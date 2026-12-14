@@ -179,11 +179,50 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4))
 
+  apps/bot:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@careerops/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@careerops/secrets':
+        specifier: workspace:*
+        version: link:../../packages/secrets
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+
+  packages/apply:
+    dependencies:
+      '@careerops/db':
+        specifier: workspace:*
+        version: link:../db
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+      playwright:
+        specifier: 1.60.0
+        version: 1.60.0
+
   packages/contracts:
     dependencies:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  packages/cv:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@careerops/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      '@careerops/writer':
+        specifier: workspace:*
+        version: link:../writer
 
   packages/db:
     dependencies:
@@ -210,6 +249,36 @@ importers:
         specifier: workspace:*
         version: link:../contracts
 
+  packages/draft:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@careerops/cv':
+        specifier: workspace:*
+        version: link:../cv
+      '@careerops/db':
+        specifier: workspace:*
+        version: link:../db
+      '@careerops/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      '@careerops/writer':
+        specifier: workspace:*
+        version: link:../writer
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+
+  packages/executor:
+    dependencies:
+      '@careerops/db':
+        specifier: workspace:*
+        version: link:../db
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
+
   packages/ingest:
     dependencies:
       '@careerops/contracts':
@@ -225,6 +294,12 @@ importers:
         specifier: 0.45.4
         version: 0.45.4(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)
 
+  packages/llm:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/profile:
     dependencies:
       '@careerops/contracts':
@@ -238,6 +313,17 @@ importers:
         version: 4.6.7
 
   packages/scoring:
+    dependencies:
+      '@careerops/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  packages/secrets: {}
+
+  packages/writer:
     dependencies:
       '@careerops/contracts':
         specifier: workspace:*
@@ -713,6 +799,11 @@ packages:
       picomatch:
         optional: true
 
+  fsevents@2.3.2:
+    resolution: {integrity: sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==}
+    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
+    os: [darwin]
+
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -820,6 +911,16 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  playwright-core@1.60.0:
+    resolution: {integrity: sha512-9bW6zvX/m0lEbgTKJ6YppOKx8H3VOPBMOCFh2irXFOT4BbHgrx5hPjwJYLT40Lu+4qtD36qKc/Hn56StUW57IA==}
+    engines: {node: '>=18'}
+    hasBin: true
+
+  playwright@1.60.0:
+    resolution: {integrity: sha512-hheHdokM8cdqCb0lcE3s+zT4t4W+vvjpGxsZlDnikarzx8tSzMebh3UiFtgqwFwnTnjYQcsyMF8ei2mCO/tpeA==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
@@ -1172,6 +1273,9 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  fsevents@2.3.2:
+    optional: true
+
   fsevents@2.3.3:
     optional: true
 
@@ -1240,6 +1344,14 @@ snapshots:
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  playwright-core@1.60.0: {}
+
+  playwright@1.60.0:
+    dependencies:
+      playwright-core: 1.60.0
+    optionalDependencies:
+      fsevents: 2.3.2
 
   postcss@8.5.34:
     dependencies:

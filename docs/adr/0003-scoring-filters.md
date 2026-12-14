@@ -7,7 +7,7 @@ Data: 03/12/2026. Status: adotado. Fonte: RFC-001 v2 (fluxo 3.1, passo 3: filtro
 `packages/scoring` expõe apenas `evaluateFilters(job, facts, preferences, now)`. O retorno é `{ status: "evaluated", pass, reasons[{code, detail}] }` com todas as regras reprovadas, ou `{ status: "invalid", issues }` quando a vaga ou os fatos não passam na validação. Entrada inválida não é rejeição: o chamador não deve movê-la para `filtered_out`. `now` inválido (NaN) lança `RangeError`. Sem LLM e sem score ponderado neste recorte.
 
 - A vaga é validada por `rawJobSchema`. Os atributos extraídos (senioridade, modalidade, local, stack principal, salário máximo, data de publicação) formam o contrato compartilhado `jobFactsSchema`/`JobFacts` em `packages/contracts` (`src/job.ts`), todos opcionais.
-- Senioridade segue o RFC: `pleno|senior|lead|staff|unknown`; `unknown` conta como ausente. `postedAt` é ISO 8601 com offset permitido.
+- Senioridade segue o RFC, mais `junior` (só de label estruturado explícito, hoje no conector `github-issues`): `junior|pleno|senior|lead|staff|unknown`; `acceptedSeniorities` não inclui `junior`, então uma vaga `junior` elimina por `seniority_not_accepted`; `unknown` conta como ausente. `postedAt` é ISO 8601 com offset permitido.
 - Preferências validadas por `preferencesSchema` (`maxAgeDays` inteiro positivo, padrão 30). Valores reais ficam no perfil privado, fora do git; testes usam valores sintéticos.
 - Comparações de texto ignoram caixa, acentos e espaços repetidos. O local híbrido casa por contenção ("São Paulo, SP, Brazil" contém "Sao Paulo").
 - Modalidade: remoto aceito (configurável); híbrido só em `hybridLocations` e presencial só em `onsiteLocations` (mesma contenção); presencial sem local conhecido é mantido.

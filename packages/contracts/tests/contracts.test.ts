@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { applicationStatusSchema, evidenceSchema, rawJobSchema } from "../src/index.ts";
+import {
+  applicationStatusSchema,
+  criterionLabel,
+  evidenceSchema,
+  rawJobSchema,
+  statusLabel,
+} from "../src/index.ts";
 
 const job = {
   sourceId: "synthetic-ats",
@@ -62,4 +68,13 @@ describe("evidence input boundary", () => {
 it("rejects unsupported states while accepting the initial drafting destination", () => {
   expect(applicationStatusSchema.parse("drafting")).toBe("drafting");
   expect(applicationStatusSchema.safeParse("submitted").success).toBe(false);
+});
+
+describe("labels", () => {
+  it("maps every status and criterion to pt-BR", () => {
+    for (const s of applicationStatusSchema.options) expect(statusLabel(s)).not.toBe(s);
+    expect(statusLabel("below_threshold")).toBe("abaixo do corte");
+    expect(criterionLabel("niceToHave")).toBe("Desejáveis");
+    expect(statusLabel("x")).toBe("x");
+  });
 });

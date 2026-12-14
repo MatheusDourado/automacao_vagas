@@ -5,7 +5,7 @@ describe("job facts boundary", () => {
   it("accepts empty facts and a full synthetic one", () => {
     expect(jobFactsSchema.parse({})).toEqual({});
     const facts = {
-      seniority: "senior",
+      seniority: "junior",
       workMode: "hybrid",
       location: "Example City",
       mainStack: "typescript",
@@ -16,7 +16,7 @@ describe("job facts boundary", () => {
   });
 
   it.each([
-    { seniority: "junior" },
+    { seniority: "intern" },
     { workMode: "moon" },
     { salaryMax: { amount: 1, currency: "XXX", period: "hour" } },
     { salaryMax: { amount: 0, currency: "XXX", period: "month" } },

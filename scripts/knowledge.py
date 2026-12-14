@@ -33,6 +33,7 @@ def permitted(name):
         return False
     return ((p.parts[0] == 'docs' and p.suffix == '.md') or
             (p.parts[0] in ('scripts', 'tests') and p.suffix == '.py') or
+            (p.parts[0] in ('packages', 'apps', 'scripts') and p.suffix == '.ts') or
             name in ('docs/knowledge/memory.json', 'docs/knowledge/project.json'))
 
 
