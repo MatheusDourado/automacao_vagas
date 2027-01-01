@@ -16,9 +16,9 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@types/node": "24.19.4",
-    "typescript": "7.0.2",
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }
